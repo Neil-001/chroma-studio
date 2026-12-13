@@ -38,12 +38,12 @@ public final class ExportCommand {
                 root.then(LiteralArgumentBuilder.<S>literal("export")
                         .executes(_ -> { ChromaCommand.say(Component.translatable("command.chromastudio.export.usage")); return 0; })
                         .then(RequiredArgumentBuilder.<S, String>argument("palette", StringArgumentType.greedyString())
-                                .suggests((_, builder) -> suggestOptions(builder))
+                                .suggests(ChromaCommand.suggestions(ExportCommand::suggestOptions))
                                 .executes(ctx -> export(StringArgumentType.getString(ctx, "palette")))));
                 root.then(LiteralArgumentBuilder.<S>literal(PLACE)
                         .executes(_ -> { ChromaCommand.say(Component.translatable("command.chromastudio.place.usage")); return 0; })
                         .then(RequiredArgumentBuilder.<S, String>argument("file", StringArgumentType.greedyString())
-                                .suggests((_, builder) -> suggestFiles(builder))
+                                .suggests(ChromaCommand.suggestions(ExportCommand::suggestFiles))
                                 .executes(ctx -> place(StringArgumentType.getString(ctx, "file")))));
             }
         });

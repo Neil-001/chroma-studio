@@ -71,7 +71,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
@@ -372,7 +371,7 @@ public final class MatchTab extends Tab {
     private void hint(Component text, Color swatch) {
         Font font = Minecraft.getInstance().font;
         int w = results.w() - 28;
-        List<String> lines = font.getSplitter().splitLines(text, w, Style.EMPTY).stream().map(FormattedText::getString).toList();
+        List<String> lines = font.getSplitter().splitLines(text, w, Style.EMPTY).stream().map(line -> line.getString(Integer.MAX_VALUE)).toList();
         hint = lines.size() <= 2 ? lines : List.of(lines.getFirst(), ellipsis(font, String.join(" ", lines.subList(1, lines.size())), w));
         hintRgb = swatch.rgb();
     }

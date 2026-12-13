@@ -19,9 +19,9 @@
     "jei_mod_plugin": ["dev.chromastudio.client.action.JeiHook"]
   },
   "depends": {
-    "fabricloader": ">=0.18.4",
-    "minecraft": "26.3",
+    "fabricloader": ">=0.20.0",
+    "minecraft": "26.4",
     "java": ">=25",
-    "fabric-api": ">=0.160.6"
+    "fabric-api": ">=0.169.2"
   }
 }

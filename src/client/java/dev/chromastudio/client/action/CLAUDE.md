@@ -16,7 +16,7 @@
 
 - In `Capture`, even the horizontal area can overflow a `long`. Bound the sides before multiplying them and the area before multiplying by height. Iterate by offset so a box ending at `Integer.MAX_VALUE` terminates.
 - `Give.commandItem` skips components without a codec because commands can't set network-only components.
-- `Dye` lists vanilla dyeable items by name because Minecraft 26.3 has no `dyeable` tag and the server doesn't send its `crafting_dye` recipes. Keep reading the tag for mods and data packs.
+- `Dye` lists vanilla dyeable items by name because Minecraft 26.4 has no `dyeable` tag and the server doesn't send its `crafting_dye` recipes. Keep reading the tag for mods and data packs.
 
 ## Hotbar fill
 
@@ -29,4 +29,5 @@
 ## Recipe viewers
 
 - Let JEI load `JeiHook` and keep JEI types out of `RecipeViewers.jeiRuntime` so it can load without JEI.
-- `RecipeViewers.Emi` uses reflection because EMI has no 26.3 release to compile against. This path has yet to run against EMI itself.
+- `RecipeViewers.Emi` uses reflection because EMI has no 26.4 release to compile against. This path has yet to run against EMI itself.
+- `rei_version` stays on REI's 26.3 API because REI has no 26.4 release yet. `RecipeViewers` compiles against it unchanged, but `-Pviewer=rei` can't start a 26.4 client.

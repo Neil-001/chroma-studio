@@ -34,7 +34,7 @@ import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
@@ -51,8 +51,8 @@ public final class ChromaStudioNeoForgeClient implements ClientPlatform {
             event.registerCategory(Keys.CATEGORY);
             Keys.ALL.forEach(event::register);
         });
-        modBus.addListener(RegisterGuiLayersEvent.class, event -> event.registerAboveAll(
-                Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "hud"), (graphics, _) -> Hud.render(graphics)));
+        modBus.addListener(RegisterHudLayersEvent.class, event -> event.registerAboveAll(
+                Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "hud"), Hud::render));
         modBus.addListener(AddClientReloadListenersEvent.class, event -> event.addListener(Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "index"),
                 BlockIndex.install(ModList.get().getMods().stream().map(mod -> mod.getModId() + " " + mod.getVersion()).toList())));
         modBus.addListener(RegisterPictureInPictureRenderersEvent.class, event -> event.register(DioramaPip.State.class, DioramaPip::new));

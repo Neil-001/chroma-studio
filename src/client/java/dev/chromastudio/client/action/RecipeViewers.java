@@ -33,7 +33,7 @@ public final class RecipeViewers {
     private static final class Jei {
         static boolean show(Object runtime, ItemStack stack) {
             IJeiRuntime jei = (IJeiRuntime) runtime;
-            jei.getRecipesGui().show(jei.getJeiHelpers().getFocusFactory().createFocus(RecipeIngredientRole.OUTPUT, VanillaTypes.ITEM_STACK, stack));
+            jei.getGuiRuntime().getRecipesGui().show(jei.getJeiHelpers().getFocusFactory().createFocus(RecipeIngredientRole.OUTPUT, VanillaTypes.ITEM_STACK, stack));
             return true;
         }
     }

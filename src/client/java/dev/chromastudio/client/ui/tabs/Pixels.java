@@ -1,11 +1,8 @@
 package dev.chromastudio.client.ui.tabs;
 
-import com.mojang.blaze3d.platform.NativeImage;
 import dev.chromastudio.client.ChromaStudioClient;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
@@ -13,27 +10,23 @@ final class Pixels implements AutoCloseable {
     private static int next;
 
     final int width, height;
-    private final Identifier id;
-    private final DynamicTexture texture;
+    private final ImageTexture texture;
 
     Pixels(int width, int height) {
         this.width = width;
         this.height = height;
-        id = Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "painted/" + next++);
-        texture = new DynamicTexture(id::toString, width, height, false);
-        Minecraft.getInstance().getTextureManager().register(id, texture);
+        texture = new ImageTexture(Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "painted/" + next++), width, height);
     }
 
     void set(int[] argb) {
-        NativeImage image = texture.getPixels();
-        for (int i = 0; i < argb.length; i++) image.setPixel(i % width, i / width, argb[i]);
+        for (int i = 0; i < argb.length; i++) texture.pixels.setPixel(i % width, i / width, argb[i]);
         texture.upload();
     }
 
     void draw(GuiGraphicsExtractor g, int x, int y, int w, int h, float opacity) {
-        g.blit(RenderPipelines.GUI_TEXTURED, id, x, y, 0, 0, w, h, width, height, width, height, ARGB.white(opacity));
+        g.blit(GuiPipeline.TEXTURED, texture.id, x, y, 0, 0, w, h, width, height, width, height, ARGB.white(opacity));
     }
 
     @Override
-    public void close() { Minecraft.getInstance().getTextureManager().release(id); }
+    public void close() { texture.close(); }
 }

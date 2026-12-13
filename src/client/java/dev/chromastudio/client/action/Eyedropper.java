@@ -14,6 +14,7 @@ import dev.chromastudio.core.color.Face;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -85,7 +86,7 @@ public final class Eyedropper {
 
     private static ItemStack icon(BlockState state) {
         ItemStack block = new ItemStack(state.getBlock());
-        return block.isEmpty() && !state.getFluidState().isEmpty() ? new ItemStack(state.getFluidState().getType().getBucket()) : block;
+        return block.isEmpty() && !state.getFluidState().isEmpty() ? new ItemStack(BuiltInRegistries.ITEM.getOrThrow(state.getFluidState().getType().getBucket())) : block;
     }
 
     public static Component faceName(Face face) {

@@ -215,7 +215,7 @@ public final class Widgets extends AbstractContainerEventHandler {
             sp.down.active = sp.field.active && sp.value[0] > sp.min + 1e-9;
         }
         if (viewport != null) g.enableScissor(viewport.x(), viewport.y(), viewport.right(), viewport.bottom());
-        for (AbstractWidget w : children) w.extractRenderState(g, mouseX, mouseY, delta);
+        extract(g, mouseX == g.mouseX() && mouseY == g.mouseY(), () -> children.forEach(w -> w.extractRenderState(g)));
         if (viewport != null) {
             g.disableScissor();
             scrollbar(g, viewport, scroll, maxScroll());
@@ -238,7 +238,7 @@ public final class Widgets extends AbstractContainerEventHandler {
         if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT)
             for (var e : reverse.entrySet()) {
                 AbstractWidget w = e.getKey();
-                if (w.active && w.visible && w.isMouseOver(event.x(), event.y())) {
+                if (w.active && w.isVisible() && w.isMouseOver(event.x(), event.y())) {
                     w.playDownSound(Minecraft.getInstance().getSoundManager());
                     e.getValue().run();
                     return true;
@@ -280,7 +280,7 @@ public final class Widgets extends AbstractContainerEventHandler {
         if (!wheelNeedsClick)
             for (var e : wheel.entrySet()) {
                 AbstractWidget w = e.getKey();
-                if (!w.visible || mx < w.getX() || mx >= w.getRight() || my < w.getY() || my >= w.getBottom()) continue;
+                if (!w.isVisible() || mx < w.getX() || mx >= w.getRight() || my < w.getY() || my >= w.getBottom()) continue;
                 if (w.active) e.getValue().accept(v < 0);
                 return true;
             }
@@ -309,7 +309,7 @@ public final class Widgets extends AbstractContainerEventHandler {
         @Override public void onPress(InputWithModifiers input) { action.run(); }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        protected void extractContents(GuiGraphicsExtractor g) {
             int x = getX(), y = getY();
             g.fill(x, y, x + width, y + height, !active ? Theme.CONTROL_OFF : isHovered() ? Theme.CONTROL_HOVER : Theme.CONTROL);
             int c = active ? Theme.TEXT : Theme.GREYED, cx = x + width / 2, cy = y + height / 2;
@@ -333,7 +333,7 @@ public final class Widgets extends AbstractContainerEventHandler {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor g) {
             g.text(font(), getMessage(), getX(), getY(), colour, false);
         }
 
@@ -426,6 +426,11 @@ public final class Widgets extends AbstractContainerEventHandler {
             draggingBar = false;
             return was;
         }
+    }
+
+    public static void extract(GuiGraphicsExtractor g, boolean mouse, Runnable draw) {
+        if (mouse) draw.run();
+        else g.extractWithoutMouse(draw);
     }
 
     public static void centred(GuiGraphicsExtractor g, Component text, int x, int y, int colour) {

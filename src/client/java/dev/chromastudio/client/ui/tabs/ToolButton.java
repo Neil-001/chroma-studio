@@ -29,7 +29,7 @@ final class ToolButton extends AbstractButton {
     public void onPress(InputWithModifiers input) { action.run(); }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    protected void extractContents(GuiGraphicsExtractor g) {
         int x = getX(), y = getY();
         g.fill(x, y, x + width, y + height, !active ? Theme.TOOL_OFF : isHovered() ? Theme.CONTROL_HOVER : lit ? Theme.TOOL_LIT : Theme.TOOL);
         if (lit) g.fill(x, y + height - 1, x + width, y + height, Theme.ACCENT);

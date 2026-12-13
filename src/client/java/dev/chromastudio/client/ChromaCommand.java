@@ -3,12 +3,20 @@ package dev.chromastudio.client;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import dev.chromastudio.client.ui.ChromaScreen;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
+import net.minecraft.commands.suggestions.SerializableCustomSuggestion;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -36,6 +44,20 @@ public final class ChromaCommand {
             ChromaStudioClient.openWindowSoon("match");
             return 1;
         }));
+    }
+
+    public static <S> SuggestionProvider<S> suggestions(Function<SuggestionsBuilder, CompletableFuture<Suggestions>> suggest) {
+        return new LocalSuggestions(suggest).toBrigadier();
+    }
+
+    private record LocalSuggestions(Function<SuggestionsBuilder, CompletableFuture<Suggestions>> suggest) implements SerializableCustomSuggestion {
+        @Override
+        public Type<LocalSuggestions> type() { return SerializableCustomSuggestion.singletonType(this); }
+
+        @Override
+        public CompletableFuture<Suggestions> generate(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+            return suggest.apply(builder);
+        }
     }
 
     public static void say(Component message) { Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(message); }

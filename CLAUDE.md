@@ -1,6 +1,6 @@
 # Chroma Studio
 
-Chroma Studio is a client-only Fabric and NeoForge mod for Minecraft Java 26.3.
+Chroma Studio is a client-only Fabric and NeoForge mod for Minecraft Java 26.4.
 
 ## Build and test
 

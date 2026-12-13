@@ -3,6 +3,7 @@
 - `ChromaCommand.build` and `Subcommand.attach` are generic because Fabric and NeoForge supply different command sources. Register subcommands before joining a world, when the loaders build the command.
 - `ChromaCommand.parse` gives block IDs precedence over hex colours unless a leading `#` forces a colour.
 - `ChromaStudioClient.openWindowSoon` opens the window on the next tick so chat can close or Axiom can finish drawing.
+- Wrap suggestion providers with `ChromaCommand.suggestions`. NeoForge 26.4 unwraps every client command suggestion on joining a world and disconnects on a plain lambda, and its server-forwarding type fails on the client.
 - NeoForge deprecates worldless model methods, so `ClientPlatform` supplies an empty world for indexing.
 
 ## Settings and stores

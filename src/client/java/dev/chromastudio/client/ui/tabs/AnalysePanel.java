@@ -133,7 +133,7 @@ final class AnalysePanel {
             if (f.suggestedTarget() != null) {
                 Button button = fixes.get(i);
                 button.setPosition(right - fixW, rowY);
-                button.extractRenderState(gg, mx, my, 0);
+                Widgets.extract(gg, pointing, () -> button.extractRenderState(gg));
                 if (button.isHovered()) gg.setTooltipForNextFrame(PanelTab.font(), Component.translatable("palettes.chromastudio.analyse.fix.tip"), mouseX, tipY);
                 Color target = Color.ofOklch(f.suggestedTarget());
                 int sx = button.getX() - 4 - SWATCH;

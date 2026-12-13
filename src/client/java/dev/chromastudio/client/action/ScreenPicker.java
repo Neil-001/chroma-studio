@@ -179,9 +179,15 @@ public final class ScreenPicker {
         try {
             GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "Chroma Studio screen picker",
                     GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_MAP_READ, (long) LOUPE * LOUPE * bytes);
-            RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(texture, buffer, 0L, () -> {
+            try {
+                RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(texture, buffer, 0L, 0, px, py, LOUPE, LOUPE);
+            } catch (RuntimeException e) {
+                buffer.close();
+                throw e;
+            }
+            RenderSystem.queueFencedTask(() -> {
                 int[] out = new int[LOUPE * LOUPE];
-                try (GpuBufferSlice.MappedView view = buffer.map(true, false)) {
+                try (buffer; GpuBufferSlice.MappedView view = buffer.map(true, false)) {
                     ByteBuffer data = view.data();
                     for (int row = 0; row < LOUPE; row++)
                         for (int col = 0; col < LOUPE; col++) {
@@ -190,9 +196,8 @@ public final class ScreenPicker {
                             out[col + (LOUPE - 1 - row) * LOUPE] = rgb;
                         }
                 }
-                buffer.close();
                 then.accept(out, at);
-            }, 0, px, py, LOUPE, LOUPE);
+            });
         } catch (RuntimeException e) {
             ChromaStudioClient.LOGGER.warn("Couldn't read the screen for the screen picker", e);
             cancel();
