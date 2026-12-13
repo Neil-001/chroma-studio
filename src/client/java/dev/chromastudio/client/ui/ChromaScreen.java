@@ -143,8 +143,8 @@ public final class ChromaScreen extends Screen {
     public boolean isPauseScreen() { return false; }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        if (fullscreen() && !ScreenPicker.armed()) super.extractBackground(g, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        if (fullscreen() && !ScreenPicker.armed()) super.extractBackground(g);
         else minecraft.gui.hud.extractDeferredSubtitles();
     }
 
@@ -205,7 +205,8 @@ public final class ChromaScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
         if (ScreenPicker.armed()) {
             ScreenPicker.render(g, mouseX, mouseY);
             g.requestCursor(CursorTypes.CROSSHAIR);
@@ -220,7 +221,7 @@ public final class ChromaScreen extends Screen {
         int tipY = frame.y() + Window.TITLE_H + 14;
 
         g.enableScissor(content.x(), content.y(), content.right(), content.bottom());
-        tab().render(g, content, mouseX, mouseY, delta);
+        tab().render(g, content, mouseX, mouseY, g.partialTicks());
         g.disableScissor();
 
         boolean overCog = false;

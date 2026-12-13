@@ -67,7 +67,8 @@ class PanelTabTest {
             widgets.add(new AbstractWidget(b.x(), b.y(), b.w(), b.h(), Component.empty()) {
                 @Override public boolean mouseClicked(MouseButtonEvent e, boolean doubled) { return calls.add("widget click"); }
                 @Override public boolean mouseReleased(MouseButtonEvent e) { return calls.add("widget release"); }
-                @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {}
+                @Override public boolean isMouseOver(double x, double y) { return isActive() && areCoordinatesInRectangle(x, y); }
+                @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g) {}
                 @Override protected void updateWidgetNarration(NarrationElementOutput out) {}
             });
         }

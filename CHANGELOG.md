@@ -1,6 +1,6 @@
 # 1.3.0
 
-Chroma Studio adds five tools to Axiom's editor on Fabric. Recolour, shade or lay a gradient across a build, sample a build into a palette, or pick a block's colour. Axiom handles undo, permissions and tool masks for changes to the world. Chroma Studio also adds previews for generating palettes, exporting schematics and filling the hotbar. This release is for Minecraft 26.3 on Fabric and NeoForge. The editor tools were tested with Axiom 6.1.5.
+Chroma Studio adds five tools to Axiom's editor on Fabric. Recolour, shade or lay a gradient across a build, sample a build into a palette, or pick a block's colour. Axiom handles undo, permissions and tool masks for changes to the world. Chroma Studio also adds previews for generating palettes, exporting schematics and filling the hotbar. This release is for Minecraft 26.4 on Fabric and NeoForge. The editor tools work with Axiom 6.2.1 for Minecraft 26.4, which keeps the API of Axiom 6.1.5.
 
 ## Features
 

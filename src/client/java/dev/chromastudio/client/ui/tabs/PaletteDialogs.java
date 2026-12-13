@@ -251,7 +251,7 @@ final class PaletteDialogs {
         private static int lines(Component text) { return PanelTab.font().split(text, W - 10).size(); }
 
         private static List<String> wrapped(String name) {
-            return PanelTab.font().getSplitter().splitLines(name, NAME_W, Style.EMPTY).stream().map(FormattedText::getString).toList();
+            return PanelTab.font().getSplitter().splitLines(name, NAME_W, Style.EMPTY).stream().map(line -> line.getString(Integer.MAX_VALUE)).toList();
         }
 
         private static List<String> nameLines(String name) {
@@ -1426,7 +1426,7 @@ final class PaletteDialogs {
         List<FormattedText> lines = splitter.splitLines(text, width, Style.EMPTY);
         if (lines.size() <= most) return new Fitted(lines, false);
         List<FormattedText> kept = new ArrayList<>(lines.subList(0, most - 1));
-        String last = lines.get(most - 1).getString();
+        String last = lines.get(most - 1).getString(Integer.MAX_VALUE);
         kept.add(FormattedText.of(splitter.plainHeadByWidth(last, width - (int) Math.ceil(splitter.stringWidth("...")), Style.EMPTY) + "..."));
         return new Fitted(kept, true);
     }
@@ -1470,7 +1470,7 @@ final class PaletteDialogs {
         MutableComponent out = Component.empty();
         for (FormattedText line : lines) {
             if (line != lines.getFirst()) out.append("\n");
-            out.append(line.getString());
+            out.append(line.getString(Integer.MAX_VALUE));
         }
         return out;
     }

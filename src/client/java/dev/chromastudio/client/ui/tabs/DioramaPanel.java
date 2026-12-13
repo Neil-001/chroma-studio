@@ -23,14 +23,13 @@ import java.util.Locale;
 import java.util.function.BiConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.tooltip.BelowOrAboveWidgetTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -59,8 +58,7 @@ final class DioramaPanel implements AutoCloseable {
     private final List<TextureStats> looks = new ArrayList<>();
     private long seed = System.nanoTime();
     private Arrangement arrangement;
-    private DynamicTexture texture;
-    private Identifier textureId;
+    private ImageTexture texture;
     private boolean painted;
     private int paintedOver;
     private float yaw = YAW, pitch = PITCH;
@@ -177,7 +175,7 @@ final class DioramaPanel implements AutoCloseable {
             return;
         }
         g.fill(dx - 1, dy - 1, dx + dw + 1, dy + dh + 1, Theme.BORDER);
-        g.blit(RenderPipelines.GUI_TEXTURED, textureId, dx, dy, 0f, 0f, dw, dh, w * TEXELS, h * TEXELS, w * TEXELS, h * TEXELS);
+        g.blit(GuiPipeline.TEXTURED, texture.id, dx, dy, 0f, 0f, dw, dh, w * TEXELS, h * TEXELS, w * TEXELS, h * TEXELS);
         ScreenRectangle anchor = null;
         if (pointed < 0 && mouseX >= dx && mouseX < dx + dw && mouseY >= dy && mouseY < dy + dh) {
             int cx = (mouseX - dx) / cell, cy = (mouseY - dy) / cell;
@@ -201,7 +199,7 @@ final class DioramaPanel implements AutoCloseable {
             int entry = order.get(i), y = top + i * LEGEND_ROW, cell = firsts[entry];
             boolean over = mouseX >= legend.x() && mouseX < legend.right() && mouseY >= y && mouseY < y + LEGEND_ROW;
             if (over) g.fill(legend.x() - 2, y - 1, legend.right() + 1, y + SWATCH + 1, Theme.HOVER);
-            g.blit(RenderPipelines.GUI_TEXTURED, textureId, legend.x(), y, (cell % w) * TEXELS, (h - 1 - cell / w) * TEXELS, SWATCH, SWATCH, TEXELS, TEXELS, w * TEXELS, h * TEXELS);
+            g.blit(GuiPipeline.TEXTURED, texture.id, legend.x(), y, (cell % w) * TEXELS, (h - 1 - cell / w) * TEXELS, SWATCH, SWATCH, TEXELS, TEXELS, w * TEXELS, h * TEXELS);
             if (over) {
                 g.outline(legend.x() - 1, y - 1, SWATCH + 2, SWATCH + 2, MARK);
                 pointed = entry;
@@ -266,13 +264,11 @@ final class DioramaPanel implements AutoCloseable {
 
     private void paint() {
         int w = arrangement.sizeX(), h = arrangement.sizeY();
-        if (texture == null || texture.getPixels().getWidth() != w * TEXELS || texture.getPixels().getHeight() != h * TEXELS) {
+        if (texture == null || texture.pixels.getWidth() != w * TEXELS || texture.pixels.getHeight() != h * TEXELS) {
             close();
-            textureId = Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "diorama_" + nextId++);
-            texture = new DynamicTexture(textureId::toString, new NativeImage(w * TEXELS, h * TEXELS, false));
-            Minecraft.getInstance().getTextureManager().register(textureId, texture);
+            texture = new ImageTexture(Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "diorama_" + nextId++), w * TEXELS, h * TEXELS);
         }
-        NativeImage image = texture.getPixels();
+        NativeImage image = texture.pixels;
         int[][] faces = new int[looks.size()][];
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++) {
@@ -329,7 +325,7 @@ final class DioramaPanel implements AutoCloseable {
     @Override
     public void close() {
         if (texture == null) return;
-        Minecraft.getInstance().getTextureManager().release(textureId);
+        texture.close();
         texture = null;
         painted = false;
     }

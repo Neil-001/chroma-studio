@@ -57,7 +57,7 @@ final class FakeAxiom {
     static final class Level extends ClientLevel {
         private Map<BlockPos, BlockState> blocks;
 
-        private Level() { super(null, null, null, null, 0, 0, null, false, 0, 0); }
+        private Level() { super(null, null, null, null, 0, 0, null, 0); }
 
         private Map<BlockPos, BlockState> blocks() {
             if (blocks == null) blocks = new HashMap<>();

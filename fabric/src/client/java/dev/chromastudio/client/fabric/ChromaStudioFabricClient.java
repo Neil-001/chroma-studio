@@ -42,7 +42,7 @@ public class ChromaStudioFabricClient implements ClientModInitializer, ClientPla
         KeyMapping.Category.register(Keys.CATEGORY.id());
         Keys.ALL.forEach(KeyMappingHelper::registerKeyMapping);
         ClientTickEvents.END_CLIENT_TICK.register(ChromaStudioClient::tick);
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "hud"), (graphics, _) -> Hud.render(graphics));
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "hud"), Hud::render);
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, _) -> dispatcher.register(ChromaCommand.build()));
         ItemTooltipCallback.EVENT.register((stack, _, _, lines) -> Tooltips.append(stack, lines));
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "index"),

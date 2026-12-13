@@ -168,8 +168,8 @@ public final class SettingsScreen extends Screen {
         if (!search.isEmpty() && !shown.isEmpty()) y += COUNT_H;
         contentH = y - TOP;
         list.viewport(new Bounds(left - 4, TOP, colW + 16, listBottom() - TOP), contentH);
-        clear.visible = !search.isEmpty();
-        searchField.setWidth(clear.visible ? searchW - Widgets.H - GAP : searchW);
+        clear.setVisible(!search.isEmpty());
+        searchField.setWidth(clear.isVisible() ? searchW - Widgets.H - GAP : searchW);
         jump.active = !noRows;
         jump.setTooltip(noRows ? Tooltip.create(tr("search.none")) : null);
     }
@@ -329,7 +329,7 @@ public final class SettingsScreen extends Screen {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor g) {
             int x = getX(), y = getY();
             if (setting == null) {
                 g.fill(x, y, x + width, y + height, Theme.BAR);
@@ -364,7 +364,7 @@ public final class SettingsScreen extends Screen {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor g) {
             Widgets.swatch(g, getX(), getY(), width, height, Theme.base(ThemeChoice.CUSTOM, (String) ModSettings.get(setting)));
         }
 
@@ -467,8 +467,8 @@ public final class SettingsScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        super.extractBackground(g, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
         g.fill(0, 0, width, height, Theme.WINDOW);
         g.fill(0, 0, width, TOP - 1, Theme.BAR);
         g.fill(0, height - BOTTOM + 1, width, height, Theme.BAR);
@@ -477,7 +477,9 @@ public final class SettingsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        float delta = g.partialTicks();
         Theme.sync();
         if (stale) buildList();
         undos.forEach((group, undo) -> {
@@ -488,7 +490,7 @@ public final class SettingsScreen extends Screen {
         });
         showSection();
         int mx = popup == null ? mouseX : -1, my = popup == null ? mouseY : -1;
-        super.extractRenderState(g, mx, my, delta);
+        Widgets.extract(g, popup == null, () -> super.extractRenderState(g));
         int left = left(), ax = jump.getRight() - 8, ay = jump.getY() + jump.getHeight() / 2 - 1;
         for (int i = 0; i < 3; i++) g.fill(ax - 2 + i, ay + i, ax + 3 - i, ay + i + 1, jump.active ? Theme.SOFT : Theme.GREYED);
         g.text(font, font.plainSubstrByWidth(title.getString(), searchField.getX() - 8 - left), left, 8, Theme.STRONG, false);

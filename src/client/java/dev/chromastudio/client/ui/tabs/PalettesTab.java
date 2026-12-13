@@ -421,7 +421,7 @@ public final class PalettesTab extends PanelTab {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor g) {
             int x = getX(), y = getY();
             if (stripeFrom > 0) g.fill(stripeFrom, y, stripeTo, y + ENTRY_ROW, Theme.PANEL);
             int[] all = shares.get();
@@ -453,7 +453,7 @@ public final class PalettesTab extends PanelTab {
             }
 
             @Override
-            protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+            protected void extractWidgetRenderState(GuiGraphicsExtractor g) {
                 g.text(font(), getMessage(), getX() + 4, getY() + 5, DIM, false);
             }
 
@@ -489,7 +489,7 @@ public final class PalettesTab extends PanelTab {
         public void onPress(InputWithModifiers input) { action.run(); }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        protected void extractContents(GuiGraphicsExtractor g) {
             g.fill(getX(), getY(), getRight(), getBottom(), isHovered() ? Theme.LIT_HOVER : Theme.LIT);
             Widgets.centred(g, getMessage(), getX() + width / 2, getY() + (height - 8) / 2, Theme.ON_LIT);
         }
@@ -529,7 +529,7 @@ public final class PalettesTab extends PanelTab {
         if (note != null) g.text(font(), fit(note.getString(), titleArea.w() - 6), titleArea.x() + 3, titleArea.y() + 1, noteColour(), false);
         else if (p != null) title(g, p);
         else if (panel == Panel.ENTRIES) g.text(font(), tr("palettes.chromastudio.none_selected_short"), titleArea.x() + 3, titleArea.y() + 1, DIM, false);
-        if (copyToEdit != null) copyToEdit.visible = note == null;
+        if (copyToEdit != null) copyToEdit.setVisible(note == null);
 
         switch (panel) {
             case ANALYSE -> analyse.draw(g, mouseX, mouseY);

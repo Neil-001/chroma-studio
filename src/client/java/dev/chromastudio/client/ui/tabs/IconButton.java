@@ -25,7 +25,7 @@ final class IconButton extends AbstractButton {
     public void onPress(InputWithModifiers input) { action.run(); }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    protected void extractContents(GuiGraphicsExtractor g) {
         int x = getX(), y = getY();
         boolean close = glyph == Glyph.CLOSE || glyph == Glyph.REMOVE;
         g.fill(x, y, x + width, y + height, !active ? Theme.CONTROL_OFF : isHovered() ? (close ? Theme.DANGER : Theme.CONTROL_HOVER) : Theme.CONTROL);

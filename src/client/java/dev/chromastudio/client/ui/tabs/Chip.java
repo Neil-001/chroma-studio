@@ -25,7 +25,7 @@ final class Chip extends AbstractButton {
     public void onPress(InputWithModifiers input) { press.run(); }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    protected void extractContents(GuiGraphicsExtractor g) {
         boolean lit = on.getAsBoolean();
         int x = getX(), y = getY();
         g.fill(x, y, x + width, y + height, !active ? Theme.CHIP_OFF : lit ? (isHovered() ? Theme.LIT_HOVER : Theme.LIT) : isHovered() ? Theme.CONTROL : Theme.CHIP);

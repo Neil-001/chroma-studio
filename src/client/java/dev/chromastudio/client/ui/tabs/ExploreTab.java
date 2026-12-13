@@ -110,7 +110,7 @@ public final class ExploreTab extends Tab {
             MatchState.changed();
             init(area);
         });
-        resetChroma.visible = false;
+        resetChroma.setVisible(false);
         seenRevision = -1;
     }
 
@@ -133,7 +133,7 @@ public final class ExploreTab extends Tab {
         }
         if (resetChroma != null) {
             MatchFilters f = MatchState.filters();
-            resetChroma.visible = index.ready() && dots.isEmpty() && chromaLimited(f);
+            resetChroma.setVisible(index.ready() && dots.isEmpty() && chromaLimited(f));
         }
         if (seenRevision == MatchState.revision() && seenVersion == index.version()) return;
         seenRevision = MatchState.revision();

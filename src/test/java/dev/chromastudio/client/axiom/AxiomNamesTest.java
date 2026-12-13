@@ -49,7 +49,7 @@ class AxiomNamesTest {
             @Override public boolean has(String key) { return text.containsKey(key); }
             @Override public boolean isDefaultRightToLeft() { return false; }
             @Override public FormattedCharSequence getVisualOrder(FormattedText t) {
-                return sink -> t.visit((style, s) -> StringDecomposer.iterateFormatted(s, style, sink) ? Optional.empty() : FormattedText.STOP_ITERATION, Style.EMPTY).isPresent();
+                return sink -> t.visitUnbounded((style, s) -> StringDecomposer.iterateFormatted(s, style, sink) ? Optional.empty() : FormattedText.STOP_ITERATION, Style.EMPTY).isPresent();
             }
         });
     }

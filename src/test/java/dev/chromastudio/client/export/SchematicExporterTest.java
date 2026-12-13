@@ -140,8 +140,7 @@ class SchematicExporterTest {
         assertEquals(6, root.getListOrEmpty("palette").size());
         assertEquals(6 * 4, root.getListOrEmpty("blocks").size());
 
-        StructureTemplate template = new StructureTemplate();
-        template.load(BuiltInRegistries.BLOCK, root);
+        StructureTemplate template = StructureTemplate.load(BuiltInRegistries.BLOCK, root);
         assertEquals(new Vec3i(8, 5, 1), template.getSize());
         StructurePlaceSettings settings = new StructurePlaceSettings();
         assertEquals(4, template.filterBlocks(BlockPos.ZERO, settings, Blocks.STONE).size());
@@ -164,7 +163,7 @@ class SchematicExporterTest {
                 SchematicExporter.Result result = SchematicExporter.export(six(), options(layout, false), format, dir, "Steve");
                 assertTrue(Files.size(result.file()) > 0, result.file().toString());
                 CompoundTag root = read(result.file());
-                if (format == Format.NBT) new StructureTemplate().load(BuiltInRegistries.BLOCK, root);
+                if (format == Format.NBT) StructureTemplate.load(BuiltInRegistries.BLOCK, root);
                 else assertTrue(root.getCompoundOrEmpty("Metadata").getIntOr("TotalBlocks", 0) >= 6);
             }
         try (Stream<Path> files = Files.list(dir)) {
@@ -177,8 +176,7 @@ class SchematicExporterTest {
         Palette p = ShareString.decode("chroma1:stone,create:andesite_casing,oak_log[axis=w],andesite[lit=true],dirt*2/Mixed");
         SchematicExporter.Result result = SchematicExporter.export(p, options(Layout.STRIP, false), Format.NBT, dir, "Steve");
         assertEquals(List.of("create:andesite_casing", "minecraft:oak_log[axis=w]", "minecraft:andesite[lit=true]"), result.skippedIds());
-        StructureTemplate template = new StructureTemplate();
-        template.load(BuiltInRegistries.BLOCK, read(result.file()));
+        StructureTemplate template = StructureTemplate.load(BuiltInRegistries.BLOCK, read(result.file()));
         assertEquals(new Vec3i(2, 1, 1), template.getSize());
     }
 
