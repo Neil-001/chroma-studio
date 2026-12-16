@@ -56,7 +56,11 @@ repositories {
 }
 
 neoForge {
-	version = project.neoforge_version
+	enable {
+		version = project.neoforge_version
+		// Skips decompiling Minecraft: that step's 4 GB JVM stalls an 8 GB WSL machine, and the build doesn't use the sources.
+		disableRecompilation = true
+	}
 	runs {
 		client {
 			client()
