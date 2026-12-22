@@ -59,7 +59,7 @@ public final class PalettesTab extends PanelTab {
     private enum Panel { ENTRIES, ANALYSE, DIORAMA }
     private static final int WEIGHT_W = 40, MIN_NAME_W = 60;
 
-    private static final int LIST_ROW = 15, ENTRY_ROW = 18, TITLE_H = 11, LEFT_MIN = 110;
+    private static final int LIST_ROW = 19, ENTRY_ROW = 18, TITLE_H = 11, LEFT_MIN = 110;
     private static final long SAVE_AFTER_MS = 400;
 
     private final PaletteStore store = PaletteStore.get();
@@ -530,7 +530,7 @@ public final class PalettesTab extends PanelTab {
                 String heading = tr("palettes.chromastudio.presets").getString();
                 int tw = font().width(heading);
                 gg.fill(x + (w - tw) / 2 - 3, y, x + (w + tw) / 2 + 3, y + h, WELL);
-                gg.text(font(), heading, x + (w - tw) / 2, y + 4, DIM, false);
+                gg.text(font(), heading, x + (w - tw) / 2, y + (h - 8) / 2, DIM, false);
                 return;
             }
             if (row == p) {
@@ -539,9 +539,9 @@ public final class PalettesTab extends PanelTab {
             } else if (hovered) gg.fill(x, y, x + w, y + h, HOVER);
             String count = String.valueOf(row.entries.size());
             int countW = font().width(count);
-            gg.text(font(), count, x + w - 3 - countW, y + 2, DIM, false);
-            gg.text(font(), fit(name(row).getString(), w - 10 - countW), x + 4, y + 2, row.preset ? Theme.SOFT : TEXT, false);
-            strip(gg, row, x + 4, y + 11, w - 7);
+            gg.text(font(), count, x + w - 3 - countW, y + 3, DIM, false);
+            gg.text(font(), fit(name(row).getString(), w - 10 - countW), x + 4, y + 3, row.preset ? Theme.SOFT : TEXT, false);
+            strip(gg, row, x + 4, y + 12, w - 7);
         });
         if (listed.isEmpty()) g.textWithWordWrap(font(), tr("palettes.chromastudio.search.none"), list.area.x() + 4, list.area.y() + 4, list.area.w() - 8, DIM, false);
 
