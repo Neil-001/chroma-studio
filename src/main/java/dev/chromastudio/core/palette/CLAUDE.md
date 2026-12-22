@@ -31,7 +31,7 @@
 ## Gradients and sampling
 
 - `Gradient.smooth` scores a pair of neighbours, so the assignment solver can't do it and a beam search does. `STEP_WEIGHT` was chosen by eye on textured ramps. Hue counts `HUE_WEIGHT` times in both the colour and the step, or teal ramps go grey and green ones hop between grey and green.
-- `Gradient.smooth` compares average colours and adds only a texture's mix of hues. The full distribution also counts light and dark grain, which made plain greys beat teal planks at close viewing distances.
+- `Gradient.smooth` compares average colours and adds only a texture's mix of hues. The full distribution also counts light and dark grain, which made plain greys beat teal planks at close viewing distances. `SPECKLE_WEIGHT` keeps ores and glazed terracotta out, and at 3 it costs good textures too.
 - `Mixes.contrastAt` lets a pair differ more as each block covers fewer pixels. `NEAR` is the contrast of andesite beside stone, which reads as texture close up, and hue counts double because green beside pink never reads as grey.
 - `StoredGradient.fit` is blank in files from 1.3 and earlier, which had only `spread`. Both are written so those versions can still read a new file.
 - `Gradient` can restrict each of n steps to its n nearest candidates without losing an optimum. At least one is free whenever a step has a farther block. Keep the sort stable so tied costs preserve input order.

@@ -359,7 +359,7 @@ class GradientTest {
     @Test
     void aSmoothGradientAvoidsSpeckledColours() {
         List<Oklch> ideal = List.of(grey(0.6));
-        Candidate speckled = textured("speckled", 0.05, 0xC05050, 0.5, 0x50A0A0, 0.5), plain = flat("plain", grey(0.63), 0.05);
+        Candidate speckled = textured("speckled", 0.05, 0x908080, 0.5, 0x809090, 0.5), plain = flat("plain", grey(0.63), 0.05);
         assertEquals(List.of("plain"), keys(Gradient.solve(ideal, List.of(speckled, plain), Metric.OKLAB, GradientFit.SMOOTH, Map.of())));
     }
 }

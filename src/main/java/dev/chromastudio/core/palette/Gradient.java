@@ -16,7 +16,7 @@ import java.util.Set;
 public final class Gradient {
     public static final int NEAREST = 16;
     static final int REACH = 40, BEAM = 300;
-    static final double STEP_WEIGHT = 0.5, TEXTURE_WEIGHT = 0.5, SAME_LOOK = 0.006, HUE_WEIGHT = 2;
+    static final double STEP_WEIGHT = 0.5, TEXTURE_WEIGHT = 0.5, SAME_LOOK = 0.006, HUE_WEIGHT = 2, SPECKLE_WEIGHT = 2;
 
     public record Candidate(Object key, Distribution distribution, double spread) {}
 
@@ -124,7 +124,7 @@ public final class Gradient {
         for (int i = 0; i < n; i++) {
             Color target = Color.ofOklch(ideal.get(i));
             want[i] = target.oklab();
-            for (int j = 0; j < look.length; j++) cost[i][j] = metric.distance(target, candidates.get(j).distribution().mean()) / metric.justNoticeable() * hueShare(want[i], look[j]) + speckle[j];
+            for (int j = 0; j < look.length; j++) cost[i][j] = metric.distance(target, candidates.get(j).distribution().mean()) / metric.justNoticeable() * hueShare(want[i], look[j]) + SPECKLE_WEIGHT * speckle[j];
         }
 
         List<Path> paths = List.of(new Path(null, -1, 0));
