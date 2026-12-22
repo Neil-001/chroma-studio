@@ -133,4 +133,15 @@ class PaletteCodecTest {
         assertEquals(p.colours, PaletteCodec.fromJson(json).colours);
         assertEquals(Map.of(), PaletteCodec.fromJson(json.replace("#0A7F66", "teal")).colours);
     }
+
+    @Test
+    void replacingAnEntryKeepsItsPlaceAndMergesARepeat() {
+        Palette p = new Palette("Modded");
+        PaletteEntry casing = new PaletteEntry("create:andesite_casing", "", 3), shingles = new PaletteEntry("create:copper_shingles", "", 2);
+        p.entries.addAll(List.of(casing, new PaletteEntry("minecraft:stone", ""), shingles));
+        p.replace(casing, new PaletteEntry("minecraft:andesite", ""));
+        assertEquals(new PaletteEntry("minecraft:andesite", "", 3), p.entries.getFirst());
+        p.replace(shingles, new PaletteEntry("minecraft:andesite", ""));
+        assertEquals(List.of(new PaletteEntry("minecraft:andesite", "", 5), new PaletteEntry("minecraft:stone", "")), p.entries);
+    }
 }

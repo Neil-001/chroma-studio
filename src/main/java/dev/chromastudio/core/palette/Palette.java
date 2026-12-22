@@ -31,4 +31,17 @@ public final class Palette {
         out.colours.putAll(colours);
         return out;
     }
+
+    public void replace(PaletteEntry old, PaletteEntry with) {
+        int at = entries.indexOf(old);
+        if (at < 0) return;
+        for (int i = 0; i < entries.size(); i++) {
+            PaletteEntry e = entries.get(i);
+            if (i == at || !e.idWithProperties().equals(with.idWithProperties())) continue;
+            entries.set(i, e.withWeight(e.weight() + old.weight()));
+            entries.remove(at);
+            return;
+        }
+        entries.set(at, with.withWeight(old.weight()));
+    }
 }

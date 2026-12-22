@@ -308,7 +308,7 @@ public final class PalettesTab extends PanelTab {
         if (bannerH > 0) {
             Component replace = tr("palettes.chromastudio.missing.replace");
             int w = Widgets.tw(replace) + 8;
-            widgets.add(new SmallButton(body.right() - w - 2, body.y() + 1, w, ROW - 3, replace, () -> open(new PaletteDialogs.Missing(p, () -> { store.save(p); rebuild(); }))));
+            widgets.add(new SmallButton(body.right() - w - 2, body.y() + 1, w, ROW - 3, replace, () -> open(new PaletteDialogs.Missing(p, this::rebuild))));
         }
         Component fixed = p == null ? tr("palettes.chromastudio.need_palette") : p.preset ? tr("palettes.chromastudio.preset_fixed") : null;
 
