@@ -11,6 +11,7 @@ import dev.chromastudio.client.action.HotbarPlan;
 import dev.chromastudio.client.action.ImageImport;
 import dev.chromastudio.client.action.PaletteBlocks;
 import dev.chromastudio.client.axiom.AxiomBridge;
+import dev.chromastudio.client.export.HouseBuild;
 import dev.chromastudio.client.export.LitematicaBridge;
 import dev.chromastudio.client.export.SchematicExporter;
 import dev.chromastudio.client.index.BlockIndex;
@@ -25,6 +26,7 @@ import dev.chromastudio.core.color.Color;
 import dev.chromastudio.core.color.Harmony;
 import dev.chromastudio.core.color.Oklch;
 import dev.chromastudio.core.export.Arrangement;
+import dev.chromastudio.core.export.House;
 import dev.chromastudio.core.export.Layout;
 import dev.chromastudio.core.export.LayoutOptions;
 import dev.chromastudio.core.palette.AxiomScript;
@@ -45,8 +47,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
@@ -79,6 +83,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
+import net.minecraft.world.level.block.state.BlockState;
 
 final class PaletteDialogs {
     private PaletteDialogs() {}
@@ -982,9 +987,9 @@ final class PaletteDialogs {
         private int labelW;
         private final int[] sizeX = new int[3];
         private @Nullable Component placeWhy, fullStatus;
-        private @Nullable Arrangement shape;
-        private int[] colours = new int[0];
-        private List<PaletteEntry> kept = List.of();
+        private int shapeW, shapeH;
+        private @Nullable BlockState[] shape = new BlockState[0];
+        private final Map<BlockState, Integer> colours = new IdentityHashMap<>();
         private int actionsX;
         private Bounds preview = new Bounds(0, 0, 0, 0), art = preview;
         private boolean coloured;
@@ -1010,6 +1015,8 @@ final class PaletteDialogs {
         protected Component statusTip() { return fullStatus != null ? fullStatus : status; }
 
         private boolean diorama() { return layout == Layout.NOISE_CLUSTERS || layout == Layout.HEIGHT_GRADIENT || layout == Layout.DITHER; }
+
+        private boolean filled() { return diorama() || layout == Layout.HOUSE; }
 
         private boolean[] sizesApply() { return new boolean[] {layout == Layout.WALL || diorama(), diorama(), layout == Layout.PATCH_GRID}; }
 
@@ -1043,9 +1050,9 @@ final class PaletteDialogs {
                         status = fullStatus = null;
                         refresh();
                     });
-            AbstractWidget gapToggle = widgets.cycler(sizeX[1] + secondW, y, SPIN_W, null, List.of(true, false), gap, v -> diorama() ? Component.literal(NOT_USED) : CommonComponents.optionStatus(v), v -> { gap = v; arrange(); },
-                    diorama() ? null : tr("palettes.chromastudio.export.gap.tip"));
-            if (diorama()) Widgets.disable(gapToggle, tr("palettes.chromastudio.export.gap.na"));
+            AbstractWidget gapToggle = widgets.cycler(sizeX[1] + secondW, y, SPIN_W, null, List.of(true, false), gap, v -> filled() ? Component.literal(NOT_USED) : CommonComponents.optionStatus(v), v -> { gap = v; arrange(); },
+                    filled() ? null : tr("palettes.chromastudio.export.gap.tip"));
+            if (filled()) Widgets.disable(gapToggle, tr("palettes.chromastudio.export.gap.na"));
             y += PanelTab.ROW;
             boolean[] applies = sizesApply();
             spinner(sizeX[0] + labelW, y, height, 1, 256, applies[0], SIZES[0], v -> { height = (int) v; arrange(); });
@@ -1056,7 +1063,7 @@ final class PaletteDialogs {
             int placeW = Widgets.buttonWidth(place), exportW = Widgets.buttonWidth(export);
             y += PanelTab.ROW;
             preview = art = new Bounds(in.x(), y, in.w(), PREVIEW_H);
-            if (diorama()) {
+            if (filled()) {
                 Component reroll = tr("palettes.chromastudio.diorama.reroll");
                 int rerollW = Widgets.buttonWidth(reroll);
                 art = new Bounds(in.x(), y, in.w() - rerollW - 2 * PanelTab.GAP, PREVIEW_H);
@@ -1078,38 +1085,61 @@ final class PaletteDialogs {
         }
 
         private void arrange() {
-            kept = palette.entries.stream().filter(e -> SchematicExporter.stateFor(e) != null).toList();
-            shape = kept.isEmpty() ? null : Arrangement.of(kept.stream().map(PaletteEntry::weight).toList(), new LayoutOptions(layout, height, patch, width, gap, seed));
             coloured = BlockIndex.get().ready();
-            colours = kept.stream().mapToInt(e -> {
-                Color c = PaletteBlocks.colour(e);
-                return c == null ? Theme.GREYED : 0xFF000000 | c.rgb();
-            }).toArray();
+            colours.clear();
+            if (layout == Layout.HOUSE) {
+                HouseBuild house = HouseBuild.of(palette, seed);
+                shape(house.empty() ? 0 : House.WIDTH, House.HEIGHT, (x, y) -> house.facade(House.WIDTH - 1 - x, y));
+                return;
+            }
+            List<PaletteEntry> kept = palette.entries.stream().filter(e -> SchematicExporter.stateFor(e) != null).toList();
+            if (kept.isEmpty()) {
+                shape(0, 0, (_, _) -> null);
+                return;
+            }
+            Arrangement a = Arrangement.of(kept.stream().map(PaletteEntry::weight).toList(), new LayoutOptions(layout, height, patch, width, gap, seed));
+            List<BlockState> states = kept.stream().map(SchematicExporter::stateFor).toList();
+            shape(a.sizeX(), a.sizeY(), (x, y) -> a.at(x, y, 0) == Arrangement.AIR ? null : states.get(a.at(x, y, 0)));
         }
 
-        private int cell(int px, int py, double scale) {
-            return shape.at(Math.min(shape.sizeX() - 1, (int) (px / scale)), shape.sizeY() - 1 - Math.min(shape.sizeY() - 1, (int) (py / scale)), 0);
+        private interface Front { @Nullable BlockState at(int x, int y); }
+
+        private void shape(int w, int h, Front front) {
+            shapeW = w;
+            shapeH = h;
+            shape = new BlockState[w * h];
+            for (int i = 0; i < shape.length; i++) {
+                BlockState state = shape[i] = front.at(i % w, i / w);
+                if (state != null) colours.computeIfAbsent(state, s -> {
+                    Color c = PaletteBlocks.colour(PaletteBlocks.of(s));
+                    return c == null ? Theme.GREYED : 0xFF000000 | c.rgb();
+                });
+            }
+        }
+
+        private @Nullable BlockState cell(int px, int py, double scale) {
+            return shape[(shapeH - 1 - Math.min(shapeH - 1, (int) (py / scale))) * shapeW + Math.min(shapeW - 1, (int) (px / scale))];
         }
 
         private void drawPreview(GuiGraphicsExtractor g, int mouseX, int mouseY) {
             if (!coloured && BlockIndex.get().ready()) arrange();
             g.fill(preview.x(), preview.y(), preview.right(), preview.bottom(), Theme.WELL);
-            if (shape == null) return;
-            double fit = Math.min(CELL_MAX, Math.min((art.w() - 4.0) / shape.sizeX(), (art.h() - 4.0) / shape.sizeY()));
+            if (shape.length == 0) return;
+            double fit = Math.min(CELL_MAX, Math.min((art.w() - 4.0) / shapeW, (art.h() - 4.0) / shapeH));
             double scale = fit >= 1 ? Math.floor(fit) : fit;
-            int w = Math.max(1, (int) Math.round(shape.sizeX() * scale)), h = Math.max(1, (int) Math.round(shape.sizeY() * scale));
+            int w = Math.max(1, (int) Math.round(shapeW * scale)), h = Math.max(1, (int) Math.round(shapeH * scale));
             int left = art.x() + (art.w() - w) / 2, top = art.y() + (art.h() - h) / 2;
             if (mouseX >= left && mouseX < left + w && mouseY >= top && mouseY < top + h) {
-                int cell = cell(mouseX - left, mouseY - top, scale);
-                if (cell != Arrangement.AIR) tip(g, List.of(PaletteBlocks.name(kept.get(cell))), mouseX, mouseY);
+                BlockState cell = cell(mouseX - left, mouseY - top, scale);
+                if (cell != null) tip(g, List.of(cell.getBlock().getName()), mouseX, mouseY);
             }
             for (int py = 0; py < h; py++) {
                 int runStart = 0, runColour = 0;
                 for (int px = 0; px <= w; px++) {
                     int colour = 0;
                     if (px < w) {
-                        int cell = cell(px, py, scale);
-                        colour = cell == Arrangement.AIR ? 0 : colours[cell];
+                        BlockState cell = cell(px, py, scale);
+                        colour = cell == null ? 0 : colours.get(cell);
                     }
                     if (px == w || colour != runColour) {
                         if (runColour != 0) g.fill(left + runStart, top + py, left + px, top + py + 1, runColour);
@@ -1126,12 +1156,12 @@ final class PaletteDialogs {
             label(g, "palettes.chromastudio.export.layout", in.x(), y);
             y += PanelTab.ROW;
             label(g, "palettes.chromastudio.export.format", in.x(), y);
-            fieldLabel(g, "palettes.chromastudio.export.gap", sizeX[1], y, !diorama());
+            fieldLabel(g, "palettes.chromastudio.export.gap", sizeX[1], y, !filled());
             y += PanelTab.ROW;
             boolean[] applies = sizesApply();
             for (int i = 0; i < SIZES.length; i++) fieldLabel(g, SIZES[i], sizeX[i], y, applies[i]);
             drawPreview(g, mouseX, mouseY);
-            if (shape != null) g.text(PanelTab.font(), PanelTab.fit(tr("palettes.chromastudio.export.size", shape.sizeX(), shape.sizeY()).getString(), actionsX - in.x() - PanelTab.GAP), in.x(), preview.bottom() + PanelTab.GAP + 4, Theme.SOFT, false);
+            if (shape.length > 0) g.text(PanelTab.font(), PanelTab.fit(tr("palettes.chromastudio.export.size", shapeW, shapeH).getString(), actionsX - in.x() - PanelTab.GAP), in.x(), preview.bottom() + PanelTab.GAP + 4, Theme.SOFT, false);
             if (status == null && placeWhy != null) {
                 List<FormattedCharSequence> lines = PanelTab.font().split(placeWhy, in.w());
                 int top = in.bottom() - statusLines() * 9;

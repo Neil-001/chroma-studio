@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class PaletteCodecTest {
@@ -110,5 +111,15 @@ class PaletteCodecTest {
         copy.tags.clear();
         assertEquals(1, p.entries.size());
         assertEquals(List.of("warm"), p.tags);
+    }
+
+    @Test
+    void houseRolesSurviveAndStayOutOfPlainFiles() {
+        Palette p = new Palette("Cottage");
+        assertFalse(PaletteCodec.toJson(p).contains("house"));
+        p.house.put("roof", "minecraft:dark_oak_planks");
+        assertEquals(p.house, PaletteCodec.fromJson(PaletteCodec.toJson(p)).house);
+        assertEquals(p.house, p.copy().house);
+        assertEquals(Map.of(), PaletteCodec.fromJson("{\"format\": 1, \"house\": {\"roof\": 3}}").house);
     }
 }

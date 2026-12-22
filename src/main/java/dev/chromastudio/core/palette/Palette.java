@@ -1,13 +1,16 @@
 package dev.chromastudio.core.palette;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public final class Palette {
     public String name;
     public List<String> tags = new ArrayList<>();
     public String notes = "";
     public final List<PaletteEntry> entries = new ArrayList<>();
+    public final Map<String, String> house = new LinkedHashMap<>();
     public boolean preset;
 
     public Palette() {
@@ -23,6 +26,7 @@ public final class Palette {
         out.tags.addAll(tags);
         out.notes = notes;
         out.entries.addAll(entries);
+        out.house.putAll(house);
         return out;
     }
 }

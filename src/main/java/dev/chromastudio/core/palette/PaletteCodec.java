@@ -32,6 +32,11 @@ public final class PaletteCodec {
             entries.add(entry);
         }
         o.add("entries", entries);
+        if (!p.house.isEmpty()) {
+            JsonObject house = new JsonObject();
+            p.house.forEach(house::addProperty);
+            o.add("house", house);
+        }
         return GSON.toJson(o);
     }
 
@@ -62,6 +67,12 @@ public final class PaletteCodec {
                 String block = string(entry.get("block"), "");
                 if (block.isBlank()) continue;
                 p.entries.add(new PaletteEntry(block, string(entry.get("properties"), ""), weight(entry.get("weight"))));
+            }
+        }
+        if (o.get("house") instanceof JsonObject house) {
+            for (String role : house.keySet()) {
+                String block = string(house.get(role), "");
+                if (!block.isBlank()) p.house.put(role, block);
             }
         }
         return p;

@@ -136,7 +136,7 @@ public final class PalettesTab extends PanelTab {
         copyToEdit = null;
         switch (panel) {
             case ANALYSE -> analyse.layout(widgets, body, this::showEntries);
-            case DIORAMA -> diorama.layout(widgets, body, this::showEntries, (layout, seed) -> open(new PaletteDialogs.Export(selected(), layout, seed)));
+            case DIORAMA -> diorama.layout(widgets, body, this::showEntries, this::rebuild, (layout, seed) -> open(new PaletteDialogs.Export(selected(), layout, seed)));
             default -> layoutEntries(body, p);
         }
     }
@@ -220,7 +220,7 @@ public final class PalettesTab extends PanelTab {
                 new Tool("image", new ItemStack(Items.PAINTING), () -> open(new PaletteDialogs.Image(_ -> showEntries())), needsIndex, false),
                 new Tool("analyse", new ItemStack(Items.WRITABLE_BOOK), () -> togglePanel(Panel.ANALYSE), needsBlocks != null ? needsBlocks : needsIndex, panel == Panel.ANALYSE),
                 new Tool("diorama", new ItemStack(Items.BRICKS), () -> togglePanel(Panel.DIORAMA), needsBlocks != null ? needsBlocks : needsIndex, panel == Panel.DIORAMA),
-                new Tool("export", new ItemStack(Items.PAPER), () -> open(new PaletteDialogs.Export(p, Layout.valueOf(ModSettings.defaultLayout.name()), System.nanoTime())), needsBlocks, false),
+                new Tool("export", new ItemStack(Items.PAPER), () -> open(new PaletteDialogs.Export(p, Layout.valueOf(ModSettings.defaultLayout.name()), 0)), needsBlocks, false),
                 new Tool("worldedit", new ItemStack(Items.WOODEN_AXE), () -> open(new PaletteDialogs.WorldEdit(p)), needsBlocks, false),
                 new Tool("axiom", new ItemStack(Items.BRUSH), () -> open(new PaletteDialogs.Axiom(p)),
                         noAxiom != null ? noAxiom : needsBlocks != null ? needsBlocks : needsIndex, false),

@@ -59,12 +59,17 @@ public enum Quirk {
             HoneyBlock.class, PowderSnowBlock.class, AbstractCandleBlock.class, CraftingTableBlock.class, CartographyTableBlock.class, LoomBlock.class,
             GrindstoneBlock.class, StonecutterBlock.class);
 
-    static Set<Quirk> of(BlockState state, FaceLayers[] faces) {
+    public static Set<Quirk> ofState(BlockState state) {
         Set<Quirk> found = EnumSet.noneOf(Quirk.class);
         Block block = state.getBlock();
         if (is(block, FALLING)) found.add(FALLS);
         if (is(block, CHANGING) || WeatheringCopper.getNext(block).isPresent()) found.add(CHANGES);
         if (is(block, REACTING) || signals(state)) found.add(REACTS);
+        return found;
+    }
+
+    static Set<Quirk> of(BlockState state, FaceLayers[] faces) {
+        Set<Quirk> found = ofState(state);
         double filled = 0;
         List<Oklab> means = new ArrayList<>();
         for (FaceLayers face : faces) {

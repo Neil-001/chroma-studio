@@ -129,7 +129,7 @@ public final class ExportCommand {
             return 0;
         }
         Layout layout = request.layout() != null ? request.layout() : Layout.valueOf(ModSettings.defaultLayout.name());
-        LayoutOptions options = LayoutOptions.of(layout, ModSettings.patchSize, ModSettings.exportGap, System.nanoTime());
+        LayoutOptions options = LayoutOptions.of(layout, ModSettings.patchSize, ModSettings.exportGap, layout == Layout.HOUSE ? 0 : System.nanoTime());
         SchematicExporter.Result result;
         try {
             result = SchematicExporter.export(palette, options, request.format() != null ? request.format() : Format.LITEMATIC);

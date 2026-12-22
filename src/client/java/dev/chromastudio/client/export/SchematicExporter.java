@@ -3,6 +3,8 @@ package dev.chromastudio.client.export;
 import dev.chromastudio.client.ChromaStudioClient;
 import dev.chromastudio.client.ModSettings;
 import dev.chromastudio.core.export.Arrangement;
+import dev.chromastudio.core.export.House;
+import dev.chromastudio.core.export.Layout;
 import dev.chromastudio.core.export.LayoutOptions;
 import dev.chromastudio.core.export.LitematicBits;
 import dev.chromastudio.core.palette.Palette;
@@ -64,6 +66,23 @@ public final class SchematicExporter {
         public List<String> skippedIds() { return List.copyOf(skippedIds); }
     }
 
+    private record Volume(int sizeX, int sizeY, int sizeZ, @Nullable BlockState[] cells) {
+        static Volume of(Arrangement a, List<BlockState> states) {
+            Volume v = new Volume(a.sizeX(), a.sizeY(), a.sizeZ(), new BlockState[a.sizeX() * a.sizeY() * a.sizeZ()]);
+            for (int y = 0; y < a.sizeY(); y++)
+                for (int z = 0; z < a.sizeZ(); z++)
+                    for (int x = 0; x < a.sizeX(); x++) {
+                        int entry = a.at(x, y, z);
+                        if (entry >= 0) v.cells[v.index(x, y, z)] = states.get(entry);
+                    }
+            return v;
+        }
+
+        private int index(int x, int y, int z) { return (y * sizeZ + z) * sizeX + x; }
+
+        @Nullable BlockState at(int x, int y, int z) { return cells[index(x, y, z)]; }
+    }
+
     private static final int SCHEMATIC_VERSION = 6, SUB_VERSION = 1;
     private static final String REGION = "Main";
     private static final int MAX_NAME_LENGTH = 60;
@@ -94,11 +113,20 @@ public final class SchematicExporter {
             kept.add(e);
         }
         if (states.isEmpty()) throw new NoBlocksException(skipped);
-        Arrangement a = Arrangement.of(kept.stream().map(PaletteEntry::weight).toList(), o);
-        for (int i = a.placed(); i < states.size(); i++) skipped.add(kept.get(i).idWithProperties());
+        Volume v;
+        if (o.layout() == Layout.HOUSE) {
+            HouseBuild house = HouseBuild.of(p, o.seed());
+            skipped.addAll(house.unused());
+            if (house.empty()) throw new NoBlocksException(skipped);
+            v = new Volume(House.WIDTH, House.HEIGHT, House.DEPTH, house.cells());
+        } else {
+            Arrangement a = Arrangement.of(kept.stream().map(PaletteEntry::weight).toList(), o);
+            for (int i = a.placed(); i < states.size(); i++) skipped.add(kept.get(i).idWithProperties());
+            v = Volume.of(a, states);
+        }
 
         String name = p.name == null || p.name.isBlank() ? fileName(p, o) : p.name;
-        CompoundTag root = format == Format.NBT ? structure(a, states) : litematic(a, states, name, author, ShareString.encode(p));
+        CompoundTag root = format == Format.NBT ? structure(v) : litematic(v, name, author, ShareString.encode(p));
         return new Result(write(root, dir, fileName(p, o), format.extension), List.copyOf(skipped));
     }
 
@@ -187,8 +215,8 @@ public final class SchematicExporter {
         }
     }
 
-    private static CompoundTag litematic(Arrangement a, List<BlockState> states, String name, String author, String description) {
-        int sx = a.sizeX(), sy = a.sizeY(), sz = a.sizeZ();
+    private static CompoundTag litematic(Volume v, String name, String author, String description) {
+        int sx = v.sizeX(), sy = v.sizeY(), sz = v.sizeZ();
         List<BlockState> palette = new ArrayList<>(List.of(Blocks.AIR.defaultBlockState()));
         Map<BlockState, Integer> index = new HashMap<>(Map.of(palette.get(0), 0));
         int[] values = new int[sx * sy * sz];
@@ -196,9 +224,8 @@ public final class SchematicExporter {
         for (int y = 0; y < sy; y++)
             for (int z = 0; z < sz; z++)
                 for (int x = 0; x < sx; x++) {
-                    int entry = a.at(x, y, z);
-                    if (entry < 0) continue;
-                    BlockState state = states.get(entry);
+                    BlockState state = v.at(x, y, z);
+                    if (state == null) continue;
                     values[(y * sz + z) * sx + x] = index.computeIfAbsent(state, s -> { palette.add(s); return palette.size() - 1; });
                     if (!state.isAir()) total++;
                 }
@@ -240,23 +267,23 @@ public final class SchematicExporter {
         return root;
     }
 
-    private static CompoundTag structure(Arrangement a, List<BlockState> states) {
+    private static CompoundTag structure(Volume v) {
         ListTag palette = new ListTag(), blocks = new ListTag();
         Map<BlockState, Integer> index = new HashMap<>();
-        for (int y = 0; y < a.sizeY(); y++)
-            for (int z = 0; z < a.sizeZ(); z++)
-                for (int x = 0; x < a.sizeX(); x++) {
-                    int entry = a.at(x, y, z);
-                    if (entry < 0) continue;
-                    int state = index.computeIfAbsent(states.get(entry), s -> { palette.add(NbtUtils.writeBlockState(s)); return palette.size() - 1; });
-                    CompoundTag block = new CompoundTag();
-                    block.put("pos", ints(x, y, z));
-                    block.putInt("state", state);
-                    blocks.add(block);
+        for (int y = 0; y < v.sizeY(); y++)
+            for (int z = 0; z < v.sizeZ(); z++)
+                for (int x = 0; x < v.sizeX(); x++) {
+                    BlockState block = v.at(x, y, z);
+                    if (block == null) continue;
+                    int state = index.computeIfAbsent(block, s -> { palette.add(NbtUtils.writeBlockState(s)); return palette.size() - 1; });
+                    CompoundTag placed = new CompoundTag();
+                    placed.put("pos", ints(x, y, z));
+                    placed.putInt("state", state);
+                    blocks.add(placed);
                 }
 
         CompoundTag root = new CompoundTag();
-        root.put("size", ints(a.sizeX(), a.sizeY(), a.sizeZ()));
+        root.put("size", ints(v.sizeX(), v.sizeY(), v.sizeZ()));
         root.put("palette", palette);
         root.put("blocks", blocks);
         root.put("entities", new ListTag());

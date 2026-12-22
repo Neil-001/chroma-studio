@@ -22,10 +22,11 @@
 - `PaletteDialogs.Hotbar` waits for the rebuilt dialog to draw before accepting Fill. A queued click could confirm an unseen change. `PaletteDialogs.Confirm` focuses Cancel so Enter can't delete or overwrite by accident.
 - `SavedGradients` captures the gradient when replace confirmation opens, since another tab can change it. Keep the typed name on cancellation and rename the loaded gradient only after a successful write.
 - Axiom's Import Schematic reads `.litematic` and rejects `.nbt`. `PaletteDialogs.WorldEdit` strips one slash because chat consumes the command slash and WorldEdit uses two.
-- `DioramaPanel` and the exporter share filtered entries, arrangement and seed so the default export matches the preview. Reroll changes only the export.
+- `DioramaPanel` and the exporter share filtered entries, arrangement and seed so the default export matches the preview. Reroll in the export dialog changes only the export.
 
 ## Drawing
 
+- `DioramaPip` looks from the north, where x runs right to left. `DioramaPanel` mirrors flat arrangements so both views match, but a house keeps its real order because its stairs and doors have a direction.
 - `DioramaPip` swaps near and far for Minecraft's reversed depth. Keep the scale fixed while turning and allow room for perspective at the near end. Use `ITEMS_FLAT` because `ITEMS_3D` leaves the front dark. Both views need the flat texture for legend swatches.
 - `PaletteDialogs.Image` draws the thumbnail with fills because `Dialog` has no close hook to release a texture.
 - `ExploreTab` lets points slide off the left edge as hue wraps. Limit the margin to half the hidden arc so it can't pull a visible hue off the plot. Leave room beside the tooltip for the icon because Minecraft draws tooltips after the frame.

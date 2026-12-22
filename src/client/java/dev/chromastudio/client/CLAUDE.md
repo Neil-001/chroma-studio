@@ -18,3 +18,5 @@
 - `SchematicExporter` writes Litematica version 6, which newer versions can upgrade. Block order is x fastest, then z, then y.
 - `SchematicExporter.writeNew` uses `CREATE_NEW` to avoid following a link or reusing a leftover file while retaining normal file permissions.
 - `SchematicExporter.structure` omits gaps so loading an `.nbt` leaves those blocks alone.
+- `HouseBuild` finds stairs, slabs, panes and doors by name so exports work before the index is ready, and it rejects a shape whose colour differs from the block, such as plank stairs for a log.
+- `House.cast` treats seed 0 as the best cast without luck, so a palette first opens as the same house. `Palette.house` holds only the player's own choices and isn't in share strings, which versions before it couldn't read.
