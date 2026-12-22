@@ -3,7 +3,6 @@ package dev.chromastudio.client;
 import dev.chromastudio.core.palette.Palette;
 import dev.chromastudio.core.palette.PaletteCodec;
 import dev.chromastudio.core.palette.PaletteEntry;
-import dev.chromastudio.core.palette.ShareString;
 import dev.chromastudio.core.palette.UnreadablePalette;
 import java.io.IOException;
 import java.io.InputStream;
@@ -182,7 +181,7 @@ public final class PaletteStore implements PaletteSink {
 
     public Palette importJson(String json) { return adoptImported(PaletteCodec.fromJson(json)); }
 
-    public Palette importShare(String share) { return adoptImported(ShareString.decode(share)); }
+    public Palette importRead(Palette read) { return adoptImported(read); }
 
     public static Component why(UnreadablePalette e) {
         return Component.translatable("palettes.chromastudio.unreadable." + e.reason().name().toLowerCase(Locale.ROOT), e.args().toArray());

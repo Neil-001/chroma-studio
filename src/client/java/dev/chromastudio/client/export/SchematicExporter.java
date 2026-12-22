@@ -159,7 +159,9 @@ public final class SchematicExporter {
         return property.getValue(value).map(v -> state.setValue(property, v)).orElse(null);
     }
 
-    static String fileName(Palette p, LayoutOptions o) {
+    static String fileName(Palette p, LayoutOptions o) { return fileBase(p) + "-" + o.layout().name().toLowerCase(Locale.ROOT).replace('_', '-'); }
+
+    public static String fileBase(Palette p) {
         StringBuilder safe = new StringBuilder();
         String name = p.name == null ? "" : p.name.toLowerCase(Locale.ROOT);
         for (int i = 0; i < name.length() && safe.length() < MAX_NAME_LENGTH; ) {
@@ -170,7 +172,7 @@ public final class SchematicExporter {
         }
         while (!safe.isEmpty() && safe.charAt(safe.length() - 1) == '-') safe.setLength(safe.length() - 1);
         if (safe.isEmpty()) safe.append("palette");
-        return "chroma-" + safe + "-" + o.layout().name().toLowerCase(Locale.ROOT).replace('_', '-');
+        return "chroma-" + safe;
     }
 
     private static Path write(CompoundTag root, Path dir, String base, String extension) throws IOException {

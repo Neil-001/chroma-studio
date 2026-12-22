@@ -1,9 +1,11 @@
 package dev.chromastudio.client.ui.tabs;
 
+import com.mojang.blaze3d.Blaze3D;
 import dev.chromastudio.client.ChromaStudioClient;
 import dev.chromastudio.client.ModSettings;
 import dev.chromastudio.client.OverflowMode;
 import dev.chromastudio.client.PaletteStore;
+import dev.chromastudio.client.action.Cards;
 import dev.chromastudio.client.action.Clipboard;
 import dev.chromastudio.client.action.FileDialog;
 import dev.chromastudio.client.action.HotbarFill;
@@ -38,6 +40,7 @@ import dev.chromastudio.core.palette.UnreadablePalette;
 import dev.chromastudio.core.palette.ShareString;
 import dev.chromastudio.core.palette.WorldEditPattern;
 import dev.chromastudio.core.text.Plural;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
@@ -64,6 +67,7 @@ import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -78,6 +82,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -367,9 +373,10 @@ final class PaletteDialogs {
         private boolean refocus;
         private Button go;
 
-        Import(Consumer<Palette> done) {
+        Import(@Nullable Path file, Consumer<Palette> done) {
             super(tr("palettes.chromastudio.import.title"), 280, 88);
             this.done = done;
+            if (file != null) text = file.toString();
         }
 
         @Override
@@ -387,7 +394,7 @@ final class PaletteDialogs {
             Component browse = tr("palettes.chromastudio.import.browse"), paste = tr("palettes.chromastudio.import.paste"), action = tr("palettes.chromastudio.import");
             int y = field.getY() + PanelTab.ROW;
             Button chooser = widgets.button(in.x(), y, browse, () -> {
-                FileDialog.choose("JSON", "json", path -> field.setValue(path.toString()), () -> say(tr("palettes.chromastudio.no_dialog"), Theme.FAIR));
+                FileDialog.choose("JSON, PNG, JPG", "json;png;jpg;jpeg", path -> field.setValue(path.toString()), () -> say(tr("palettes.chromastudio.no_dialog"), Theme.FAIR));
                 refocus = true;
             });
             widgets.button(chooser.getRight() + PanelTab.GAP, y, paste, () -> {
@@ -429,12 +436,39 @@ final class PaletteDialogs {
         }
 
         private static boolean looksLikePath(String s) {
-            return s.contains("/") || s.contains("\\") || s.toLowerCase(Locale.ROOT).endsWith(".json");
+            return s.contains("/") || s.contains("\\") || s.toLowerCase(Locale.ROOT).endsWith(".json") || Cards.isPicture(s);
         }
 
         private static String foundPrefix(String s) {
             int colon = s.indexOf(':');
             return colon > 0 && colon < ShareString.PREFIX.length() + 4 ? s.substring(0, colon + 1) : s.substring(0, Math.min(s.length(), ShareString.PREFIX.length()));
+        }
+
+        private void ready(Palette p) {
+            shared = p;
+            int n = p.entries.size();
+            say(tr(Plural.key("palettes.chromastudio.import.ready", n), PaletteStore.get().unique(p.name), n), Theme.GOOD);
+        }
+
+        private void readCard(String s) {
+            try {
+                Path file = Path.of(s);
+                if (!Files.isRegularFile(file)) {
+                    say(tr("palettes.chromastudio.import.file"), Theme.DIM);
+                    return;
+                }
+                Palette p = Cards.read(file);
+                if (p != null) {
+                    ready(p);
+                    return;
+                }
+                problem = tr("palettes.chromastudio.import.no_card");
+            } catch (InvalidPathException _) {
+                problem = tr("palettes.chromastudio.import.unknown", ShareString.PREFIX);
+            } catch (IOException _) {
+                problem = tr("palettes.chromastudio.import.bad_picture");
+            }
+            say(problem, Theme.BAD);
         }
 
         private void preview() {
@@ -444,15 +478,15 @@ final class PaletteDialogs {
             if (s.isEmpty()) say(tr("palettes.chromastudio.import.help"), Theme.DIM);
             else if (s.startsWith("chroma")) {
                 try {
-                    shared = ShareString.decode(s);
-                    int n = shared.entries.size();
-                    say(tr(Plural.key("palettes.chromastudio.import.ready", n), PaletteStore.get().unique(shared.name), n), Theme.GOOD);
+                    ready(ShareString.decode(s));
                 } catch (UnreadablePalette e) {
                     problem = e.reason() == UnreadablePalette.Reason.NOT_SHARE
                             ? tr("palettes.chromastudio.import.prefix", foundPrefix(s), ShareString.PREFIX)
                             : tr("palettes.chromastudio.import.bad", PaletteStore.why(e));
                     say(problem, Theme.BAD);
                 }
+            } else if (Cards.isPicture(s)) {
+                readCard(s);
             } else if (looksLikePath(s)) {
                 say(tr("palettes.chromastudio.import.file"), Theme.DIM);
             } else {
@@ -476,7 +510,7 @@ final class PaletteDialogs {
                 return true;
             }
             try {
-                Palette p = shared != null ? PaletteStore.get().importShare(s) : PaletteStore.get().importJson(Files.readString(Path.of(s)));
+                Palette p = shared != null ? PaletteStore.get().importRead(shared) : PaletteStore.get().importJson(Files.readString(Path.of(s)));
                 close();
                 done.accept(p);
             } catch (UnreadablePalette e) {
@@ -486,6 +520,89 @@ final class PaletteDialogs {
             } catch (IOException _) {
                 say(tr("palettes.chromastudio.import.no_file", s), Theme.BAD);
             }
+            return true;
+        }
+    }
+
+    static final class Share extends Dialog {
+        private static final int PICTURE = 210, HEIGHT = 176;
+        private static final Identifier PREVIEW = Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "card_preview");
+        private static @Nullable ImageTexture preview;
+
+        private final Palette palette;
+        private final @Nullable BufferedImage card;
+        private @Nullable Component fullStatus;
+        private int picture;
+        private boolean saved;
+
+        Share(Palette palette, Component copied, int colour) {
+            super(tr("palettes.chromastudio.card.title"), 300, HEIGHT);
+            this.palette = palette;
+            card = Cards.draw(palette, PalettesTab.shares(palette.entries)).orElse(null);
+            status(copied, colour);
+        }
+
+        @Override
+        protected Component statusTip() { return fullStatus != null ? fullStatus : status; }
+
+        @Override
+        protected void build(Bounds in) {
+            Component save = tr("palettes.chromastudio.card.save"), folder = tr("palettes.chromastudio.card.folder"), done = CommonComponents.GUI_DONE;
+            int y = in.bottom() - 2 * 9 - PanelTab.GAP - Widgets.H;
+            Button saver = widgets.button(in.x(), y, save, this::save);
+            if (card == null) Widgets.disable(saver, tr("palettes.chromastudio.card.too_long"));
+            if (saved) widgets.button(saver.getRight() + PanelTab.GAP, y, folder, () -> Blaze3D.openPath(Cards.folder()));
+            widgets.button(in.right() - Widgets.buttonWidth(done), y, done, this::close);
+            if (card == null) return;
+            int h = y - PanelTab.GAP - in.y(), scale = Minecraft.getInstance().getWindow().getGuiScale();
+            picture = Math.min(in.w(), Math.min(PICTURE * h / 100, h * card.getWidth() / card.getHeight()));
+            int w = Math.max(1, picture * scale), tall = Math.max(1, w * card.getHeight() / card.getWidth());
+            if (preview != null) preview.close();
+            preview = new ImageTexture(PREVIEW, w, tall);
+            for (int i = 0; i < w * tall; i++) preview.pixels.setPixel(i % w, i / w, averaged(i % w * card.getWidth() / w, i / w * card.getHeight() / tall, Math.max(1, card.getWidth() / w)));
+            preview.upload();
+        }
+
+        private int averaged(int x0, int y0, int side) {
+            int r = 0, g = 0, b = 0, n = 0;
+            for (int y = y0; y < Math.min(card.getHeight(), y0 + side); y++)
+                for (int x = x0; x < Math.min(card.getWidth(), x0 + side); x++) {
+                    int c = card.getRGB(x, y);
+                    r += c >> 16 & 0xFF;
+                    g += c >> 8 & 0xFF;
+                    b += c & 0xFF;
+                    n++;
+                }
+            return ARGB.color(255, r / n, g / n, b / n);
+        }
+
+        @Override
+        protected void draw(GuiGraphicsExtractor g, Bounds in, int mouseX, int mouseY) {
+            if (card == null) {
+                g.textWithWordWrap(PanelTab.font(), tr("palettes.chromastudio.card.too_long"), in.x(), in.y() + 4, in.w(), Theme.FAIR, false);
+                return;
+            }
+            int h = picture * card.getHeight() / card.getWidth(), x = in.x() + (in.w() - picture) / 2;
+            g.outline(x - 1, in.y() - 1, picture + 2, h + 2, Theme.BORDER);
+            g.blit(GuiPipeline.TEXTURED, PREVIEW, x, in.y(), 0f, 0f, picture, h, picture, h);
+        }
+
+        private void save() {
+            try {
+                String file = Export.shortPath(Cards.save(card, palette));
+                fullStatus = tr("palettes.chromastudio.card.saved", file);
+                status(tr("palettes.chromastudio.card.saved", Export.middle(file, 2 * box.w() - 140)), Theme.GOOD);
+                saved = true;
+                refresh();
+            } catch (IOException e) {
+                fullStatus = null;
+                status(tr("palettes.chromastudio.card.failed", String.valueOf(e.getMessage())), Theme.BAD);
+            }
+        }
+
+        @Override
+        protected boolean confirm() {
+            close();
             return true;
         }
     }
@@ -1179,7 +1296,7 @@ final class PaletteDialogs {
             return true;
         }
 
-        private static String shortPath(Path file) {
+        static String shortPath(Path file) {
             Path game = ChromaStudioClient.platform.gameDir().toAbsolutePath().normalize(), full = file.toAbsolutePath().normalize();
             return full.startsWith(game) ? game.relativize(full).toString() : full.toString();
         }

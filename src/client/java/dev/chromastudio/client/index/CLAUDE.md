@@ -24,3 +24,4 @@
 - `Tints` compares biomes at one position because tints can vary by x and z. `FaceLayers` bounds its cache because walks can create many tint contexts.
 - Derive stats from `Textures.Frame` on cache hits and image reads. `Frame.stats` represents partial coverage as filled pixels because `TextureStats` discards low 8-bit alpha.
 - Raise `TextureCache.FORMAT` when frame calculation changes. Refresh bypasses the cache to see packs edited in place.
+- `BlockPainter` draws models on the CPU so a palette card has the same size on every screen. It turns blocks the way `DioramaPip` does.

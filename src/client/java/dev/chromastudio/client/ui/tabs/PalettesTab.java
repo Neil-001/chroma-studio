@@ -1,5 +1,7 @@
 package dev.chromastudio.client.ui.tabs;
 
+import dev.chromastudio.client.ui.Handoff;
+import org.jspecify.annotations.Nullable;
 import static dev.chromastudio.client.ui.Theme.BAD;
 import static dev.chromastudio.client.ui.Theme.BORDER;
 import static dev.chromastudio.client.ui.Theme.DIM;
@@ -26,6 +28,7 @@ import dev.chromastudio.core.export.Layout;
 import dev.chromastudio.core.palette.BuildSample;
 import dev.chromastudio.core.palette.Palette;
 import dev.chromastudio.core.palette.PaletteEntry;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
@@ -141,6 +144,10 @@ public final class PalettesTab extends PanelTab {
         }
     }
 
+    private PaletteDialogs.Import importer(@Nullable Path file) {
+        return new PaletteDialogs.Import(file, made -> { say(tr("palettes.chromastudio.imported", made.name), GOOD); showEntries(); });
+    }
+
     private int layoutList(Bounds b, Palette p) {
         record Action(String key, Runnable run, Component unavailable) {}
         Component needsOne = tr("palettes.chromastudio.need_palette"), presetFixed = tr("palettes.chromastudio.preset_fixed");
@@ -153,9 +160,10 @@ public final class PalettesTab extends PanelTab {
                 new Action("delete", () -> open(new PaletteDialogs.Confirm(tr("palettes.chromastudio.delete.title"), tr("palettes.chromastudio.delete.question"), p.name,
                         List.of(new PaletteDialogs.Confirm.Row(null, null, tr("palettes.chromastudio.count", p.entries.size()))), tr("palettes.chromastudio.delete"), () -> { dirty = false; store.delete(p); say(tr("palettes.chromastudio.deleted", p.name)); showEntries(); }, null)), editable));
         List<Action> bottom = List.of(
-                new Action("import", () -> open(new PaletteDialogs.Import(made -> { say(tr("palettes.chromastudio.imported", made.name), GOOD); showEntries(); })), null),
+                new Action("import", () -> open(importer(null)), null),
                 new Action("share", () -> {
-                    Clipboard.copy(PaletteDialogs.share(p)).ifPresentOrElse(why -> say(why, BAD), () -> say(tr("palettes.chromastudio.shared"), GOOD));
+                    Component problem = Clipboard.copy(PaletteDialogs.share(p)).orElse(null);
+                    open(new PaletteDialogs.Share(p, problem != null ? problem : tr("palettes.chromastudio.shared"), problem != null ? BAD : GOOD));
                 }, p == null ? needsOne : p.entries.isEmpty() ? tr("palettes.chromastudio.need_entries") : null),
                 new Action("copy", () -> { flush(); store.copy(p); showEntries(); }, p == null ? needsOne : null));
 
@@ -692,6 +700,11 @@ public final class PalettesTab extends PanelTab {
     public void tick() {
         super.tick();
         if (dirty && Util.getMillis() >= saveAt) flush();
+        if (Handoff.importFile != null) {
+            Path file = Handoff.importFile;
+            Handoff.importFile = null;
+            open(importer(file));
+        }
         Palette p = selected();
         boolean ready = BlockIndex.get().ready();
         if (!dialogOpen() && (p != shown || (p == null ? 0 : p.entries.size()) != shownSize || ready != shownReady)) {
