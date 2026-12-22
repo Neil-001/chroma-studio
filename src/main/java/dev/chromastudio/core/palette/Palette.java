@@ -11,6 +11,7 @@ public final class Palette {
     public String notes = "";
     public final List<PaletteEntry> entries = new ArrayList<>();
     public final Map<String, String> house = new LinkedHashMap<>();
+    public final Map<String, Integer> colours = new LinkedHashMap<>();
     public boolean preset;
 
     public Palette() {
@@ -27,6 +28,7 @@ public final class Palette {
         out.notes = notes;
         out.entries.addAll(entries);
         out.house.putAll(house);
+        out.colours.putAll(colours);
         return out;
     }
 }

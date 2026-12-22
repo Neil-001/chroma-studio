@@ -12,6 +12,7 @@ import dev.chromastudio.client.action.HotbarFill;
 import dev.chromastudio.client.action.HotbarPlan;
 import dev.chromastudio.client.action.ImageImport;
 import dev.chromastudio.client.action.PaletteBlocks;
+import dev.chromastudio.client.action.Substitutes;
 import dev.chromastudio.client.axiom.AxiomBridge;
 import dev.chromastudio.client.export.HouseBuild;
 import dev.chromastudio.client.export.LitematicaBridge;
@@ -66,6 +67,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.StringSplitter;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -520,6 +522,86 @@ final class PaletteDialogs {
             } catch (IOException _) {
                 say(tr("palettes.chromastudio.import.no_file", s), Theme.BAD);
             }
+            return true;
+        }
+    }
+
+    static final class Missing extends Dialog {
+        private static final int WIDTH = 340, SHOWN = 6, CHOICES = 6, HEAD = 12;
+
+        private final Palette palette;
+        private final Runnable done;
+        private final List<PaletteEntry> missing, listed;
+        private final List<List<Optional<Entry>>> choices = new ArrayList<>();
+        private final List<Optional<Entry>> chosen = new ArrayList<>();
+
+        Missing(Palette palette, Runnable done) {
+            super(tr("palettes.chromastudio.missing.title"), WIDTH, 0);
+            this.palette = palette;
+            this.done = done;
+            missing = PaletteBlocks.missing(palette);
+            listed = missing.subList(0, Math.min(SHOWN, missing.size()));
+            Substitutes substitutes = new Substitutes(BlockIndex.get().entries());
+            Set<String> taken = new HashSet<>(palette.entries.stream().map(PaletteEntry::blockId).toList());
+            for (PaletteEntry e : listed) {
+                Integer rgb = palette.colours.get(e.idWithProperties());
+                taken.remove(e.blockId());
+                List<Optional<Entry>> found = new ArrayList<>(substitutes.closest(e.blockId(), rgb == null ? null : Color.ofRgb(rgb), taken, CHOICES).stream().map(Optional::of).toList());
+                found.add(Optional.empty());
+                found.getFirst().ifPresent(first -> taken.add(first.id()));
+                choices.add(found);
+                chosen.add(found.getFirst());
+            }
+        }
+
+        @Override
+        protected int height() { return TITLE_H + 7 + HEAD + listed.size() * PanelTab.ROW + PanelTab.GAP + Widgets.H + (missing.size() > listed.size() ? 11 : 0); }
+
+        private static Component label(Optional<Entry> e) { return e.map(Entry::name).orElseGet(() -> tr("palettes.chromastudio.missing.keep")); }
+
+        private int buttonX(Bounds in) { return in.x() + in.w() / 2 + 4; }
+
+        @Override
+        protected void build(Bounds in) {
+            for (int i = 0; i < listed.size(); i++) {
+                int row = i, x = buttonX(in) + 20;
+                AbstractWidget pick = widgets.cycler(x, in.y() + HEAD + i * PanelTab.ROW, in.right() - x, null, choices.get(i), chosen.get(i), Missing::label, e -> { chosen.set(row, e); refresh(); });
+                if (choices.get(i).size() == 1) Widgets.disable(pick, tr("palettes.chromastudio.missing.none"));
+            }
+            Component cancel = CommonComponents.GUI_CANCEL, replace = tr("palettes.chromastudio.missing.go");
+            int y = in.bottom() - Widgets.H;
+            Button go = widgets.button(in.right() - Widgets.buttonWidth(replace), y, replace, this::confirm);
+            if (chosen.stream().allMatch(Optional::isEmpty)) Widgets.disable(go, tr("palettes.chromastudio.missing.nothing"));
+            widgets.button(go.getX() - PanelTab.GAP - Widgets.buttonWidth(cancel), y, cancel, this::close);
+        }
+
+        @Override
+        protected void draw(GuiGraphicsExtractor g, Bounds in, int mouseX, int mouseY) {
+            Font font = PanelTab.font();
+            g.text(font, PanelTab.fit(tr("palettes.chromastudio.missing.from").getString(), in.w() / 2 - 4), in.x(), in.y() + 1, Theme.DIM, false);
+            g.text(font, PanelTab.fit(tr("palettes.chromastudio.missing.to").getString(), in.w() / 2 - 4), buttonX(in), in.y() + 1, Theme.DIM, false);
+            for (int i = 0; i < listed.size(); i++) {
+                PaletteEntry e = listed.get(i);
+                int y = in.y() + HEAD + i * PanelTab.ROW, textX = in.x() + 16, room = buttonX(in) - textX - 8;
+                Integer rgb = palette.colours.get(e.idWithProperties());
+                if (rgb != null) Widgets.swatch(g, in.x(), y + 2, 12, 12, rgb);
+                else g.outline(in.x(), y + 2, 12, 12, Theme.BORDER);
+                g.text(font, PanelTab.fit(e.idWithProperties(), room), textX, y + 4, Theme.TEXT, false);
+                if (font.width(e.idWithProperties()) > room && mouseX >= textX && mouseX < textX + room && mouseY >= y && mouseY < y + Widgets.H) tip(g, List.of(Component.literal(e.idWithProperties())), mouseX, mouseY);
+                if (chosen.get(i).isPresent()) Widgets.blockIcon(g, new ItemStack(chosen.get(i).get().block()), buttonX(in), y);
+            }
+            if (missing.size() > listed.size()) g.text(font, tr("palettes.chromastudio.missing.more", missing.size() - listed.size()), in.x(), in.y() + HEAD + listed.size() * PanelTab.ROW + 2, Theme.DIM, false);
+        }
+
+        @Override
+        protected boolean confirm() {
+            if (chosen.stream().allMatch(Optional::isEmpty)) return true;
+            for (int i = 0; i < listed.size(); i++) {
+                int at = palette.entries.indexOf(listed.get(i));
+                if (chosen.get(i).isPresent() && at >= 0) palette.entries.set(at, PaletteBlocks.of(chosen.get(i).get()).withWeight(listed.get(i).weight()));
+            }
+            close();
+            done.run();
             return true;
         }
     }

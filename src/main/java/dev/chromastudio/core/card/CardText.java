@@ -1,15 +1,18 @@
 package dev.chromastudio.core.card;
 
 import dev.chromastudio.core.palette.Palette;
+import dev.chromastudio.core.palette.PaletteEntry;
 import dev.chromastudio.core.palette.ShareString;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.HexFormat;
 import java.util.Optional;
 import java.util.zip.DataFormatException;
 import java.util.zip.Deflater;
 import java.util.zip.Inflater;
 
 public final class CardText {
+    private static final String COLOURS = "#";
     private static final int LONGEST = 1 << 16;
     private static final byte[] COMMON = String.join(",", "wall=minecraft:", "frame=minecraft:", "roof=minecraft:", "base=minecraft:", "window=minecraft:", "door=minecraft:",
             "facing=north,half=bottom", "axis=x", "waterlogged=true", "powder", "carpet", "glazed_terracotta", "stained_glass_pane", "candle", "lantern", "leaves", "sapling", "coral_block",
@@ -28,6 +31,10 @@ public final class CardText {
     public static byte[] pack(Palette p) {
         StringBuilder text = new StringBuilder(ShareString.encode(p).replace('\n', ' '));
         p.house.forEach((role, block) -> text.append('\n').append(role).append('=').append(block));
+        if (!p.colours.isEmpty()) {
+            text.append('\n').append(COLOURS);
+            for (PaletteEntry e : p.entries) text.append(p.colours.containsKey(e.idWithProperties()) ? HexFormat.of().toHexDigits(p.colours.get(e.idWithProperties()), 6) : "").append(',');
+        }
         Deflater deflater = new Deflater(Deflater.BEST_COMPRESSION, true);
         try {
             deflater.setDictionary(COMMON);
@@ -40,6 +47,10 @@ public final class CardText {
         } finally {
             deflater.end();
         }
+    }
+
+    private static void colours(Palette p, String[] hex) {
+        for (int i = 0; i < Math.min(hex.length, p.entries.size()); i++) if (hex[i].length() == 6) p.colours.put(p.entries.get(i).idWithProperties(), HexFormat.fromHexDigits(hex[i]));
     }
 
     public static Optional<Palette> unpack(byte[] packed) {
@@ -57,6 +68,10 @@ public final class CardText {
             String[] lines = out.toString(StandardCharsets.UTF_8).split("\n");
             Palette p = ShareString.decode(lines[0]);
             for (int i = 1; i < lines.length; i++) {
+                if (lines[i].startsWith(COLOURS)) {
+                    colours(p, lines[i].substring(COLOURS.length()).split(",", -1));
+                    continue;
+                }
                 int equals = lines[i].indexOf('=');
                 if (equals > 0) p.house.put(lines[i].substring(0, equals), lines[i].substring(equals + 1));
             }

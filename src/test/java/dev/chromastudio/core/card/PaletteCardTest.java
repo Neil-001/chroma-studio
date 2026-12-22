@@ -80,12 +80,14 @@ class PaletteCardTest {
         assertTrue(read.isPresent(), what);
         assertEquals(ShareString.encode(p), ShareString.encode(read.get()), what);
         assertEquals(p.house, read.get().house, what);
+        assertEquals(p.colours, read.get().colours, what);
     }
 
     @Test
     void aCardSurvivesWhatChatAppsDoToPictures() throws IOException {
         Palette p = ShareString.decode(MEDIEVAL);
         p.house.put("roof", "minecraft:spruce_planks");
+        for (int i = 0; i < 9; i++) p.colours.put(p.entries.get(i).idWithProperties(), 0x1A2B3 * i);
         BufferedImage card = card(p);
         reads(p, card, "as saved");
         for (float quality : new float[] {0.9f, 0.6f, 0.4f}) reads(p, jpeg(card, quality), "JPEG at " + quality);

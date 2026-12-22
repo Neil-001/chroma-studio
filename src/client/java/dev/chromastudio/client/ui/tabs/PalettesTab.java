@@ -1,6 +1,7 @@
 package dev.chromastudio.client.ui.tabs;
 
 import dev.chromastudio.client.ui.Handoff;
+import dev.chromastudio.core.text.Plural;
 import org.jspecify.annotations.Nullable;
 import static dev.chromastudio.client.ui.Theme.BAD;
 import static dev.chromastudio.client.ui.Theme.BORDER;
@@ -80,7 +81,7 @@ public final class PalettesTab extends PanelTab {
     private Palette edited;
     private long saveAt;
     private Palette shown;
-    private int shownSize;
+    private int shownSize, missing;
     private boolean shownReady;
 
     public PalettesTab() {
@@ -301,7 +302,14 @@ public final class PalettesTab extends PanelTab {
         notesY = body.bottom() - Widgets.H;
         tagsY = notesY - ROW;
         entriesWell = new Bounds(body.x(), body.y(), body.w(), tagsY - GAP - body.y());
-        entriesArea = new Bounds(body.x(), body.y(), body.w(), entriesWell.h() - entriesWell.h() % ENTRY_ROW);
+        missing = p == null || !BlockIndex.get().ready() ? 0 : PaletteBlocks.missing(p).size();
+        int bannerH = missing > 0 && !p.preset ? ROW : 0;
+        entriesArea = new Bounds(body.x(), body.y() + bannerH, body.w(), (entriesWell.h() - bannerH) / ENTRY_ROW * ENTRY_ROW);
+        if (bannerH > 0) {
+            Component replace = tr("palettes.chromastudio.missing.replace");
+            int w = Widgets.tw(replace) + 8;
+            widgets.add(new SmallButton(body.right() - w - 2, body.y() + 1, w, ROW - 3, replace, () -> open(new PaletteDialogs.Missing(p, () -> { store.save(p); rebuild(); }))));
+        }
         Component fixed = p == null ? tr("palettes.chromastudio.need_palette") : p.preset ? tr("palettes.chromastudio.preset_fixed") : null;
 
         labelX = body.x();
@@ -356,7 +364,7 @@ public final class PalettesTab extends PanelTab {
         for (int i = 0; i < n; i++) {
             int index = i, y = entriesArea.y() + i * ENTRY_ROW;
             PaletteEntry e = p.entries.get(i);
-            rows.add(new EntryCell(cellX, y, spinX - 3 - cellX, ENTRY_ROW - 1, e, index, i % 2 == 1 ? left : 0, right, shareRight, () -> shownShares));
+            rows.add(new EntryCell(cellX, y, spinX - 3 - cellX, ENTRY_ROW - 1, p, e, index, i % 2 == 1 ? left : 0, right, shareRight, () -> shownShares));
             IconButton up = rows.add(new IconButton(left + 1, y + 1, 10, 8, IconButton.Glyph.UP, tr("palettes.chromastudio.entry.up"), () -> move(index, -1)));
             IconButton down = rows.add(new IconButton(left + 1, y + 9, 10, 8, IconButton.Glyph.DOWN, tr("palettes.chromastudio.entry.down"), () -> move(index, 1)));
             if (p.preset) rows.add(new EntryCell.Weight(spinX, y, WEIGHT_W, ENTRY_ROW - 1, e.weight(), fixed));
@@ -417,7 +425,7 @@ public final class PalettesTab extends PanelTab {
         private final Color colour;
         private final boolean known;
 
-        EntryCell(int x, int y, int w, int h, PaletteEntry entry, int index, int stripeFrom, int stripeTo, int shareRight, Supplier<int[]> shares) {
+        EntryCell(int x, int y, int w, int h, Palette palette, PaletteEntry entry, int index, int stripeFrom, int stripeTo, int shareRight, Supplier<int[]> shares) {
             super(x, y, w, h, PaletteBlocks.name(entry));
             this.index = index;
             this.stripeFrom = stripeFrom;
@@ -426,7 +434,7 @@ public final class PalettesTab extends PanelTab {
             this.shares = shares;
             this.entry = entry;
             icon = PaletteBlocks.icon(entry);
-            colour = PaletteBlocks.colour(entry);
+            colour = PaletteBlocks.shownColour(palette, entry);
             known = PaletteBlocks.state(entry) != null;
             active = false;
             setTooltip(Tooltip.create(known ? Component.literal(entry.idWithProperties()) : Component.translatable("palettes.chromastudio.entry.unknown", entry.idWithProperties())));
@@ -550,6 +558,7 @@ public final class PalettesTab extends PanelTab {
             default -> {
                 g.fill(entriesWell.x(), entriesWell.y(), entriesWell.right(), entriesWell.bottom(), WELL);
                 track(g, entriesArea);
+                if (entriesArea.y() > entriesWell.y()) g.text(font(), fit(tr(Plural.key("palettes.chromastudio.missing", missing), missing).getString(), entriesArea.w() - 12 - Widgets.tw(tr("palettes.chromastudio.missing.replace"))), entriesArea.x() + 4, entriesWell.y() + 5, Theme.FAIR, false);
                 g.text(font(), tr("palettes.chromastudio.tags.label"), labelX, tagsY + 4, DIM, false);
                 g.text(font(), tr("palettes.chromastudio.notes.label"), labelX, notesY + 4, DIM, false);
                 Component hint = p == null ? tr("palettes.chromastudio.none_selected") : p.entries.isEmpty() ? tr("palettes.chromastudio.empty") : null;
@@ -566,7 +575,7 @@ public final class PalettesTab extends PanelTab {
 
     private void strip(GuiGraphicsExtractor g, Palette p, int x, int y, int w) {
         List<PaletteEntry> entries = p.entries;
-        Color[] colours = strips.computeIfAbsent(p, _ -> entries.stream().map(PaletteBlocks::colour).toArray(Color[]::new));
+        Color[] colours = strips.computeIfAbsent(p, _ -> entries.stream().map(e -> PaletteBlocks.shownColour(p, e)).toArray(Color[]::new));
         if (colours.length != entries.size()) return;
         long total = entries.stream().mapToLong(PaletteEntry::weight).sum(), before = 0;
         for (int i = 0; i < colours.length; i++) {

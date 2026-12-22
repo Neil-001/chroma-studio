@@ -7,11 +7,15 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import dev.chromastudio.core.color.Color;
+import java.util.regex.Pattern;
 
 public final class PaletteCodec {
     public static final int FORMAT = 1;
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+
+    private static final Pattern HEX = Pattern.compile("#[0-9A-Fa-f]{6}");
 
     private PaletteCodec() {}
 
@@ -29,6 +33,8 @@ public final class PaletteCodec {
             entry.addProperty("block", e.blockId());
             entry.addProperty("properties", e.properties());
             entry.addProperty("weight", e.weight());
+            Integer colour = p.colours.get(e.idWithProperties());
+            if (colour != null) entry.addProperty("colour", Color.ofRgb(colour).hex());
             entries.add(entry);
         }
         o.add("entries", entries);
@@ -66,7 +72,10 @@ public final class PaletteCodec {
                 if (!(element instanceof JsonObject entry)) continue;
                 String block = string(entry.get("block"), "");
                 if (block.isBlank()) continue;
-                p.entries.add(new PaletteEntry(block, string(entry.get("properties"), ""), weight(entry.get("weight"))));
+                PaletteEntry e = new PaletteEntry(block, string(entry.get("properties"), ""), weight(entry.get("weight")));
+                p.entries.add(e);
+                String colour = string(entry.get("colour"), "");
+                if (HEX.matcher(colour).matches()) p.colours.put(e.idWithProperties(), Integer.parseInt(colour.substring(1), 16));
             }
         }
         if (o.get("house") instanceof JsonObject house) {

@@ -1,5 +1,7 @@
 package dev.chromastudio.client;
 
+import dev.chromastudio.client.action.PaletteBlocks;
+import dev.chromastudio.client.index.BlockIndex;
 import dev.chromastudio.core.palette.Palette;
 import dev.chromastudio.core.palette.PaletteCodec;
 import dev.chromastudio.core.palette.PaletteEntry;
@@ -161,7 +163,7 @@ public final class PaletteStore implements PaletteSink {
         p.entries.addAll(entries);
         try {
             Path file = free(p.name, null);
-            write(file, PaletteCodec.toJson(p));
+            write(file, json(p));
             files.put(p, file);
         } catch (IOException e) {
             ChromaStudioClient.LOGGER.warn("Couldn't save the palette {}", p.name, e);
@@ -207,7 +209,7 @@ public final class PaletteStore implements PaletteSink {
         try {
             Path file = files.get(p);
             if (file == null) file = free(p.name, null);
-            write(file, PaletteCodec.toJson(p));
+            write(file, json(p));
             files.put(p, file);
             return true;
         } catch (IOException e) {
@@ -224,7 +226,7 @@ public final class PaletteStore implements PaletteSink {
         sort();
         try {
             Path file = free(p.name, old);
-            write(file, PaletteCodec.toJson(p));
+            write(file, json(p));
             files.put(p, file);
             if (old != null && !old.equals(file)) Files.deleteIfExists(old);
         } catch (IOException e) {
@@ -244,6 +246,11 @@ public final class PaletteStore implements PaletteSink {
             ChromaStudioClient.LOGGER.warn("Couldn't delete {}", file.getFileName(), e);
         }
         return true;
+    }
+
+    private static String json(Palette p) {
+        if (BlockIndex.get().ready()) PaletteBlocks.keepColours(p);
+        return PaletteCodec.toJson(p);
     }
 
     private Path free(String name, Path mine) {

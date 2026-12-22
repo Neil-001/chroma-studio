@@ -122,4 +122,15 @@ class PaletteCodecTest {
         assertEquals(p.house, p.copy().house);
         assertEquals(Map.of(), PaletteCodec.fromJson("{\"format\": 1, \"house\": {\"roof\": 3}}").house);
     }
+
+    @Test
+    void entriesCarryTheirColourForGamesWithoutTheBlock() {
+        Palette p = new Palette("Modded");
+        p.entries.add(new PaletteEntry("create:andesite_casing", ""));
+        p.colours.put("create:andesite_casing", 0x0A7F66);
+        String json = PaletteCodec.toJson(p);
+        assertTrue(json.contains("\"colour\": \"#0A7F66\""), json);
+        assertEquals(p.colours, PaletteCodec.fromJson(json).colours);
+        assertEquals(Map.of(), PaletteCodec.fromJson(json.replace("#0A7F66", "teal")).colours);
+    }
 }

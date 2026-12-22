@@ -1,15 +1,10 @@
 package dev.chromastudio.client.export;
 
 import dev.chromastudio.client.action.PaletteBlocks;
-import dev.chromastudio.client.index.BlockIndex;
-import dev.chromastudio.client.index.Entry;
 import dev.chromastudio.client.index.Kind;
 import dev.chromastudio.client.index.MaterialSets;
 import dev.chromastudio.client.index.Quirk;
-import dev.chromastudio.client.index.TintContext;
 import dev.chromastudio.core.color.Color;
-import dev.chromastudio.core.color.Face;
-import dev.chromastudio.core.color.Scale;
 import dev.chromastudio.core.export.House;
 import dev.chromastudio.core.export.House.Cell;
 import dev.chromastudio.core.export.House.Part;
@@ -86,13 +81,7 @@ public final class HouseBuild {
     }
 
     public static HouseBuild of(Palette palette, long seed) {
-        return new HouseBuild(palette, HouseBuild::look, seed);
-    }
-
-    private static @Nullable Color look(PaletteEntry e) {
-        BlockState state = SchematicExporter.stateFor(e);
-        Entry entry = state == null || !BlockIndex.get().ready() ? null : PaletteBlocks.entry(state);
-        return entry == null ? null : entry.face(Face.NORTH, state, TintContext.none()).mean(Scale.T1);
+        return new HouseBuild(palette, PaletteBlocks::plainColour, seed);
     }
 
     private static int at(int x, int y, int z) { return (y * House.DEPTH + z) * House.WIDTH + x; }

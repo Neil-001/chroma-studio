@@ -39,13 +39,14 @@ public final class Cards {
     private static final int UNKNOWN = 0xFF2A2E35;
 
     public static Optional<BufferedImage> draw(Palette p, int[] shares) {
+        PaletteBlocks.keepColours(p);
         List<PaletteCard.Block> blocks = new ArrayList<>();
         for (int i = 0; i < p.entries.size(); i++) {
             PaletteEntry e = p.entries.get(i);
             TextureStats look = PaletteBlocks.stats(e);
-            Color colour = look == null ? null : look.mean(Scale.T1);
+            Color colour = look == null ? PaletteBlocks.shownColour(p, e) : look.mean(Scale.T1);
             int[] face = look == null ? new int[PaletteCard.TEXELS * PaletteCard.TEXELS] : look.pixels(Scale.T16);
-            if (look == null) Arrays.fill(face, UNKNOWN);
+            if (look == null) Arrays.fill(face, colour == null ? UNKNOWN : 0xFF000000 | colour.rgb());
             blocks.add(new PaletteCard.Block(face, colour == null ? UNKNOWN & 0xFFFFFF : colour.rgb(), PaletteBlocks.name(e).getString(), shares[i]));
         }
         blocks.sort((a, b) -> Integer.compare(b.share(), a.share()));
