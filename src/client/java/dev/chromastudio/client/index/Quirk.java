@@ -63,7 +63,7 @@ public enum Quirk {
         Set<Quirk> found = EnumSet.noneOf(Quirk.class);
         Block block = state.getBlock();
         if (is(block, FALLING)) found.add(FALLS);
-        if (is(block, CHANGING) || WeatheringCopper.getNext(block).isPresent()) found.add(CHANGES);
+        if (is(block, CHANGING) || block instanceof WeatheringCopper copper && copper.getAge() != WeatheringCopper.WeatherState.OXIDIZED) found.add(CHANGES);
         if (is(block, REACTING) || signals(state)) found.add(REACTS);
         return found;
     }
