@@ -21,6 +21,7 @@ public final class Arrangement {
     public static Arrangement of(List<Integer> weights, LayoutOptions o) {
         int n = weights.size();
         if (n == 0) throw new IllegalArgumentException("There are no entries to arrange");
+        if (o.layout() == Layout.HOUSE) throw new IllegalArgumentException("House builds its own shape");
         int step = o.gap() ? 2 : 1, spare = o.gap() ? 1 : 0;
         switch (o.layout()) {
             case STRIP, WALL -> {

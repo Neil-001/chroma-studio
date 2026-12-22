@@ -4,13 +4,16 @@ import dev.chromastudio.client.ChromaStudioClient;
 import dev.chromastudio.client.ModSettings;
 import dev.chromastudio.client.OverflowMode;
 import dev.chromastudio.client.PaletteStore;
+import dev.chromastudio.client.action.Cards;
 import dev.chromastudio.client.action.Clipboard;
 import dev.chromastudio.client.action.FileDialog;
 import dev.chromastudio.client.action.HotbarFill;
 import dev.chromastudio.client.action.HotbarPlan;
 import dev.chromastudio.client.action.ImageImport;
 import dev.chromastudio.client.action.PaletteBlocks;
+import dev.chromastudio.client.action.Substitutes;
 import dev.chromastudio.client.axiom.AxiomBridge;
+import dev.chromastudio.client.export.HouseBuild;
 import dev.chromastudio.client.export.LitematicaBridge;
 import dev.chromastudio.client.export.SchematicExporter;
 import dev.chromastudio.client.index.BlockIndex;
@@ -25,6 +28,7 @@ import dev.chromastudio.core.color.Color;
 import dev.chromastudio.core.color.Harmony;
 import dev.chromastudio.core.color.Oklch;
 import dev.chromastudio.core.export.Arrangement;
+import dev.chromastudio.core.export.House;
 import dev.chromastudio.core.export.Layout;
 import dev.chromastudio.core.export.LayoutOptions;
 import dev.chromastudio.core.palette.AxiomScript;
@@ -36,6 +40,7 @@ import dev.chromastudio.core.palette.UnreadablePalette;
 import dev.chromastudio.core.palette.ShareString;
 import dev.chromastudio.core.palette.WorldEditPattern;
 import dev.chromastudio.core.text.Plural;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
@@ -45,20 +50,24 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.DoubleConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.StringSplitter;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -74,14 +83,24 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 final class PaletteDialogs {
     private PaletteDialogs() {}
+
+    private static final ExecutorService READER = Executors.newSingleThreadExecutor(task -> {
+        Thread t = new Thread(task, "Chroma Studio image");
+        t.setDaemon(true);
+        return t;
+    });
 
     private static MutableComponent tr(String key, Object... args) { return Component.translatable(key, args); }
 
@@ -359,12 +378,14 @@ final class PaletteDialogs {
         private @Nullable Component problem;
         private Component message = Component.empty();
         private int messageColour = Theme.DIM;
-        private boolean refocus;
+        private boolean refocus, reading;
+        private final AtomicInteger generation = new AtomicInteger();
         private Button go;
 
-        Import(Consumer<Palette> done) {
+        Import(@Nullable Path file, Consumer<Palette> done) {
             super(tr("palettes.chromastudio.import.title"), 280, 88);
             this.done = done;
+            if (file != null) text = file.toString();
         }
 
         @Override
@@ -382,7 +403,7 @@ final class PaletteDialogs {
             Component browse = tr("palettes.chromastudio.import.browse"), paste = tr("palettes.chromastudio.import.paste"), action = tr("palettes.chromastudio.import");
             int y = field.getY() + PanelTab.ROW;
             Button chooser = widgets.button(in.x(), y, browse, () -> {
-                FileDialog.choose("JSON", "json", path -> field.setValue(path.toString()), () -> say(tr("palettes.chromastudio.no_dialog"), Theme.FAIR));
+                FileDialog.choose("JSON, PNG, JPG", "json;png;jpg;jpeg", path -> field.setValue(path.toString()), () -> say(tr("palettes.chromastudio.no_dialog"), Theme.FAIR));
                 refocus = true;
             });
             widgets.button(chooser.getRight() + PanelTab.GAP, y, paste, () -> {
@@ -424,7 +445,7 @@ final class PaletteDialogs {
         }
 
         private static boolean looksLikePath(String s) {
-            return s.contains("/") || s.contains("\\") || s.toLowerCase(Locale.ROOT).endsWith(".json");
+            return s.contains("/") || s.contains("\\") || s.toLowerCase(Locale.ROOT).endsWith(".json") || Cards.isPicture(s);
         }
 
         private static String foundPrefix(String s) {
@@ -432,29 +453,82 @@ final class PaletteDialogs {
             return colon > 0 && colon < ShareString.PREFIX.length() + 4 ? s.substring(0, colon + 1) : s.substring(0, Math.min(s.length(), ShareString.PREFIX.length()));
         }
 
+        private void ready(Palette p) {
+            shared = p;
+            int n = p.entries.size();
+            say(tr(Plural.key("palettes.chromastudio.import.ready", n), PaletteStore.get().unique(p.name), n), Theme.GOOD);
+        }
+
+        private void readCard(String s) {
+            try {
+                Path file = Path.of(s);
+                if (!Files.isRegularFile(file)) {
+                    say(tr("palettes.chromastudio.import.file"), Theme.DIM);
+                    return;
+                }
+                int run = generation.get();
+                reading = true;
+                problem = tr("palettes.chromastudio.image.reading");
+                say(problem, Theme.DIM);
+                READER.execute(() -> {
+                    if (run != generation.get()) return;
+                    Palette found = null;
+                    String why = "palettes.chromastudio.import.no_card";
+                    try {
+                        found = Cards.read(file);
+                    } catch (Cards.TooBigException ignored) {
+                        why = "palettes.chromastudio.import.big_picture";
+                    } catch (IOException | RuntimeException ignored) {
+                        why = "palettes.chromastudio.import.bad_picture";
+                    }
+                    Palette read = found;
+                    String failure = why;
+                    Minecraft.getInstance().execute(() -> {
+                        if (run == generation.get()) finish(read, failure);
+                    });
+                });
+            } catch (InvalidPathException ignored) {
+                problem = tr("palettes.chromastudio.import.unknown", ShareString.PREFIX);
+                say(problem, Theme.BAD);
+            }
+        }
+
+        private void finish(@Nullable Palette read, String failure) {
+            reading = false;
+            problem = read == null ? tr(failure) : null;
+            if (read != null) ready(read);
+            else say(problem, Theme.BAD);
+            allow(problem);
+        }
+
         private void preview() {
             String s = text.strip();
+            generation.incrementAndGet();
+            reading = false;
             shared = null;
             problem = null;
             if (s.isEmpty()) say(tr("palettes.chromastudio.import.help"), Theme.DIM);
             else if (s.startsWith("chroma")) {
                 try {
-                    shared = ShareString.decode(s);
-                    int n = shared.entries.size();
-                    say(tr(Plural.key("palettes.chromastudio.import.ready", n), PaletteStore.get().unique(shared.name), n), Theme.GOOD);
+                    ready(ShareString.decode(s));
                 } catch (UnreadablePalette e) {
                     problem = e.reason() == UnreadablePalette.Reason.NOT_SHARE
                             ? tr("palettes.chromastudio.import.prefix", foundPrefix(s), ShareString.PREFIX)
                             : tr("palettes.chromastudio.import.bad", PaletteStore.why(e));
                     say(problem, Theme.BAD);
                 }
+            } else if (Cards.isPicture(s)) {
+                readCard(s);
             } else if (looksLikePath(s)) {
                 say(tr("palettes.chromastudio.import.file"), Theme.DIM);
             } else {
                 problem = tr("palettes.chromastudio.import.unknown", ShareString.PREFIX);
                 say(problem, Theme.FAIR);
             }
-            Component why = s.isEmpty() ? tr("palettes.chromastudio.import.empty") : problem;
+            allow(s.isEmpty() ? tr("palettes.chromastudio.import.empty") : problem);
+        }
+
+        private void allow(@Nullable Component why) {
             go.active = why == null;
             go.setTooltip(why == null ? null : Tooltip.create(why));
         }
@@ -466,12 +540,13 @@ final class PaletteDialogs {
                 say(tr("palettes.chromastudio.import.empty"), Theme.FAIR);
                 return true;
             }
+            if (reading) return true;
             if (problem != null) {
                 say(problem, Theme.BAD);
                 return true;
             }
             try {
-                Palette p = shared != null ? PaletteStore.get().importShare(s) : PaletteStore.get().importJson(Files.readString(Path.of(s)));
+                Palette p = shared != null ? PaletteStore.get().importRead(shared) : PaletteStore.get().importJson(Files.readString(Path.of(s)));
                 close();
                 done.accept(p);
             } catch (UnreadablePalette e) {
@@ -481,6 +556,194 @@ final class PaletteDialogs {
             } catch (IOException ignored) {
                 say(tr("palettes.chromastudio.import.no_file", s), Theme.BAD);
             }
+            return true;
+        }
+    }
+
+    static final class Missing extends Dialog {
+        private static final int WIDTH = 340, SHOWN = 6, CHOICES = 6, HEAD = 12;
+
+        private final Palette palette;
+        private final Runnable done;
+        private record Row(PaletteEntry entry, List<Optional<Entry>> choices) {}
+
+        private final List<Row> rows = new ArrayList<>();
+        private final List<Optional<Entry>> chosen = new ArrayList<>();
+        private List<Row> listed = List.of();
+        private int from;
+        private boolean replaced;
+
+        Missing(Palette palette, Runnable done) {
+            super(tr("palettes.chromastudio.missing.title"), WIDTH, 0);
+            this.palette = palette;
+            this.done = done;
+            Substitutes substitutes = new Substitutes(BlockIndex.get().entries());
+            Set<String> taken = new HashSet<>(palette.entries.stream().map(PaletteEntry::blockId).toList());
+            for (PaletteEntry e : PaletteBlocks.missing(palette)) {
+                Integer rgb = palette.colours.get(e.idWithProperties());
+                taken.remove(e.blockId());
+                List<Optional<Entry>> found = new ArrayList<>(substitutes.closest(e.blockId(), rgb == null ? null : Color.ofRgb(rgb), taken, CHOICES).stream().map(Optional::of).toList());
+                found.add(Optional.empty());
+                found.getFirst().ifPresent(first -> taken.add(first.id()));
+                rows.add(new Row(e, found));
+            }
+            rows.sort(Comparator.comparing(row -> row.choices.size() == 1));
+            list(0);
+        }
+
+        private void list(int start) {
+            from = start;
+            listed = rows.subList(from, Math.min(from + SHOWN, rows.size()));
+            chosen.clear();
+            for (Row row : listed) chosen.add(row.choices.getFirst());
+        }
+
+        private int after() { return rows.size() - from - listed.size(); }
+
+        @Override
+        protected int height() { return TITLE_H + 7 + HEAD + Math.min(SHOWN, rows.size()) * PanelTab.ROW + PanelTab.GAP + Widgets.H + (rows.size() > SHOWN ? 11 : 0); }
+
+        private static Component label(Optional<Entry> e) { return e.map(Entry::name).orElseGet(() -> tr("palettes.chromastudio.missing.keep")); }
+
+        private int buttonX(Bounds in) { return in.x() + in.w() / 2 + 4; }
+
+        @Override
+        protected void build(Bounds in) {
+            for (int i = 0; i < listed.size(); i++) {
+                int row = i, x = buttonX(in) + 20;
+                AbstractWidget pick = widgets.cycler(x, in.y() + HEAD + i * PanelTab.ROW, in.right() - x, null, listed.get(i).choices, chosen.get(i), Missing::label, e -> { chosen.set(row, e); refresh(); });
+                if (listed.get(i).choices.size() == 1) Widgets.disable(pick, tr("palettes.chromastudio.missing.none"));
+            }
+            boolean nothing = chosen.stream().allMatch(Optional::isEmpty);
+            Component cancel = CommonComponents.GUI_CANCEL, replace = nothing && after() > 0 ? CommonComponents.GUI_CONTINUE : tr("palettes.chromastudio.missing.go");
+            int y = in.bottom() - Widgets.H;
+            Button go = widgets.button(in.right() - Widgets.buttonWidth(replace), y, replace, this::confirm);
+            if (nothing && after() == 0) Widgets.disable(go, tr("palettes.chromastudio.missing.nothing"));
+            widgets.button(go.getX() - PanelTab.GAP - Widgets.buttonWidth(cancel), y, cancel, this::close);
+        }
+
+        @Override
+        protected void draw(GuiGraphics g, Bounds in, int mouseX, int mouseY) {
+            Font font = PanelTab.font();
+            g.drawString(font, PanelTab.fit(tr("palettes.chromastudio.missing.from").getString(), in.w() / 2 - 4), in.x(), in.y() + 1, Theme.DIM, false);
+            g.drawString(font, PanelTab.fit(tr("palettes.chromastudio.missing.to").getString(), in.w() / 2 - 4), buttonX(in), in.y() + 1, Theme.DIM, false);
+            for (int i = 0; i < listed.size(); i++) {
+                PaletteEntry e = listed.get(i).entry;
+                int y = in.y() + HEAD + i * PanelTab.ROW, textX = in.x() + 16, room = buttonX(in) - textX - 8;
+                Integer rgb = palette.colours.get(e.idWithProperties());
+                if (rgb != null) Widgets.swatch(g, in.x(), y + 2, 12, 12, rgb);
+                else g.renderOutline(in.x(), y + 2, 12, 12, Theme.BORDER);
+                g.drawString(font, PanelTab.fit(e.idWithProperties(), room), textX, y + 4, Theme.TEXT, false);
+                if (font.width(e.idWithProperties()) > room && mouseX >= textX && mouseX < textX + room && mouseY >= y && mouseY < y + Widgets.H) tip(g, List.of(Component.literal(e.idWithProperties())), mouseX, mouseY);
+                if (chosen.get(i).isPresent()) Widgets.blockIcon(g, new ItemStack(chosen.get(i).get().block()), buttonX(in), y);
+            }
+            if (after() > 0) g.drawString(font, tr("palettes.chromastudio.missing.more", after()), in.x(), in.y() + HEAD + SHOWN * PanelTab.ROW + 2, Theme.DIM, false);
+        }
+
+        @Override
+        void cancel() {
+            close();
+            if (replaced) done.run();
+        }
+
+        @Override
+        protected boolean confirm() {
+            if (after() == 0 && chosen.stream().allMatch(Optional::isEmpty)) return true;
+            for (int i = 0; i < listed.size(); i++) {
+                if (chosen.get(i).isEmpty()) continue;
+                palette.replace(listed.get(i).entry, PaletteBlocks.of(chosen.get(i).get()));
+                replaced = true;
+            }
+            if (replaced) PaletteStore.get().save(palette);
+            if (after() == 0) {
+                cancel();
+                return true;
+            }
+            list(from + listed.size());
+            refresh();
+            return true;
+        }
+    }
+
+    static final class Share extends Dialog {
+        private static final int PICTURE = 210, HEIGHT = 176;
+        private static @Nullable Pixels preview;
+
+        private final Palette palette;
+        private final @Nullable BufferedImage card;
+        private @Nullable Component fullStatus;
+        private int picture;
+        private boolean saved;
+
+        Share(Palette palette, Component copied, int colour) {
+            super(tr("palettes.chromastudio.card.title"), 300, HEIGHT);
+            this.palette = palette;
+            card = Cards.draw(palette, PalettesTab.shares(palette.entries)).orElse(null);
+            status(copied, colour);
+        }
+
+        @Override
+        protected Component statusTip() { return fullStatus != null ? fullStatus : status; }
+
+        @Override
+        protected void build(Bounds in) {
+            Component save = tr("palettes.chromastudio.card.save"), folder = tr("palettes.chromastudio.card.folder"), done = CommonComponents.GUI_DONE;
+            int y = in.bottom() - 2 * 9 - PanelTab.GAP - Widgets.H;
+            Button saver = widgets.button(in.x(), y, save, this::save);
+            if (card == null) Widgets.disable(saver, tr("palettes.chromastudio.card.too_long"));
+            if (saved) widgets.button(saver.getRight() + PanelTab.GAP, y, folder, () -> Util.getPlatform().openPath(Cards.folder()));
+            widgets.button(in.right() - Widgets.buttonWidth(done), y, done, this::close);
+            if (card == null) return;
+            int h = y - PanelTab.GAP - in.y(), scale = Minecraft.getInstance().getWindow().getGuiScale();
+            picture = Math.min(in.w(), Math.min(PICTURE * h / 100, h * card.getWidth() / card.getHeight()));
+            int w = Math.max(1, picture * scale), tall = Math.max(1, w * card.getHeight() / card.getWidth());
+            if (preview != null) preview.close();
+            preview = new Pixels(w, tall);
+            int[] pixels = new int[w * tall];
+            for (int i = 0; i < pixels.length; i++) pixels[i] = averaged(i % w * card.getWidth() / w, i / w * card.getHeight() / tall, Math.max(1, card.getWidth() / w));
+            preview.set(pixels);
+        }
+
+        private int averaged(int x0, int y0, int side) {
+            int r = 0, g = 0, b = 0, n = 0;
+            for (int y = y0; y < Math.min(card.getHeight(), y0 + side); y++)
+                for (int x = x0; x < Math.min(card.getWidth(), x0 + side); x++) {
+                    int c = card.getRGB(x, y);
+                    r += c >> 16 & 0xFF;
+                    g += c >> 8 & 0xFF;
+                    b += c & 0xFF;
+                    n++;
+                }
+            return ARGB.color(255, r / n, g / n, b / n);
+        }
+
+        @Override
+        protected void draw(GuiGraphics g, Bounds in, int mouseX, int mouseY) {
+            if (card == null) {
+                g.drawWordWrap(PanelTab.font(), tr("palettes.chromastudio.card.too_long"), in.x(), in.y() + 4, in.w(), Theme.FAIR, false);
+                return;
+            }
+            int h = picture * card.getHeight() / card.getWidth(), x = in.x() + (in.w() - picture) / 2;
+            g.renderOutline(x - 1, in.y() - 1, picture + 2, h + 2, Theme.BORDER);
+            preview.draw(g, x, in.y(), picture, h, 1);
+        }
+
+        private void save() {
+            try {
+                String file = Export.shortPath(Cards.save(card, palette));
+                fullStatus = tr("palettes.chromastudio.card.saved", file);
+                status(tr("palettes.chromastudio.card.saved", Export.middle(file, 2 * box.w() - 140)), Theme.GOOD);
+                saved = true;
+                refresh();
+            } catch (IOException e) {
+                fullStatus = null;
+                status(tr("palettes.chromastudio.card.failed", String.valueOf(e.getMessage())), Theme.BAD);
+            }
+        }
+
+        @Override
+        protected boolean confirm() {
+            close();
             return true;
         }
     }
@@ -668,11 +931,6 @@ final class PaletteDialogs {
     static final class Image extends Dialog {
         private static final int DEFAULT_COUNT = 6, MIN_COUNT = 2, MAX_COUNT = 32, DEBOUNCE_TICKS = 8, THUMB_W = 80, THUMB_H = 60, LIST_ROW = 17,
                 PREVIEW_H = 134, STRIP_H = 8;
-        private static final ExecutorService READER = Executors.newSingleThreadExecutor(task -> {
-            Thread t = new Thread(task, "Chroma Studio image");
-            t.setDaemon(true);
-            return t;
-        });
 
         private enum State { EMPTY, NO_DIALOG, READING, MISSING, UNREADABLE, TRANSPARENT, NO_BLOCKS, READY }
 
@@ -982,9 +1240,9 @@ final class PaletteDialogs {
         private int labelW;
         private final int[] sizeX = new int[3];
         private @Nullable Component placeWhy, fullStatus;
-        private @Nullable Arrangement shape;
-        private int[] colours = new int[0];
-        private List<PaletteEntry> kept = List.of();
+        private int shapeW, shapeH;
+        private @Nullable BlockState[] shape = new BlockState[0];
+        private final Map<BlockState, Integer> colours = new IdentityHashMap<>();
         private int actionsX;
         private Bounds preview = new Bounds(0, 0, 0, 0), art = preview;
         private boolean coloured;
@@ -1010,6 +1268,8 @@ final class PaletteDialogs {
         protected Component statusTip() { return fullStatus != null ? fullStatus : status; }
 
         private boolean diorama() { return layout == Layout.NOISE_CLUSTERS || layout == Layout.HEIGHT_GRADIENT || layout == Layout.DITHER; }
+
+        private boolean filled() { return diorama() || layout == Layout.HOUSE; }
 
         private boolean[] sizesApply() { return new boolean[] {layout == Layout.WALL || diorama(), diorama(), layout == Layout.PATCH_GRID}; }
 
@@ -1043,9 +1303,9 @@ final class PaletteDialogs {
                         status = fullStatus = null;
                         refresh();
                     });
-            AbstractWidget gapToggle = widgets.cycler(sizeX[1] + secondW, y, SPIN_W, null, List.of(true, false), gap, v -> diorama() ? Component.literal(NOT_USED) : CommonComponents.optionStatus(v), v -> { gap = v; arrange(); },
-                    diorama() ? null : tr("palettes.chromastudio.export.gap.tip"));
-            if (diorama()) Widgets.disable(gapToggle, tr("palettes.chromastudio.export.gap.na"));
+            AbstractWidget gapToggle = widgets.cycler(sizeX[1] + secondW, y, SPIN_W, null, List.of(true, false), gap, v -> filled() ? Component.literal(NOT_USED) : CommonComponents.optionStatus(v), v -> { gap = v; arrange(); },
+                    filled() ? null : tr("palettes.chromastudio.export.gap.tip"));
+            if (filled()) Widgets.disable(gapToggle, tr("palettes.chromastudio.export.gap.na"));
             y += PanelTab.ROW;
             boolean[] applies = sizesApply();
             spinner(sizeX[0] + labelW, y, height, 1, 256, applies[0], SIZES[0], v -> { height = (int) v; arrange(); });
@@ -1056,7 +1316,7 @@ final class PaletteDialogs {
             int placeW = Widgets.buttonWidth(place), exportW = Widgets.buttonWidth(export);
             y += PanelTab.ROW;
             preview = art = new Bounds(in.x(), y, in.w(), PREVIEW_H);
-            if (diorama()) {
+            if (filled()) {
                 Component reroll = tr("palettes.chromastudio.diorama.reroll");
                 int rerollW = Widgets.buttonWidth(reroll);
                 art = new Bounds(in.x(), y, in.w() - rerollW - 2 * PanelTab.GAP, PREVIEW_H);
@@ -1078,38 +1338,61 @@ final class PaletteDialogs {
         }
 
         private void arrange() {
-            kept = palette.entries.stream().filter(e -> SchematicExporter.stateFor(e) != null).toList();
-            shape = kept.isEmpty() ? null : Arrangement.of(kept.stream().map(PaletteEntry::weight).toList(), new LayoutOptions(layout, height, patch, width, gap, seed));
             coloured = BlockIndex.get().ready();
-            colours = kept.stream().mapToInt(e -> {
-                Color c = PaletteBlocks.colour(e);
-                return c == null ? Theme.GREYED : 0xFF000000 | c.rgb();
-            }).toArray();
+            colours.clear();
+            if (layout == Layout.HOUSE) {
+                HouseBuild house = new HouseBuild(palette, seed);
+                shape(house.empty() ? 0 : House.WIDTH, House.HEIGHT, (x, y) -> house.facade(House.WIDTH - 1 - x, y));
+                return;
+            }
+            List<PaletteEntry> kept = palette.entries.stream().filter(e -> SchematicExporter.stateFor(e) != null).toList();
+            if (kept.isEmpty()) {
+                shape(0, 0, (x, y) -> null);
+                return;
+            }
+            Arrangement a = Arrangement.of(kept.stream().map(PaletteEntry::weight).toList(), new LayoutOptions(layout, height, patch, width, gap, seed));
+            List<BlockState> states = kept.stream().map(SchematicExporter::stateFor).toList();
+            shape(a.sizeX(), a.sizeY(), (x, y) -> a.at(x, y, 0) == Arrangement.AIR ? null : states.get(a.at(x, y, 0)));
         }
 
-        private int cell(int px, int py, double scale) {
-            return shape.at(Math.min(shape.sizeX() - 1, (int) (px / scale)), shape.sizeY() - 1 - Math.min(shape.sizeY() - 1, (int) (py / scale)), 0);
+        private interface Front { @Nullable BlockState at(int x, int y); }
+
+        private void shape(int w, int h, Front front) {
+            shapeW = w;
+            shapeH = h;
+            shape = new BlockState[w * h];
+            for (int i = 0; i < shape.length; i++) {
+                BlockState state = shape[i] = front.at(i % w, i / w);
+                if (state != null) colours.computeIfAbsent(state, s -> {
+                    Color c = PaletteBlocks.colour(PaletteBlocks.of(s));
+                    return c == null ? Theme.GREYED : 0xFF000000 | c.rgb();
+                });
+            }
+        }
+
+        private @Nullable BlockState cell(int px, int py, double scale) {
+            return shape[(shapeH - 1 - Math.min(shapeH - 1, (int) (py / scale))) * shapeW + Math.min(shapeW - 1, (int) (px / scale))];
         }
 
         private void drawPreview(GuiGraphics g, int mouseX, int mouseY) {
             if (!coloured && BlockIndex.get().ready()) arrange();
             g.fill(preview.x(), preview.y(), preview.right(), preview.bottom(), Theme.WELL);
-            if (shape == null) return;
-            double fit = Math.min(CELL_MAX, Math.min((art.w() - 4.0) / shape.sizeX(), (art.h() - 4.0) / shape.sizeY()));
+            if (shape.length == 0) return;
+            double fit = Math.min(CELL_MAX, Math.min((art.w() - 4.0) / shapeW, (art.h() - 4.0) / shapeH));
             double scale = fit >= 1 ? Math.floor(fit) : fit;
-            int w = Math.max(1, (int) Math.round(shape.sizeX() * scale)), h = Math.max(1, (int) Math.round(shape.sizeY() * scale));
+            int w = Math.max(1, (int) Math.round(shapeW * scale)), h = Math.max(1, (int) Math.round(shapeH * scale));
             int left = art.x() + (art.w() - w) / 2, top = art.y() + (art.h() - h) / 2;
             if (mouseX >= left && mouseX < left + w && mouseY >= top && mouseY < top + h) {
-                int cell = cell(mouseX - left, mouseY - top, scale);
-                if (cell != Arrangement.AIR) tip(g, List.of(PaletteBlocks.name(kept.get(cell))), mouseX, mouseY);
+                BlockState cell = cell(mouseX - left, mouseY - top, scale);
+                if (cell != null) tip(g, List.of(cell.getBlock().getName()), mouseX, mouseY);
             }
             for (int py = 0; py < h; py++) {
                 int runStart = 0, runColour = 0;
                 for (int px = 0; px <= w; px++) {
                     int colour = 0;
                     if (px < w) {
-                        int cell = cell(px, py, scale);
-                        colour = cell == Arrangement.AIR ? 0 : colours[cell];
+                        BlockState cell = cell(px, py, scale);
+                        colour = cell == null ? 0 : colours.get(cell);
                     }
                     if (px == w || colour != runColour) {
                         if (runColour != 0) g.fill(left + runStart, top + py, left + px, top + py + 1, runColour);
@@ -1126,12 +1409,12 @@ final class PaletteDialogs {
             label(g, "palettes.chromastudio.export.layout", in.x(), y);
             y += PanelTab.ROW;
             label(g, "palettes.chromastudio.export.format", in.x(), y);
-            fieldLabel(g, "palettes.chromastudio.export.gap", sizeX[1], y, !diorama());
+            fieldLabel(g, "palettes.chromastudio.export.gap", sizeX[1], y, !filled());
             y += PanelTab.ROW;
             boolean[] applies = sizesApply();
             for (int i = 0; i < SIZES.length; i++) fieldLabel(g, SIZES[i], sizeX[i], y, applies[i]);
             drawPreview(g, mouseX, mouseY);
-            if (shape != null) g.drawString(PanelTab.font(), PanelTab.fit(tr("palettes.chromastudio.export.size", shape.sizeX(), shape.sizeY()).getString(), actionsX - in.x() - PanelTab.GAP), in.x(), preview.bottom() + PanelTab.GAP + 4, Theme.SOFT, false);
+            if (shape.length > 0) g.drawString(PanelTab.font(), PanelTab.fit(tr("palettes.chromastudio.export.size", shapeW, shapeH).getString(), actionsX - in.x() - PanelTab.GAP), in.x(), preview.bottom() + PanelTab.GAP + 4, Theme.SOFT, false);
             if (status == null && placeWhy != null) {
                 List<FormattedCharSequence> lines = PanelTab.font().split(placeWhy, in.w());
                 int top = in.bottom() - statusLines() * 9;
@@ -1149,7 +1432,7 @@ final class PaletteDialogs {
             return true;
         }
 
-        private static String shortPath(Path file) {
+        static String shortPath(Path file) {
             Path game = ChromaStudioClient.platform.gameDir().toAbsolutePath().normalize(), full = file.toAbsolutePath().normalize();
             return full.startsWith(game) ? game.relativize(full).toString() : full.toString();
         }

@@ -2,7 +2,7 @@ package dev.chromastudio.core.palette;
 
 import java.util.List;
 
-public record StoredGradient(String name, List<Stop> stops, int steps, String easing, String arc, boolean spread, String kind, List<Step> blocks) {
+public record StoredGradient(String name, List<Stop> stops, int steps, String easing, String arc, boolean spread, String kind, List<Step> blocks, String fit) {
     public static final int MIN_STEPS = 2, MAX_STEPS = 32;
 
     public record Stop(int rgb, PaletteEntry block) {
@@ -32,5 +32,10 @@ public record StoredGradient(String name, List<Stop> stops, int steps, String ea
         easing = easing == null ? "" : easing;
         arc = arc == null ? "" : arc;
         kind = kind == null ? "" : kind;
+        fit = fit == null || fit.isBlank() ? (spread ? GradientFit.TEXTURE : GradientFit.CLOSEST).name() : fit;
+    }
+
+    public StoredGradient(String name, List<Stop> stops, int steps, String easing, String arc, boolean spread, String kind, List<Step> blocks) {
+        this(name, stops, steps, easing, arc, spread, kind, blocks, "");
     }
 }

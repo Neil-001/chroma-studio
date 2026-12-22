@@ -5,6 +5,7 @@ import dev.chromastudio.client.ModSettings;
 import dev.chromastudio.client.index.Kind;
 import dev.chromastudio.client.index.Query;
 import dev.chromastudio.client.index.Query.Tri;
+import dev.chromastudio.client.index.Quirk;
 import dev.chromastudio.core.color.Badge;
 import dev.chromastudio.core.color.Face;
 import dev.chromastudio.core.color.Oklch;
@@ -27,6 +28,8 @@ class MatchFiltersTest {
     void aFreshTabStartsFromTheSettings() {
         MatchFilters plain = MatchFilters.fromSettings();
         assertFalse(plain.fullCube || plain.solid || plain.opaque || plain.technical);
+        assertEquals(Kind.FULL, plain.kind);
+        assertEquals(Set.of(Quirk.FALLS, Quirk.CHANGES, Quirk.REACTS), plain.quirksOut);
         assertEquals(Tri.ANY, plain.creativeOnly);
         assertEquals(0, plain.extras());
 
@@ -96,6 +99,7 @@ class MatchFiltersTest {
         f.badges.add(Badge.FLAT);
 
         f.blockEntityRendered = true;
+        f.quirksOut.add(Quirk.FALLS);
 
         Query q = new Query();
         q.kinds.add(Kind.SLAB);
@@ -116,18 +120,21 @@ class MatchFiltersTest {
         assertEquals(0.2, q.chromaMax);
         assertEquals(Set.of(Badge.FLAT), q.badges);
         assertTrue(q.blockEntityRendered);
-        assertEquals(12, f.extras(), "ten filters behind More and two mods, each counted once");
+        assertEquals(Set.of(Quirk.FALLS), q.quirksExcluded);
+        assertEquals(13, f.extras(), "eleven filters behind More and two mods, each counted once");
     }
 
     @Test
     void anyFilterChangesTheStateAndTheOnesBesideTheKindAreCounted() {
+        for (String leave : List.of("leaveFalls", "leaveChanges", "leaveReacts")) ModSettings.set(leave, false);
         MatchFilters f = new MatchFilters();
         assertEquals(new MatchFilters().state(), f.state());
         assertEquals(0, f.besidesKind());
         List<Runnable> changes = List.of(() -> f.kind = Kind.SLAB, () -> f.fullCube = true, () -> f.solid = true, () -> f.opaque = true,
                 () -> f.sameTexture = true, () -> f.tinted = Tri.ONLY, () -> f.creativeOnly = Tri.EXCLUDE, () -> f.lightSource = Tri.EXCLUDE,
                 () -> f.technical = true, () -> f.blockEntityRendered = true, () -> f.namespaces.put("create", Tri.EXCLUDE), () -> f.tone = Tone.COOL,
-                () -> f.lightnessMin = 0.1, () -> f.lightnessMax = 0.9, () -> f.chromaMin = 0.01, () -> f.chromaMax = 0.3, () -> f.badges.add(Badge.BUSY));
+                () -> f.lightnessMin = 0.1, () -> f.lightnessMax = 0.9, () -> f.chromaMin = 0.01, () -> f.chromaMax = 0.3, () -> f.badges.add(Badge.BUSY),
+                () -> f.quirksOut.add(Quirk.GAPS));
         for (int i = 0; i < changes.size(); i++) {
             List<Object> before = f.state();
             changes.get(i).run();
@@ -150,8 +157,38 @@ class MatchFiltersTest {
         assertEquals(Set.of(Kind.STAIRS), q.kinds);
         assertEquals(Tri.EXCLUDE, q.creativeOnly);
         MatchState.resetFilters();
-        assertNull(MatchState.filters().kind);
+        assertEquals(Kind.FULL, MatchState.filters().kind);
         assertEquals(0, MatchState.filters().besidesKind());
+    }
+
+    @Test
+    void whatIsLeftOutFollowsItsSettingsAndCountsOnceChanged() {
+        MatchFilters f = MatchFilters.fromSettings();
+        f.kind = Kind.SLAB;
+        ModSettings.leaveMixed = true;
+        assertTrue(f.followSettings());
+        assertEquals(Set.of(Quirk.FALLS, Quirk.CHANGES, Quirk.REACTS, Quirk.MIXED), f.quirksOut);
+        assertEquals(Kind.SLAB, f.kind, "a kind picked by hand stays");
+        assertEquals(0, f.extras());
+        f.quirksOut.remove(Quirk.FALLS);
+        assertEquals(1, f.extras());
+        ModSettings.filterKind = ModSettings.ALL_KINDS;
+        assertTrue(f.followSettings());
+        assertNull(f.kind);
+        assertEquals(Set.of(Quirk.CHANGES, Quirk.REACTS, Quirk.MIXED), f.quirksOut, "another setting leaves these alone");
+    }
+
+    @Test
+    void lightOnlyMattersToKindsThatCanGlow() {
+        MatchFilters f = MatchFilters.fromSettings();
+        f.lightSource = Tri.ONLY;
+        Query q = new Query();
+        f.apply(q);
+        assertEquals(Tri.ANY, q.lightSource, "a plain block never glows, so the filter would empty the list");
+        assertEquals(0, f.extras());
+        f.kind = null;
+        f.apply(q);
+        assertEquals(Tri.ONLY, q.lightSource);
     }
 
     @Test
@@ -187,7 +224,7 @@ class MatchFiltersTest {
         grainy.preset(Analyzer.GRAINY, null);
         assertEquals(Set.of(Badge.GRAINY), grainy.badges);
 
-        MatchFilters untouched = new MatchFilters();
+        MatchFilters untouched = MatchFilters.fromSettings();
         untouched.preset(Analyzer.NO_FILTER, dark);
         untouched.preset("something new", dark);
         untouched.preset(null, dark);

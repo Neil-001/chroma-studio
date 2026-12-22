@@ -159,6 +159,28 @@ class ModSettingsTest {
     }
 
     @Test
+    void aFileFromBeforeTheUsualFiltersGetsThem() {
+        assertTrue(ModSettings.read("{\"filterFullCube\": false, \"filterSurvival\": true, \"carefulPicks\": false}"));
+        assertTrue(ModSettings.filterSurvival, "a filter the player set stays");
+        assertEquals("FULL", ModSettings.filterKind);
+        assertTrue(ModSettings.leaveFalls && ModSettings.leaveChanges && ModSettings.leaveReacts && !ModSettings.leaveMixed && !ModSettings.leaveGaps);
+        assertTrue(ModSettings.read("{\"filterKind\": \"ALL\", \"leaveFalls\": false}"));
+        assertEquals(ModSettings.ALL_KINDS, ModSettings.filterKind);
+        assertFalse(ModSettings.leaveFalls);
+    }
+
+    @Test
+    void theOldSpreadSettingBecomesAFit() {
+        assertEquals("SMOOTH", ModSettings.gradientFit);
+        assertTrue(ModSettings.read("{\"spreadMatching\": true}"));
+        assertEquals("TEXTURE", ModSettings.gradientFit);
+        assertTrue(ModSettings.read("{\"spreadMatching\": false}"));
+        assertEquals("SMOOTH", ModSettings.gradientFit);
+        assertTrue(ModSettings.read("{\"spreadMatching\": true, \"gradientFit\": \"CLOSEST\"}"));
+        assertEquals("CLOSEST", ModSettings.gradientFit);
+    }
+
+    @Test
     void aGroupResetsOnItsOwn() {
         change();
         ModSettings.reset("matching");
