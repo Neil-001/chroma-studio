@@ -19,6 +19,8 @@ Scroll the block in your hand through lighter and darker ones, mix two blocks to
 
 - Capture lists a block once, however it's turned (#145)
 - `/chroma` marks a mistyped target while you type it (#145)
+- Filling the hotbar as an operator in survival keeps the game's "Replaced a slot" lines out of the chat (#151)
+- Clicking a button that steps through values, such as an On/Off setting, steps on from the value it shows (#151)
 
 # 1.3.0
 
