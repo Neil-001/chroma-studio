@@ -115,7 +115,7 @@ public final class SchematicExporter {
         if (states.isEmpty()) throw new NoBlocksException(skipped);
         Volume v;
         if (o.layout() == Layout.HOUSE) {
-            HouseBuild house = HouseBuild.of(p, o.seed());
+            HouseBuild house = new HouseBuild(p, o.seed());
             skipped.addAll(house.unused());
             if (house.empty()) throw new NoBlocksException(skipped);
             v = new Volume(House.WIDTH, House.HEIGHT, House.DEPTH, house.cells());

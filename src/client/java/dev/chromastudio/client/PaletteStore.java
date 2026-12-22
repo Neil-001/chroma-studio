@@ -181,18 +181,16 @@ public final class PaletteStore implements PaletteSink {
         return adopt(p);
     }
 
-    public Palette importJson(String json) { return adoptImported(PaletteCodec.fromJson(json)); }
+    public Palette importJson(String json) { return importRead(PaletteCodec.fromJson(json)); }
 
-    public Palette importRead(Palette read) { return adoptImported(read); }
-
-    public static Component why(UnreadablePalette e) {
-        return Component.translatable("palettes.chromastudio.unreadable." + e.reason().name().toLowerCase(Locale.ROOT), e.args().toArray());
-    }
-
-    private Palette adoptImported(Palette p) {
+    public Palette importRead(Palette p) {
         p.preset = false;
         p.name = unique(p.name);
         return adopt(p);
+    }
+
+    public static Component why(UnreadablePalette e) {
+        return Component.translatable("palettes.chromastudio.unreadable." + e.reason().name().toLowerCase(Locale.ROOT), e.args().toArray());
     }
 
     private Palette adopt(Palette p) {

@@ -102,7 +102,7 @@ class GradientTest {
     void aStepGivesUpItsNearestBlockWhenThatIsBetterOverall() {
         List<Oklch> ideal = List.of(grey(0.50), grey(0.55));
         List<Candidate> candidates = List.of(flat("A", grey(0.54), 0), flat("B", grey(0.40), 0));
-        Result result = Gradient.solve(ideal, candidates, Metric.OKLAB, false);
+        Result result = Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST);
         assertEquals(List.of("B", "A"), keys(result));
         assertEquals((distance(grey(0.50), grey(0.40)) + distance(grey(0.55), grey(0.54))) / 2, result.meanDeltaE(), 1e-12);
         assertEquals(0.055, result.meanDeltaE(), 5e-3);
@@ -115,7 +115,7 @@ class GradientTest {
         for (int i = 0; i < 20; i++) candidates.add(flat("c" + i, grey(0.30 + 0.02 * i), 0));
         List<Oklch> ideal = new ArrayList<>();
         for (int i = 0; i < 8; i++) ideal.add(grey(0.50));
-        Result result = Gradient.solve(ideal, candidates, Metric.OKLAB, false);
+        Result result = Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST);
         Set<Object> used = new HashSet<>(keys(result));
         assertEquals(8, used.size());
         for (int i = 7; i <= 13; i++) assertTrue(used.contains("c" + i), "c" + i);
@@ -126,11 +126,11 @@ class GradientTest {
     void candidatesWithTheSameKeyAreOneBlock() {
         Candidate same = flat("same", grey(0.5), 0), other = flat("other", grey(0.9), 0);
         List<Oklch> ideal = List.of(grey(0.5), grey(0.5));
-        Result result = Gradient.solve(ideal, List.of(same, same, other, flat("same", grey(0.51), 0)), Metric.OKLAB, false);
+        Result result = Gradient.solve(ideal, List.of(same, same, other, flat("same", grey(0.51), 0)), Metric.OKLAB, GradientFit.CLOSEST);
         assertEquals(2, new HashSet<>(keys(result)).size());
         assertTrue(result.steps().contains(same));
         assertTrue(result.steps().contains(other));
-        assertThrows(IllegalArgumentException.class, () -> Gradient.solve(ideal, List.of(same, same), Metric.OKLAB, false));
+        assertThrows(IllegalArgumentException.class, () -> Gradient.solve(ideal, List.of(same, same), Metric.OKLAB, GradientFit.CLOSEST));
     }
 
     @Test
@@ -142,7 +142,7 @@ class GradientTest {
             assertTrue(Gradient.pool(cost).length < 600, "the pool should leave candidates out");
             double best = total(cost, Gradient.assign(cost));
 
-            Result result = Gradient.solve(ideal, candidates, Metric.OKLAB, false);
+            Result result = Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST);
             assertEquals(best / steps, result.meanDeltaE(), 1e-12, steps + " steps");
             assertEquals(steps, new HashSet<>(keys(result)).size());
         }
@@ -171,11 +171,11 @@ class GradientTest {
                 flat("light", grey(0.7), 0.10),
                 flat("smooth", grey(0.5), 0.00),
                 flat("alike", grey(0.52), 0.10));
-        Result plain = Gradient.solve(ideal, candidates, Metric.OKLAB, false);
+        Result plain = Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST);
         assertEquals(List.of("dark", "smooth", "light"), keys(plain));
         assertEquals(0, plain.meanDeltaE(), 1e-9);
 
-        Result matched = Gradient.solve(ideal, candidates, Metric.OKLAB, true);
+        Result matched = Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.TEXTURE);
         assertEquals(List.of("dark", "alike", "light"), keys(matched));
         assertEquals(distance(grey(0.5), grey(0.52)) / 3, matched.meanDeltaE(), 1e-12);
     }
@@ -189,7 +189,7 @@ class GradientTest {
                 flat("low", grey(0.5), 0.02),
                 flat("mid", grey(0.5), 0.06),
                 flat("high", grey(0.5), 0.10));
-        assertEquals(List.of("dark", "mid", "light"), keys(Gradient.solve(ideal, candidates, Metric.OKLAB, true)));
+        assertEquals(List.of("dark", "mid", "light"), keys(Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.TEXTURE)));
     }
 
     @Test
@@ -197,7 +197,7 @@ class GradientTest {
         List<Oklch> ideal = Ramp.of(List.of(new Oklch(0.3, 0.1, 20), new Oklch(0.8, 0.12, 200)), 5, Easing.SMOOTH, HueArc.SHORTEST);
         List<Candidate> candidates = randomCandidates(50, 3);
         for (Metric metric : Metric.values()) {
-            Result result = Gradient.solve(ideal, candidates, metric, true);
+            Result result = Gradient.solve(ideal, candidates, metric, GradientFit.TEXTURE);
             assertEquals(5, new HashSet<>(keys(result)).size(), metric.toString());
             assertTrue(result.meanDeltaE() >= 0, metric.toString());
         }
@@ -208,7 +208,7 @@ class GradientTest {
         List<Candidate> candidates = randomCandidates(2000, 5);
         List<Oklch> ideal = Ramp.of(List.of(new Oklch(0.25, 0.08, 30), new Oklch(0.6, 0.15, 150), new Oklch(0.9, 0.05, 260)),
                 32, Easing.LINEAR, HueArc.SHORTEST);
-        Result result = Gradient.solve(ideal, candidates, Metric.OKLAB, true);
+        Result result = Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.TEXTURE);
         assertEquals(32, result.steps().size());
         assertEquals(32, new HashSet<>(keys(result)).size());
     }
@@ -217,8 +217,8 @@ class GradientTest {
     void tooFewCandidatesAreRefused() {
         List<Oklch> ideal = List.of(grey(0.3), grey(0.5), grey(0.7));
         List<Candidate> two = List.of(flat("a", grey(0.3), 0), flat("b", grey(0.5), 0));
-        assertThrows(IllegalArgumentException.class, () -> Gradient.solve(ideal, two, Metric.OKLAB, false));
-        assertEquals(List.of(), Gradient.solve(List.of(), two, Metric.OKLAB, false).steps());
+        assertThrows(IllegalArgumentException.class, () -> Gradient.solve(ideal, two, Metric.OKLAB, GradientFit.CLOSEST));
+        assertEquals(List.of(), Gradient.solve(List.of(), two, Metric.OKLAB, GradientFit.CLOSEST).steps());
     }
 
     @Test
@@ -226,13 +226,13 @@ class GradientTest {
         List<Candidate> candidates = new ArrayList<>();
         for (int i = 0; i < 20; i++) candidates.add(flat("c" + i, grey(0.30 + 0.02 * i), 0));
         List<Oklch> ideal = List.of(grey(0.30), grey(0.40), grey(0.50), grey(0.60));
-        assertEquals(List.of("c0", "c5", "c10", "c15"), keys(Gradient.solve(ideal, candidates, Metric.OKLAB, false)));
+        assertEquals(List.of("c0", "c5", "c10", "c15"), keys(Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST)));
 
-        Result pinned = Gradient.solve(ideal, candidates, Metric.OKLAB, false, Map.of(1, "c19"));
+        Result pinned = Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST, Map.of(1, "c19"));
         assertEquals(List.of("c0", "c19", "c10", "c15"), keys(pinned));
         assertEquals(distance(grey(0.40), grey(0.68)) / 4, pinned.meanDeltaE(), 1e-12);
 
-        Result both = Gradient.solve(ideal, candidates, Metric.OKLAB, false, Map.of(1, "c19", 3, "c2"));
+        Result both = Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST, Map.of(1, "c19", 3, "c2"));
         assertEquals(List.of("c0", "c19", "c10", "c2"), keys(both));
     }
 
@@ -241,7 +241,7 @@ class GradientTest {
         List<Candidate> candidates = new ArrayList<>();
         for (int i = 0; i < 20; i++) candidates.add(flat("c" + i, grey(0.30 + 0.02 * i), 0));
         List<Oklch> ideal = List.of(grey(0.30), grey(0.40), grey(0.50), grey(0.60));
-        Result result = Gradient.solve(ideal, candidates, Metric.OKLAB, false, Map.of(0, "c10"));
+        Result result = Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST, Map.of(0, "c10"));
         assertEquals("c10", keys(result).getFirst());
         assertEquals(4, new HashSet<>(keys(result)).size());
         assertEquals("c5", keys(result).get(1));
@@ -254,9 +254,9 @@ class GradientTest {
             List<Oklch> colours = new ArrayList<>();
             for (int i = 0; i < steps; i++) colours.add(new Oklch(0.5, 0.05, 100));
             double[][] cost = costs(colours, some, Metric.OKLAB);
-            Result free = Gradient.solve(colours, some, Metric.OKLAB, false);
+            Result free = Gradient.solve(colours, some, Metric.OKLAB, GradientFit.CLOSEST);
             Object a = keys(free).getFirst(), b = keys(free).getLast();
-            Result swapped = Gradient.solve(colours, some, Metric.OKLAB, false, Map.of(0, b, steps - 1, a));
+            Result swapped = Gradient.solve(colours, some, Metric.OKLAB, GradientFit.CLOSEST, Map.of(0, b, steps - 1, a));
             assertEquals(b, keys(swapped).getFirst());
             assertEquals(a, keys(swapped).getLast());
             assertEquals(steps, new HashSet<>(keys(swapped)).size(), "round " + round);
@@ -272,9 +272,9 @@ class GradientTest {
     void aPinThatCannotHoldIsLeftOut() {
         List<Oklch> ideal = List.of(grey(0.3), grey(0.7));
         List<Candidate> candidates = List.of(flat("dark", grey(0.3), 0), flat("light", grey(0.7), 0), flat("mid", grey(0.5), 0));
-        assertEquals(List.of("dark", "light"), keys(Gradient.solve(ideal, candidates, Metric.OKLAB, false, Map.of(0, "gone", 5, "mid"))));
-        assertEquals(List.of("mid", "light"), keys(Gradient.solve(ideal, candidates, Metric.OKLAB, false, Map.of(0, "mid", 1, "mid"))));
-        assertEquals(List.of("light", "dark"), keys(Gradient.solve(ideal, candidates, Metric.OKLAB, false, Map.of(0, "light", 1, "dark"))));
+        assertEquals(List.of("dark", "light"), keys(Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST, Map.of(0, "gone", 5, "mid"))));
+        assertEquals(List.of("mid", "light"), keys(Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST, Map.of(0, "mid", 1, "mid"))));
+        assertEquals(List.of("light", "dark"), keys(Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST, Map.of(0, "light", 1, "dark"))));
     }
 
     @Test

@@ -1,6 +1,5 @@
 package dev.chromastudio.client.index;
 
-import dev.chromastudio.core.color.Color;
 import dev.chromastudio.core.color.Oklab;
 import dev.chromastudio.core.color.Scale;
 import java.util.ArrayList;
@@ -77,8 +76,7 @@ public enum Quirk {
         for (FaceLayers face : faces) {
             var stats = face.sample(state, TintContext.none()).stats;
             filled = Math.max(filled, stats.coverage());
-            Color mean = stats.mean(Scale.T1);
-            means.add(mean.oklab());
+            means.add(stats.mean(Scale.T1).oklab());
         }
         if (filled < FILLED_FROM) found.add(GAPS);
         if (!THIN.contains(Kind.of(state))) for (Oklab a : means) for (Oklab b : means) if (a.distance(b) > SAME_UP_TO) found.add(MIXED);

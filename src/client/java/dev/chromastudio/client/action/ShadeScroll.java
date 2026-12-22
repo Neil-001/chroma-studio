@@ -111,8 +111,7 @@ public final class ShadeScroll {
         Palette palette = mode == ShadeScrollMode.PALETTE ? PaletteStore.get().selected() : null;
         Source now = new Source(BlockIndex.get().version(), mode, palette, palette == null ? 0 : palette.entries.hashCode(), slot, choices(PaletteBlocks.scale()));
         Item inHand = player.getInventory().getItem(slot).getItem();
-        int found = -1;
-        for (int i = 0; i < rungs.size(); i++) if (rungs.get(i).item == inHand) found = i;
+        int found = rungOf(inHand);
         if (now.equals(source) && problem == null && (found >= 0 || Util.getMillis() < trustedUntil)) {
             if (Util.getMillis() >= trustedUntil) at = found;
             return;
@@ -126,6 +125,11 @@ public final class ShadeScroll {
         if (!BlockIndex.get().ready()) problem = Component.translatable("palettes.chromastudio.index_building");
         else if (mode == ShadeScrollMode.PALETTE) fromPalette(palette, inHand);
         else fromShades(inHand);
+    }
+
+    private static int rungOf(Item item) {
+        for (int i = rungs.size() - 1; i >= 0; i--) if (rungs.get(i).item == item) return i;
+        return -1;
     }
 
     static List<Object> choices(Scale scale) {
@@ -144,7 +148,7 @@ public final class ShadeScroll {
         }
         rungs = List.copyOf(found);
         if (rungs.isEmpty()) problem = Component.translatable("shades.chromastudio.no_palette");
-        for (int i = 0; i < rungs.size(); i++) if (rungs.get(i).item == inHand) at = i;
+        at = rungOf(inHand);
     }
 
     private static void fromShades(Item inHand) {

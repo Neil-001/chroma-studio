@@ -1,8 +1,5 @@
 package dev.chromastudio.client.ui.tabs;
 
-import dev.chromastudio.client.ui.Handoff;
-import dev.chromastudio.core.text.Plural;
-import org.jspecify.annotations.Nullable;
 import static dev.chromastudio.client.ui.Theme.BAD;
 import static dev.chromastudio.client.ui.Theme.BORDER;
 import static dev.chromastudio.client.ui.Theme.DIM;
@@ -22,6 +19,7 @@ import dev.chromastudio.client.action.PaletteBlocks;
 import dev.chromastudio.client.axiom.AxiomBridge;
 import dev.chromastudio.client.index.BlockIndex;
 import dev.chromastudio.client.ui.Bounds;
+import dev.chromastudio.client.ui.Handoff;
 import dev.chromastudio.client.ui.Theme;
 import dev.chromastudio.client.ui.Widgets;
 import dev.chromastudio.core.color.Color;
@@ -29,6 +27,7 @@ import dev.chromastudio.core.export.Layout;
 import dev.chromastudio.core.palette.BuildSample;
 import dev.chromastudio.core.palette.Palette;
 import dev.chromastudio.core.palette.PaletteEntry;
+import dev.chromastudio.core.text.Plural;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -54,6 +53,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.jspecify.annotations.Nullable;
 
 public final class PalettesTab extends PanelTab {
     private enum Panel { ENTRIES, ANALYSE, DIORAMA }

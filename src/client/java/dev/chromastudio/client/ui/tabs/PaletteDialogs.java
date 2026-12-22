@@ -90,8 +90,8 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import org.jspecify.annotations.Nullable;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 final class PaletteDialogs {
     private PaletteDialogs() {}
@@ -1312,7 +1312,7 @@ final class PaletteDialogs {
             coloured = BlockIndex.get().ready();
             colours.clear();
             if (layout == Layout.HOUSE) {
-                HouseBuild house = HouseBuild.of(palette, seed);
+                HouseBuild house = new HouseBuild(palette, seed);
                 shape(house.empty() ? 0 : House.WIDTH, House.HEIGHT, (x, y) -> house.facade(House.WIDTH - 1 - x, y));
                 return;
             }

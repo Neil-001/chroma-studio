@@ -263,19 +263,18 @@ public final class MatchTab extends Tab {
         List<String> kinds = new ArrayList<>(List.of(ALL));
         for (Kind k : Kind.values()) kinds.add(k.name());
         int kindW = widest(kinds.stream().map(MatchTab::kindName).toList());
-        Component more = filters.extras() > 0 && panel != Panel.FILTERS ? tr("filter.more.count", filters.extras()) : tr("filter.more"), viewTip = tr("view.tip");
-        List<Component> viewNames = Arrays.stream(View.values()).map(MatchTab::viewName).toList();
-        int viewW = widest(viewNames);
+        Component more = filters.extras() > 0 && panel != Panel.FILTERS ? tr("filter.more.count", filters.extras()) : tr("filter.more");
+        int viewW = widest(Arrays.stream(View.values()).map(MatchTab::viewName).toList());
         int filterRow = kindW + Chip.width(more) + 4 * GAP;
         for (String key : List.of("filter.cube", "filter.solid", "filter.opaque")) filterRow += Chip.width(tr(key));
-        boolean gridWithFilters = filterRow + GAP + viewW <= room || filterRow > room;
+        boolean viewWithFilters = filterRow + GAP + viewW <= room || filterRow > room;
 
         List<FaceChoice> faces = List.of(FaceChoice.values());
         List<Component> faceNames = faces.stream().map(f -> lower("option.chromastudio.facechoice.", f)).toList();
         List<Metric> metrics = List.of(Metric.values());
         List<Component> metricNames = metrics.stream().map(m -> lower("option.chromastudio.metric.", m)).toList();
-        int gridRoom = gridWithFilters ? 0 : viewW + GAP;
-        boolean labelFirst = widest(tr("face.label"), faceNames) + widest(tr("metric.label"), metricNames) + 2 * GAP + gridRoom + 70 <= room;
+        int viewRoom = viewWithFilters ? 0 : viewW + GAP;
+        boolean labelFirst = widest(tr("face.label"), faceNames) + widest(tr("metric.label"), metricNames) + 2 * GAP + viewRoom + 70 <= room;
         Component faceLabel = labelFirst ? tr("face.label") : null;
         int faceW = labelFirst ? widest(faceLabel, faceNames) : widest(faceNames);
         controls.cycler(flow.take(faceW), flow.y, faceW, faceLabel, faces, ModSettings.defaultFace, f -> lower("option.chromastudio.facechoice.", f), f -> {
@@ -288,7 +287,7 @@ public final class MatchTab extends Tab {
             ModSettings.metric = m.name();
             MatchState.changed();
         }, tr("metric.tip"));
-        if (!gridWithFilters) viewCycler(flow, viewW, viewTip);
+        if (!viewWithFilters) viewCycler(flow, viewW);
         int distanceW = flow.rest(70);
         distance = new Bounds(flow.x, flow.y, distanceW, Widgets.H);
 
@@ -328,7 +327,7 @@ public final class MatchTab extends Tab {
         chip(flow, "filter.opaque", () -> filters.opaque, () -> filters.opaque = !filters.opaque);
         controls.add(new Chip(flow.take(Chip.width(more)), flow.y, more, () -> panel == Panel.FILTERS || filters.extras() > 0, () -> toggle(Panel.FILTERS)))
                 .setTooltip(Tooltip.create(FilterControls.moreTip(tr("filter.more.tip"))));
-        if (gridWithFilters) viewCycler(flow, viewW, viewTip);
+        if (viewWithFilters) viewCycler(flow, viewW);
 
         int top = flow.y + LINE + 1;
         statusLine = new Bounds(flow.left, b.bottom() - PAD - STATUS_H, flow.right - flow.left, STATUS_H);
@@ -361,12 +360,12 @@ public final class MatchTab extends Tab {
 
     private static Component viewName(View v) { return tr("view." + v.name().toLowerCase(Locale.ROOT)); }
 
-    private void viewCycler(Flow flow, int w, Component tip) {
+    private void viewCycler(Flow flow, int w) {
         controls.cycler(flow.take(w), flow.y, w, null, List.of(View.values()), view, MatchTab::viewName, v -> {
             view = v;
             build();
             search.request();
-        }, tip);
+        }, tr("view.tip"));
     }
 
     private void chip(Flow flow, String key, BooleanSupplier on, Runnable flip) {
@@ -663,10 +662,10 @@ public final class MatchTab extends Tab {
         if (!index.ready()) return;
         Target target = MatchState.target();
         int wanted = Math.max(ModSettings.resultCount, fitting());
-        Query query = MatchState.query(view == View.MIXES ? Integer.MAX_VALUE : wanted);
         boolean mixing = view == View.MIXES;
-        double contrast = Mixes.contrastAt(Viewing.pixelsPerBlock(PaletteBlocks.distance(), Minecraft.getInstance().options.fov().get()));
+        Query query = MatchState.query(mixing ? Integer.MAX_VALUE : wanted);
         Minecraft mc = Minecraft.getInstance();
+        double contrast = Mixes.contrastAt(Viewing.pixelsPerBlock(PaletteBlocks.distance(), mc.options.fov().get()));
         WORKER.execute(() -> {
             List<BlockIndex.Look> found;
             List<Mixes.Mix> mixed = List.of();

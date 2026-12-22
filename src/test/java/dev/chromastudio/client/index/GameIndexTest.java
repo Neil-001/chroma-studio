@@ -18,6 +18,7 @@ import dev.chromastudio.core.color.TextureStats;
 import dev.chromastudio.core.color.Tone;
 import dev.chromastudio.core.palette.Easing;
 import dev.chromastudio.core.palette.Gradient;
+import dev.chromastudio.core.palette.GradientFit;
 import dev.chromastudio.core.palette.HueArc;
 import dev.chromastudio.core.palette.Ramp;
 import java.io.InputStream;
@@ -676,7 +677,7 @@ class GameIndexTest {
             candidates.add(new Gradient.Candidate(e.id(), look.distribution(Scale.T16), look.spread()));
         }
         List<Oklch> ideal = Ramp.of(Arrays.stream(stops).map(Color::oklch).toList(), steps, Easing.LINEAR, HueArc.SHORTEST);
-        return Gradient.solve(ideal, candidates, Metric.OKLAB, false).steps().stream().map(c -> (String) c.key()).toList();
+        return Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST).steps().stream().map(c -> (String) c.key()).toList();
     }
 
     @Test

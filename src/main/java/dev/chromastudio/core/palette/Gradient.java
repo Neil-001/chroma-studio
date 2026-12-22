@@ -26,12 +26,8 @@ public final class Gradient {
 
     private Gradient() {}
 
-    public static Result solve(List<Oklch> ideal, List<Candidate> all, Metric metric, boolean matchSpread) {
-        return solve(ideal, all, metric, matchSpread, Map.of());
-    }
-
-    public static Result solve(List<Oklch> ideal, List<Candidate> all, Metric metric, boolean matchSpread, Map<Integer, ?> pinned) {
-        return solve(ideal, all, metric, matchSpread ? GradientFit.TEXTURE : GradientFit.CLOSEST, pinned);
+    public static Result solve(List<Oklch> ideal, List<Candidate> all, Metric metric, GradientFit fit) {
+        return solve(ideal, all, metric, fit, Map.of());
     }
 
     public static Result solve(List<Oklch> ideal, List<Candidate> all, Metric metric, GradientFit fit, Map<Integer, ?> pinned) {

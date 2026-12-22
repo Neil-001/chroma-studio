@@ -62,7 +62,6 @@ final class DioramaPanel implements AutoCloseable {
 
     private final Palette palette;
     private HouseBuild house;
-    private AbstractWidget flatChip;
     private final List<PaletteEntry> kept = new ArrayList<>();
     private final List<BlockState> states = new ArrayList<>();
     private final List<TextureStats> looks = new ArrayList<>();
@@ -109,7 +108,7 @@ final class DioramaPanel implements AutoCloseable {
     private static boolean solid() { return threeD || layout == Layout.HOUSE; }
 
     private void arrange() {
-        house = layout == Layout.HOUSE ? HouseBuild.of(palette, seed) : null;
+        house = layout == Layout.HOUSE ? new HouseBuild(palette, seed) : null;
         arrangement = kept.isEmpty() || house != null ? null
                 : Arrangement.of(kept.stream().map(PaletteEntry::weight).toList(), LayoutOptions.of(layout, ModSettings.patchSize, false, seed));
         painted = false;
@@ -146,7 +145,7 @@ final class DioramaPanel implements AutoCloseable {
         mine.clear();
         Component viewTip = Component.translatable("palettes.chromastudio.diorama.view.tip");
         int viewY = y + spots[0].row() * PanelTab.ROW;
-        flatChip = widgets.add(new Chip(spots[0].x(), viewY, flat, () -> !solid(), () -> threeD = false));
+        AbstractWidget flatChip = widgets.add(new Chip(spots[0].x(), viewY, flat, () -> !solid(), () -> threeD = false));
         mine.add(flatChip);
         if (layout == Layout.HOUSE) Widgets.disable(flatChip, Component.translatable("palettes.chromastudio.diorama.flat.na", name(Layout.HOUSE)));
         else flatChip.setTooltip(Tooltip.create(viewTip));

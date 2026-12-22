@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -47,14 +46,14 @@ public final class HouseBuild {
     private final int[] entries = new int[House.WIDTH * House.HEIGHT * House.DEPTH];
     private final BlockState[] cells = new BlockState[entries.length];
 
-    public HouseBuild(Palette palette, Function<PaletteEntry, @Nullable Color> colours, long seed) {
+    public HouseBuild(Palette palette, long seed) {
         this.palette = palette;
         for (PaletteEntry e : palette.entries) {
-            Shapes s = shapes(e, colours);
+            Shapes s = shapes(e);
             if (s == null) continue;
             shapes.add(s);
             BlockState look = s.cube != null ? s.cube : s.pane;
-            Color colour = look == null ? null : colours.apply(entryOf(look));
+            Color colour = look == null ? null : PaletteBlocks.plainColour(entryOf(look));
             boolean wood = look != null && look.instrument() == NoteBlockInstrument.BASS;
             boolean unruly = s.cube == null || Kind.of(s.cube) != Kind.FULL || !Quirk.ofState(s.cube).isEmpty();
             parts.add(new Part(colour == null ? null : colour.oklab(), e.weight(), s.cube != null, s.stairs != null, s.cube != null && s.cube.hasProperty(BlockStateProperties.AXIS), wood, unruly, s.pane != null, s.door != null));
@@ -80,10 +79,6 @@ public final class HouseBuild {
                 }
     }
 
-    public static HouseBuild of(Palette palette, long seed) {
-        return new HouseBuild(palette, PaletteBlocks::plainColour, seed);
-    }
-
     private static int at(int x, int y, int z) { return (y * House.DEPTH + z) * House.WIDTH + x; }
 
     public static String key(Role role) { return role.name().toLowerCase(Locale.ROOT); }
@@ -91,8 +86,6 @@ public final class HouseBuild {
     public boolean empty() { return !cast.containsKey(Role.WALL); }
 
     public BlockState[] cells() { return cells.clone(); }
-
-    public @Nullable BlockState state(int x, int y, int z) { return cells[at(x, y, z)]; }
 
     public @Nullable BlockState facade(int x, int y) {
         for (int z = 0; z < House.DEPTH; z++) if (cells[at(x, y, z)] != null) return cells[at(x, y, z)];
@@ -140,7 +133,7 @@ public final class HouseBuild {
 
     private static PaletteEntry entryOf(BlockState state) { return new PaletteEntry(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(), ""); }
 
-    private static @Nullable Shapes shapes(PaletteEntry e, Function<PaletteEntry, @Nullable Color> colours) {
+    private static @Nullable Shapes shapes(PaletteEntry e) {
         BlockState state = SchematicExporter.stateFor(e);
         if (state == null) return null;
         String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(), base = MaterialSets.base(id);
@@ -148,14 +141,14 @@ public final class HouseBuild {
         BlockState cube = kind == Kind.FULL || kind == Kind.LIGHT && Kind.fullCube(state) ? state : null;
         if (cube == null && kind != Kind.GLASS && kind != Kind.PANE && kind != Kind.LEAVES && kind != Kind.PLANT && kind != Kind.FLUID)
             cube = Stream.of("", "s", "_planks", "_block").map(suffix -> found(base + suffix)).filter(s -> s != null && Kind.of(s) == Kind.FULL).findFirst().orElse(null);
-        Color looks = cube == null ? null : colours.apply(cube == state ? e : entryOf(cube));
+        Color looks = cube == null ? null : PaletteBlocks.plainColour(cube == state ? e : entryOf(cube));
         BlockState pane = kind == Kind.PANE ? state : null;
         if (kind == Kind.GLASS) {
             pane = found(id + "_pane");
             if (pane == null || !(pane.getBlock() instanceof IronBarsBlock)) pane = state;
         }
-        return new Shapes(e, cube, cube == null ? null : like(found(base + "_stairs"), StairBlock.class, looks, colours), cube == null ? null : like(found(base + "_slab"), SlabBlock.class, looks, colours), pane,
-                like(kind == Kind.DOOR ? state.getBlock().defaultBlockState() : found(base + "_door"), DoorBlock.class, null, colours));
+        return new Shapes(e, cube, cube == null ? null : like(found(base + "_stairs"), StairBlock.class, looks), cube == null ? null : like(found(base + "_slab"), SlabBlock.class, looks), pane,
+                like(kind == Kind.DOOR ? state.getBlock().defaultBlockState() : found(base + "_door"), DoorBlock.class, null));
     }
 
     private static @Nullable BlockState found(String id) {
@@ -163,9 +156,9 @@ public final class HouseBuild {
         return name == null ? null : BuiltInRegistries.BLOCK.getOptional(name).map(Block::defaultBlockState).orElse(null);
     }
 
-    private static @Nullable BlockState like(@Nullable BlockState state, Class<? extends Block> type, @Nullable Color looks, Function<PaletteEntry, @Nullable Color> colours) {
+    private static @Nullable BlockState like(@Nullable BlockState state, Class<? extends Block> type, @Nullable Color looks) {
         if (state == null || !type.isInstance(state.getBlock())) return null;
-        Color own = looks == null ? null : colours.apply(entryOf(state));
+        Color own = looks == null ? null : PaletteBlocks.plainColour(entryOf(state));
         return own == null || own.oklab().distance(looks.oklab()) <= SAME_LOOK ? state : null;
     }
 

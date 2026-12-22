@@ -55,7 +55,7 @@ public final class Cards {
     }
 
     private static int[] picture(Palette p) {
-        HouseBuild house = HouseBuild.of(p, 0);
+        HouseBuild house = new HouseBuild(p, 0);
         if (!house.empty()) return BlockPainter.paint(house.cells(), House.WIDTH, House.DEPTH, YAW, PITCH, PaletteCard.PICTURE_W, PaletteCard.PICTURE_H, PaletteBlocks.tint());
         List<PaletteEntry> kept = p.entries.stream().filter(e -> PaletteBlocks.state(e) != null).toList();
         if (kept.isEmpty()) return new int[PaletteCard.PICTURE_W * PaletteCard.PICTURE_H];

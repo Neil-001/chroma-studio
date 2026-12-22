@@ -53,11 +53,8 @@ public final class House {
     public static Map<Role, Integer> cast(List<Part> parts, Map<Role, Integer> chosen, long seed) {
         Map<Role, Integer> out = new EnumMap<>(Role.class);
         chosen.forEach((role, i) -> { if (i >= 0 && i < parts.size() && parts.get(i).plays(role)) out.put(role, i); });
-        for (Role role : List.of(Role.WINDOW, Role.DOOR)) {
-            if (role == Role.DOOR || out.containsKey(role)) continue;
-            int best = heaviest(parts, role);
-            if (best >= 0) out.put(role, best);
-        }
+        int window = heaviest(parts, Role.WINDOW);
+        if (window >= 0) out.putIfAbsent(Role.WINDOW, window);
         List<Integer> cubes = new ArrayList<>();
         for (int i = 0; i < parts.size(); i++) if (parts.get(i).cube) cubes.add(i);
         cubes.sort((a, b) -> Integer.compare(parts.get(b).weight, parts.get(a).weight));
