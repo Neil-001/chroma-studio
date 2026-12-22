@@ -72,6 +72,8 @@ public final class HotbarFill {
         dropWait = DROP_INTERVAL;
     }
 
+    static void expectReply() { REPLIES.sent(); }
+
     private static void forgetOtherWorlds() {
         if (lastOn != Minecraft.getInstance().getConnection()) {
             last = List.of();

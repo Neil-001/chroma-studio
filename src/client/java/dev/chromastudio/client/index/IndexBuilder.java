@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import org.joml.Vector2f;
 import org.joml.Vector3f;
 
 final class IndexBuilder {
@@ -132,12 +133,18 @@ final class IndexBuilder {
         return c.sub(a).cross(d.sub(b)).length() / 2;
     }
 
-    private static final int VERTEX_INTS = 8;
+    private static final int VERTEX_INTS = 8, UV_INT = 4;
 
-    private static Vector3f position(BakedQuad q, int vertex) {
+    static Vector3f position(BakedQuad q, int vertex) {
         int[] v = q.getVertices();
         int at = vertex * VERTEX_INTS;
         return new Vector3f(Float.intBitsToFloat(v[at]), Float.intBitsToFloat(v[at + 1]), Float.intBitsToFloat(v[at + 2]));
+    }
+
+    static Vector2f uv(BakedQuad q, int vertex) {
+        int[] v = q.getVertices();
+        int at = vertex * VERTEX_INTS + UV_INT;
+        return new Vector2f(Float.intBitsToFloat(v[at]), Float.intBitsToFloat(v[at + 1]));
     }
 
     private static boolean vanillaFluid(BlockState state) {

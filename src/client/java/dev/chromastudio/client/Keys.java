@@ -9,7 +9,7 @@ public final class Keys {
     private Keys() {}
 
     public static final String CATEGORY = "key.category.chromastudio.main";
-    public static KeyMapping OPEN, EYEDROPPER, PIN, FULLSCREEN, CAPTURE, RECIPE;
+    public static KeyMapping OPEN, EYEDROPPER, PIN, FULLSCREEN, CAPTURE, RECIPE, SHADE_SCROLL;
     public static Runnable onEyedropper = () -> { }, onCapture = () -> { };
     public static final List<KeyMapping> ALL = new ArrayList<>();
 
@@ -26,5 +26,6 @@ public final class Keys {
         FULLSCREEN = key("fullscreen", InputConstants.UNKNOWN.getValue());
         CAPTURE = key("capture", InputConstants.UNKNOWN.getValue());
         RECIPE = key("recipe", InputConstants.KEY_R);
+        SHADE_SCROLL = key("shade_scroll", InputConstants.KEY_Z);
     }
 }

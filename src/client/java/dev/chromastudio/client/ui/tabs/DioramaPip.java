@@ -24,7 +24,7 @@ public final class DioramaPip {
     private static final float FOV = 50;
     private static final float FIT = 0.85f;
 
-    public static void draw(GuiGraphics g, int x, int y, int w, int h, float scale, int width, int height, BlockState[] cells, float yaw, float pitch, boolean perspective) {
+    public static void draw(GuiGraphics g, int x, int y, int w, int h, float scale, int width, int height, int depth, BlockState[] cells, float yaw, float pitch, boolean perspective) {
         g.flush();
         g.enableScissor(x, y, x + w, y + h);
         RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
@@ -35,24 +35,22 @@ public final class DioramaPip {
         }
         PoseStack pose = g.pose();
         pose.pushPose();
-        pose.translate(cx, cy, perspective ? 0 : -scale * (width + height));
+        pose.translate(cx, cy, perspective ? 0 : -scale * (width + height + depth));
         pose.scale(scale, scale, -scale);
         Lighting.setupForFlatItems();
         pose.mulPose(Axis.ZP.rotationDegrees(180));
         pose.mulPose(Axis.XP.rotationDegrees(-pitch));
         pose.mulPose(Axis.YP.rotationDegrees(yaw));
-        pose.translate(-width / 2f, -height / 2f, -0.5f);
+        pose.translate(-width / 2f, -height / 2f, -depth / 2f);
         MultiBufferSource.BufferSource gui = g.bufferSource();
         MultiBufferSource buffers = type -> gui.getBuffer(type == Sheets.translucentItemSheet() ? Sheets.translucentCullBlockSheet() : type);
-        for (int row = 0; row < height; row++)
-            for (int col = 0; col < width; col++) {
-                BlockState block = cells[row * width + col];
-                if (block == null) continue;
-                pose.pushPose();
-                pose.translate(width - 1 - col, row, 0);
-                ChromaStudioClient.platform.renderBlock(block, pose, buffers, FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-                pose.popPose();
-            }
+        for (int i = 0; i < cells.length; i++) {
+            if (cells[i] == null) continue;
+            pose.pushPose();
+            pose.translate(i % width, i / (width * depth), i / width % depth);
+            ChromaStudioClient.platform.renderBlock(cells[i], pose, buffers, FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            pose.popPose();
+        }
         g.flush();
         Lighting.setupFor3DItems();
         pose.popPose();

@@ -3,6 +3,7 @@ package dev.chromastudio.client.ui.tabs;
 import dev.chromastudio.client.BiomeMode;
 import dev.chromastudio.client.FaceChoice;
 import dev.chromastudio.client.ModSettings;
+import dev.chromastudio.client.action.PaletteBlocks;
 import dev.chromastudio.client.index.BlockIndex;
 import dev.chromastudio.client.index.Entry;
 import dev.chromastudio.client.index.Query;
@@ -12,7 +13,6 @@ import dev.chromastudio.core.color.Color;
 import dev.chromastudio.core.color.Face;
 import dev.chromastudio.core.color.Metric;
 import dev.chromastudio.core.color.Scale;
-import dev.chromastudio.core.color.Viewing;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.Registries;
@@ -139,9 +139,7 @@ public final class MatchState {
     }
 
     public static Scale scale() {
-        Minecraft mc = Minecraft.getInstance();
-        double distance = ModSettings.viewingDistance >= ModSettings.VIEW_FAR ? Viewing.FAR : ModSettings.viewingDistance;
-        return Viewing.scaleFor(distance, mc.getWindow().getHeight(), mc.options.fov().get());
+        return PaletteBlocks.scale();
     }
 
     public static TintContext tint() {

@@ -12,6 +12,7 @@ import dev.chromastudio.client.axiom.AxiomBridge;
 import dev.chromastudio.client.input.CharacterEvent;
 import dev.chromastudio.client.input.KeyEvent;
 import dev.chromastudio.client.input.MouseButtonEvent;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -520,6 +521,13 @@ public final class ChromaScreen extends Screen {
     private void store() {
         window.store();
         ModSettings.save();
+    }
+
+    @Override
+    public void onFilesDrop(List<Path> files) {
+        if (files.isEmpty() || tab("palettes") == null) return;
+        Handoff.importFile = files.getFirst();
+        select("palettes");
     }
 
     @Override

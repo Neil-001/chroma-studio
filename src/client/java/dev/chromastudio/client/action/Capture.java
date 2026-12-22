@@ -14,9 +14,12 @@ import dev.chromastudio.client.ChromaStudioClient;
 import dev.chromastudio.client.Keys;
 import dev.chromastudio.client.ModSettings;
 import dev.chromastudio.client.PaletteSink;
+import dev.chromastudio.client.index.BlockIndex;
+import dev.chromastudio.client.index.Entry;
 import dev.chromastudio.client.ui.ChromaScreen;
 import dev.chromastudio.client.ui.Hud;
 import dev.chromastudio.client.ui.Theme;
+import dev.chromastudio.core.color.Face;
 import dev.chromastudio.core.palette.PaletteEntry;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -25,6 +28,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -35,6 +39,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -218,7 +225,9 @@ public final class Capture {
                 for (int y = y0; y <= y1; y++) {
                     BlockState state = level.getBlockState(pos.set(x, y, z));
                     if (state.isAir()) continue;
-                    counts.merge(entries.computeIfAbsent(state, PaletteBlocks::of), 1, Integer::sum);
+                    BlockPos counted = countedAt(state, pos);
+                    if (counted != pos && counted.getX() >= x0 && counted.getX() <= x1 && counted.getY() >= y0 && counted.getZ() >= z0 && counted.getZ() <= z1) continue;
+                    counts.merge(entries.computeIfAbsent(state, Capture::listed), 1, Integer::sum);
                 }
             }
         if (counts.isEmpty()) return new Result(Component.translatable("capture.chromastudio.empty"));
@@ -236,6 +245,26 @@ public final class Capture {
                 : Component.translatable("capture.chromastudio.done", kept.size(), counts.size());
         return new Result(done,
                 Component.translatable("capture.chromastudio.saved", sx, sy, sz, Hud.key(Keys.OPEN)), true);
+    }
+
+    static BlockPos countedAt(BlockState state, BlockPos pos) {
+        if (state.getOptionalValue(BlockStateProperties.DOUBLE_BLOCK_HALF).orElse(DoubleBlockHalf.LOWER) == DoubleBlockHalf.UPPER) return pos.below();
+        if (state.getOptionalValue(BlockStateProperties.BED_PART).orElse(BedPart.FOOT) == BedPart.HEAD) return pos.relative(state.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite());
+        return pos;
+    }
+
+    static PaletteEntry listed(BlockState state) {
+        BlockState byDefault = state.getBlock().defaultBlockState();
+        if (countedAt(state, BlockPos.ZERO) != BlockPos.ZERO) return PaletteBlocks.of(byDefault);
+        Entry shown = BlockIndex.get().entryOf(state);
+        if (shown == null) return PaletteBlocks.of(state);
+        List<String> look = textures(shown);
+        for (Entry e : BlockIndex.get().statesOf(state.getBlock())) if (textures(e).equals(look)) return PaletteBlocks.of(e);
+        return PaletteBlocks.of(shown);
+    }
+
+    private static List<String> textures(Entry e) {
+        return Stream.of(Face.UP, Face.DOWN, Face.NORTH, Face.SOUTH, Face.WEST, Face.EAST).map(f -> e.textures(f).toString()).sorted().toList();
     }
 
     public static Optional<Component> unavailable() {
