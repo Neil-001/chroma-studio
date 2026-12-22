@@ -48,7 +48,13 @@ Use JDK 21 or newer and run `./gradlew build` after every change. The code compi
 - Tints come from `BlockColors.getColor(state, getter, pos, tintIndex)` through the mod's `TintSource`, with a `BlockAndTintGetter` whose `getBlockTint` returns `resolver.getColor(biome, x, z)`.
 - Signs and beds have no block models, only a particle texture, so the index treats them like chests, as blocks a block entity draws.
 - `BlockTags.DIRT` holds the blocks of 26.x's `SUBSTRATE_OVERWORLD`.
+- `Quirk` lists `SpreadingSnowyDirtBlock`, `main`'s `SpreadingSnowyBlock`. `IceBlock` covers frosted ice, since 1.21.1 has no `CrackingIceBlock`.
+- A quad has no light of its own, so `BlockPainter` shades every face of a palette card by its direction.
 - 1.21.1 has no shelves, pale moss carpets or copper bars, and its plants are `BushBlock`s. The shelf kind stays in the filters and never matches.
+- 1.21.1 has no `ScrollWheelHandler`. `MouseHandler.onScroll` adds the wheel up itself, so Fabric's `MouseHandlerMixin` stops it at its `isSpectator` check, before anything can wrap the `swapPaint` call that moves the slot. The whole steps sit in local 16.
+- NeoForge fires `MouseScrollingEvent` once the wheel has turned a whole step, but the event carries only the last movement, which can be a fraction. The shade scroll reads just its direction.
+- `SharedSuggestionProvider` suggests blocks for `/chroma`, as `main`'s `SuggestionContext` does.
+- `Pixels` holds the preview in `PaletteDialogs.Share`, where `main` has `ImageTexture`.
 - The game runs on GLFW and ships tinyfd.
 - Neither loader has a hook to submit lines after the world, so `Capture` draws its outline to the game's buffers after the entities. Water in front of the outline hides it. A line's width belongs to its render type, so `Capture.box` wraps `RenderType.lines()` in one that sets the width it needs.
 - 1.21.1 has no picture-in-picture renderers, so `DioramaPip.draw` draws the wall straight into the screen and `ClientPlatform.renderBlock` draws each block.
