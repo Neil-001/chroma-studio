@@ -15,7 +15,6 @@ import net.minecraft.world.level.block.CartographyTableBlock;
 import net.minecraft.world.level.block.ChorusFlowerBlock;
 import net.minecraft.world.level.block.CopperBulbBlock;
 import net.minecraft.world.level.block.CoralBlock;
-import net.minecraft.world.level.block.CrackingIceBlock;
 import net.minecraft.world.level.block.CraftingTableBlock;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.EntityBlock;
@@ -53,7 +52,7 @@ public enum Quirk {
 
     private static final Set<Kind> THIN = EnumSet.of(Kind.PANE, Kind.DOOR);
     private static final List<Class<?>> FALLING = List.of(Fallable.class, ScaffoldingBlock.class);
-    private static final List<Class<?>> CHANGING = List.of(CoralBlock.class, IceBlock.class, CrackingIceBlock.class, SpreadingSnowyBlock.class, NyliumBlock.class,
+    private static final List<Class<?>> CHANGING = List.of(CoralBlock.class, IceBlock.class, SpreadingSnowyBlock.class, NyliumBlock.class,
             BuddingAmethystBlock.class, SnowLayerBlock.class, SpongeBlock.class, ChorusFlowerBlock.class, SaplingBlock.class, CropBlock.class);
     private static final List<Class<?>> REACTING = List.of(EntityBlock.class, PistonBaseBlock.class, RedstoneLampBlock.class, CopperBulbBlock.class, NoteBlock.class,
             TntBlock.class, BaseRailBlock.class, TripWireBlock.class, InfestedBlock.class, RespawnAnchorBlock.class, RedStoneOreBlock.class, SlimeBlock.class,
