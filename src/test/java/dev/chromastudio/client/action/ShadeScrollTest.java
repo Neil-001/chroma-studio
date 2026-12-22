@@ -57,4 +57,10 @@ class ShadeScrollTest {
         assertEquals(1, ladder("stone").stream().filter(e -> e.id().equals("minecraft:stone")).count());
         assertTrue(ladder("stone").stream().allMatch(e -> e.quirks().isEmpty()), "nothing that falls, melts or reacts");
     }
+
+    @Test
+    void oresStayOutOfPlainLadders() {
+        for (String from : List.of("light_blue_concrete", "red_concrete", "green_concrete", "stone"))
+            assertTrue(names(ladder(from)).stream().noneMatch(n -> n.endsWith("_ore")), from + " gives " + names(ladder(from)));
+    }
 }

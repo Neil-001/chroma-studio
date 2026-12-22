@@ -10,7 +10,6 @@ import dev.chromastudio.client.index.Kind;
 import dev.chromastudio.client.index.Query;
 import dev.chromastudio.client.index.Quirk;
 import dev.chromastudio.core.color.Color;
-import dev.chromastudio.core.color.Distribution;
 import dev.chromastudio.core.color.Scale;
 import dev.chromastudio.core.color.TextureStats;
 import dev.chromastudio.core.palette.Gradient;
@@ -174,6 +173,6 @@ public final class ShadeScroll {
 
     private static Gradient.Candidate candidate(Entry e) {
         TextureStats look = PaletteBlocks.stats(e);
-        return new Gradient.Candidate(e, Distribution.of(look.mean(Scale.T1)), look.spread());
+        return new Gradient.Candidate(e, look.distribution(Scale.T8), look.spread());
     }
 }
