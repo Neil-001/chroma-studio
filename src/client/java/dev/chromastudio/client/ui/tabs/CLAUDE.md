@@ -28,7 +28,7 @@
 
 - `DioramaPip` submits its blocks to the game's `FeatureRenderDispatcher`, as the game's entity pictures do, because 1.21.11 hands a picture only a pose and deprecates drawing a block straight into the buffers. 1.21.11 draws with OpenGL, whose depth runs from -1 to 1, so the lens is built with `zZeroToOne` false.
 - `DioramaPip` looks from the north, where x runs right to left. `DioramaPanel` mirrors flat arrangements so both views match, but a house keeps its real order because its stairs and doors have a direction.
-- `DioramaPip` swaps near and far for Minecraft's reversed depth. Keep the scale fixed while turning and allow room for perspective at the near end. Use `ITEMS_FLAT` because `ITEMS_3D` leaves the front dark. Both views need the flat texture for legend swatches.
+- `DioramaPip` passes near and far in order, since 1.21.11 has no reversed depth. `main` swaps them. Keep the scale fixed while turning and allow room for perspective at the near end. Use `ITEMS_FLAT` because `ITEMS_3D` leaves the front dark. Both views need the flat texture for legend swatches.
 - `PaletteDialogs.Image` draws the thumbnail with fills because `Dialog` has no close hook to release a texture.
 - `ExploreTab` lets points slide off the left edge as hue wraps. Limit the margin to half the hidden arc so it can't pull a visible hue off the plot. Leave room beside the tooltip for the icon because Minecraft draws tooltips after the frame.
 - `Thumbnails.draw` displays pixels at or above the alpha cutoff at full opacity so glass on a dark list matches its ranked colour.

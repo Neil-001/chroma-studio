@@ -67,7 +67,7 @@ public final class DioramaPip extends PictureInPictureRenderer<DioramaPip.State>
         float halfW = placed.m30(), halfH = placed.m31();
         float distance = halfH / (float) Math.tan(Math.toRadians(FOV / 2)) / FIT;
         Matrix4f lens = new Matrix4f()
-                .setPerspective((float) Math.toRadians(FOV), halfW / halfH, distance * 20, distance / 20, false)
+                .setPerspective((float) Math.toRadians(FOV), halfW / halfH, distance / 20, distance * 20, false)
                 .translate(0, 0, -distance)
                 .scale(1, -1, 1)
                 .translate(-halfW, -halfH, 0);

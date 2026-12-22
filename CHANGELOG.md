@@ -20,6 +20,7 @@ Scroll the block in your hand through lighter and darker ones, mix two blocks to
 - Capture lists a block once, however it's turned (#145)
 - `/chroma` marks a mistyped target while you type it (#145)
 - Filling the hotbar as an operator in survival keeps the game's "Replaced a slot" lines out of the chat (#149)
+- The 3D diorama no longer draws inside out with the Perspective projection (#149)
 
 # 1.3.0
 
