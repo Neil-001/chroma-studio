@@ -47,6 +47,7 @@ Use JDK 21 or newer and run `./gradlew build` after every change. The code compi
 - `SharedSuggestionProvider` suggests blocks for `/chroma`, as `main`'s `SuggestionContext` does.
 - Loom writes the intermediary names into `MouseHandlerMixin`'s annotations when it remaps the jar, so the mixin config needs no refmap.
 - NeoForge fires `MouseScrollingEvent` once the wheel has turned a whole step, but the event carries only the last movement, which can be a fraction. The shade scroll reads just its direction.
+- `CommandReplies` lists 1.21.11's one key for a replaced slot, `commands.item.entity.set.success.single`, where `main` has two.
 - `Pixels` holds the preview in `PaletteDialogs.Share`, where `main` has `ImageTexture`.
 - The game runs on GLFW and ships tinyfd. `CursorType.createStandardCursor` makes shapes `CursorTypes` lacks, such as the diagonal arrows, from GLFW shapes.
 - Neither loader has a hook to submit lines after the world, so `Capture` draws its outline to the game's buffers after the entities. Water in front of the outline hides it.
