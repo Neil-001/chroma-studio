@@ -22,6 +22,6 @@ side = "CLIENT"
 [[dependencies.chromastudio]]
 modId = "minecraft"
 type = "required"
-versionRange = "[26.4]"
+versionRange = "[26.4,26.4.1]"
 ordering = "NONE"
 side = "CLIENT"

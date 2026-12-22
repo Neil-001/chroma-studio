@@ -1,6 +1,6 @@
 # 1.4.0
 
-Scroll the block in your hand through lighter and darker ones, mix two blocks to reach a colour that no single block has, and share a palette as a picture that others can import. Gradients step more evenly. The Match tab's filters now decide which blocks the whole mod picks from. They start on full blocks and leave out blocks that fall, change by themselves, or react to being used, powered or touched. This release is for Minecraft 26.4 on Fabric and NeoForge.
+Scroll the block in your hand through lighter and darker ones, mix two blocks to reach a colour that no single block has, and share a palette as a picture that others can import. Gradients step more evenly. The Match tab's filters now decide which blocks the whole mod picks from. They start on full blocks and leave out blocks that fall, change by themselves, or react to being used, powered or touched. This release is for Minecraft 26.4 and 26.4.1 on Fabric and NeoForge.
 
 ## Features
 
