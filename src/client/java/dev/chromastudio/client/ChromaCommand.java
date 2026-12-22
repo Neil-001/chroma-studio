@@ -1,6 +1,5 @@
 package dev.chromastudio.client;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -17,9 +16,7 @@ import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.suggestions.SerializableCustomSuggestion;
 import net.minecraft.commands.suggestions.SuggestionContext;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 
 public final class ChromaCommand {
     private ChromaCommand() {}
@@ -33,14 +30,8 @@ public final class ChromaCommand {
     public static <S> LiteralArgumentBuilder<S> build() {
         LiteralArgumentBuilder<S> root = LiteralArgumentBuilder.literal("chroma");
         for (Subcommand sub : SUBCOMMANDS) sub.attach(root);
-        return root.then(RequiredArgumentBuilder.<S, String>argument("target", StringArgumentType.greedyString()).executes(ctx -> {
-            Object target = parse(StringArgumentType.getString(ctx, "target"),
-                    id -> BuiltInRegistries.BLOCK.containsKey(Identifier.parse(id)));
-            if (target instanceof Component problem) {
-                say(problem);
-                return 0;
-            }
-            ChromaScreen.pendingTarget = target;
+        return root.then(RequiredArgumentBuilder.<S, Object>argument("target", new TargetArgument()).executes(ctx -> {
+            ChromaScreen.pendingTarget = ctx.getArgument("target", Object.class);
             ChromaStudioClient.openWindowSoon("match");
             return 1;
         }));
