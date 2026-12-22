@@ -184,7 +184,8 @@ class SchematicExporterTest {
         SchematicExporter.Result result = SchematicExporter.export(p, options(Layout.HOUSE, false), Format.NBT, dir, "Steve");
         assertEquals("chroma-cottage-house.nbt", result.file().getFileName().toString());
         assertEquals(List.of("minecraft:poppy"), result.skippedIds());
-        StructureTemplate template = StructureTemplate.load(BuiltInRegistries.BLOCK, read(result.file()));
+        StructureTemplate template = new StructureTemplate();
+        template.load(BuiltInRegistries.BLOCK, read(result.file()));
         assertEquals(new Vec3i(House.WIDTH, House.HEIGHT, House.DEPTH), template.getSize());
         StructurePlaceSettings settings = new StructurePlaceSettings();
         for (StructureTemplate.StructureBlockInfo stairs : template.filterBlocks(BlockPos.ZERO, settings, Blocks.DARK_OAK_STAIRS))
