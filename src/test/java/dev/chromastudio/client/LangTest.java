@@ -12,6 +12,7 @@ import dev.chromastudio.client.index.Quirk;
 import dev.chromastudio.core.color.Harmony;
 import dev.chromastudio.core.export.Layout;
 import dev.chromastudio.core.palette.Analyzer;
+import dev.chromastudio.core.palette.GradientFit;
 import dev.chromastudio.core.palette.QueuedChanges;
 import dev.chromastudio.core.palette.Recolour;
 import dev.chromastudio.core.palette.ShadeSteps;

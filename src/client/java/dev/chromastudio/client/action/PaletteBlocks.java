@@ -84,9 +84,8 @@ public final class PaletteBlocks {
     }
 
     public static Scale scale() {
-        Minecraft mc = Minecraft.getInstance();
         double distance = ModSettings.viewingDistance >= ModSettings.VIEW_FAR ? Viewing.FAR : ModSettings.viewingDistance;
-        return Viewing.scaleFor(distance, mc.getWindow().getHeight(), mc.options.fov().get());
+        return Viewing.scaleFor(distance, Minecraft.getInstance().options.fov().get());
     }
 
     public static TintContext tint() {

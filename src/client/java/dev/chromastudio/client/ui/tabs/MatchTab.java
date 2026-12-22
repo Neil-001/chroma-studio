@@ -51,14 +51,17 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -90,6 +93,7 @@ public final class MatchTab extends Tab {
     private static final long STATUS_MS = 2500;
     private static final int RESULT = 0, MEMBER = 1, MAKE = 2;
     private static final int BODY = 0, EXPAND = 1, ADD = 2;
+    private static final int SAME_NAMED = 3;
     private static final String ALL = "all";
 
     private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(task -> {
@@ -100,9 +104,9 @@ public final class MatchTab extends Tab {
 
     private enum Panel { NONE, FILTERS, BIOMES, FIND_BIOME, DYE }
 
-    private record Shown(List<BlockIndex.Match> matches, Target target, Scale scale, TintContext tint, Metric metric) {}
+    private record Shown(List<BlockIndex.Look> looks, Target target, Scale scale, TintContext tint, Metric metric) {}
 
-    private record Row(int type, Entry entry, Face face, double distance, boolean hasSet) {}
+    private record Row(int type, Entry entry, Face face, double distance, boolean hasSet, List<BlockIndex.Match> same) {}
 
     private record BiomeFit(ResourceKey<Biome> biome, Color colour, double distance) {}
 
@@ -331,7 +335,7 @@ public final class MatchTab extends Tab {
     }
 
     private Widgets.ScrollList resultList(Bounds where) {
-        return grid ? new Widgets.ScrollList(where, CELL_H, () -> shown == null ? 0 : (shown.matches.size() + columns() - 1) / columns())
+        return grid ? new Widgets.ScrollList(where, CELL_H, () -> shown == null ? 0 : (shown.looks.size() + columns() - 1) / columns())
                 : new Widgets.ScrollList(where, ROW, () -> rows.size());
     }
 
@@ -339,6 +343,7 @@ public final class MatchTab extends Tab {
         controls.add(new Chip(flow.take(Chip.width(label)), flow.y, label, () -> grid, () -> {
             grid = !grid;
             build();
+            search.request();
         }));
     }
 
@@ -366,6 +371,8 @@ public final class MatchTab extends Tab {
         if (font.width(text) <= width) return text;
         return font.plainSubstrByWidth(text, Math.max(0, width - font.width("…"))) + "…";
     }
+
+    private int fitting() { return grid ? columns() * Math.ceilDiv(results.h(), CELL_H) : Math.ceilDiv(results.h(), ROW); }
 
     private int columns() { return Math.max(1, (results.w() - 5) / CELL); }
 
@@ -633,20 +640,20 @@ public final class MatchTab extends Tab {
         BlockIndex index = BlockIndex.get();
         if (!index.ready()) return;
         Target target = MatchState.target();
-        Query query = MatchState.query(ModSettings.resultCount);
+        Query query = MatchState.query(Math.max(ModSettings.resultCount, fitting()));
         Minecraft mc = Minecraft.getInstance();
         WORKER.execute(() -> {
-            List<BlockIndex.Match> found;
+            List<BlockIndex.Look> found;
             try {
-                found = index.closest(target, query);
+                found = index.looks(target, query);
             } catch (RuntimeException e) {
                 ChromaStudioClient.LOGGER.warn("A match search failed", e);
                 found = List.of();
             }
-            List<BlockIndex.Match> matches = found;
+            List<BlockIndex.Look> looks = found;
             mc.execute(() -> {
                 if (!search.current(run)) return;
-                shown = new Shown(matches, target, query.scale, query.tint, query.metric);
+                shown = new Shown(looks, target, query.scale, query.tint, query.metric);
                 rows();
             });
         });
@@ -656,16 +663,21 @@ public final class MatchTab extends Tab {
         List<Row> out = new ArrayList<>();
         BlockIndex index = BlockIndex.get();
         if (shown != null) {
-            for (BlockIndex.Match m : shown.matches) {
+            for (BlockIndex.Look look : shown.looks) {
+                BlockIndex.Match m = look.first();
+                List<BlockIndex.Match> same = look.matches().subList(1, look.matches().size());
                 List<Entry> set = index.materialSet(m.entry());
-                out.add(new Row(RESULT, m.entry(), m.face(), m.distance(), set.size() > 1));
+                out.add(new Row(RESULT, m.entry(), m.face(), m.distance(), set.size() > 1 || !same.isEmpty(), same));
                 if (!sameBlock(expanded, m.entry()) || grid) continue;
+                Set<String> listed = new HashSet<>(Set.of(m.entry().id()));
+                for (BlockIndex.Match s : same) if (listed.add(s.entry().id())) out.add(new Row(MEMBER, s.entry(), s.face(), s.distance(), false, List.of()));
                 for (Entry e : set) {
+                    if (!listed.add(e.id())) continue;
                     Face face = e.bestFace(shown.target, shown.scale, shown.metric, shown.tint);
                     double d = shown.target.distribution(shown.scale).emd(e.face(face, shown.tint).distribution(shown.scale), shown.metric);
-                    out.add(new Row(MEMBER, e, face, d, false));
+                    out.add(new Row(MEMBER, e, face, d, false, List.of()));
                 }
-                out.add(new Row(MAKE, m.entry(), m.face(), 0, false));
+                if (set.size() > 1) out.add(new Row(MAKE, m.entry(), m.face(), 0, false, List.of()));
             }
         }
         rows = out;
@@ -786,12 +798,11 @@ public final class MatchTab extends Tab {
 
     private void distance(GuiGraphicsExtractor g, Font font, int mouseX, int mouseY, List<Component> tip) {
         Bounds d = distance;
-        Minecraft mc = Minecraft.getInstance();
         boolean over = d.contains(mouseX, mouseY) || draggingDistance;
         g.fill(d.x(), d.y(), d.right(), d.bottom(), BORDER);
         g.fill(d.x() + 1, d.y() + 1, d.right() - 1, d.bottom() - 1, WELL);
         int track = d.w() - 6, x0 = d.x() + 3;
-        for (double mark : Viewing.blockMarks(mc.getWindow().getHeight(), mc.options.fov().get())) {
+        for (double mark : Viewing.blockMarks(Viewing.SCREEN_HEIGHT, Minecraft.getInstance().options.fov().get())) {
             if (mark < 1 || mark >= ModSettings.VIEW_FAR) continue;
             int mx = x0 + (int) Math.round(Math.log(mark) / Math.log(ModSettings.VIEW_FAR) * track);
             g.fill(mx, d.bottom() - 4, mx + 1, d.bottom() - 1, DIM);
@@ -825,15 +836,16 @@ public final class MatchTab extends Tab {
             if (!index.ready()) bar(g, r.x() + 20, r.y() + r.h() / 2 + 4, r.w() - 40, index.progress(), opacity);
             return;
         }
-        if (shown.matches.isEmpty()) {
+        if (shown.looks.isEmpty()) {
             Widgets.centred(g, tr("no_results"), r.x() + r.w() / 2, r.y() + r.h() / 2 - 4, ARGB.multiplyAlpha(DIM, opacity));
             return;
         }
         if (grid) {
             int cols = columns();
             list.render(g, mouseX, mouseY, (g2, line, x, y, w, h, over) -> {
-                for (int c = 0; c < cols && line * cols + c < shown.matches.size(); c++) {
-                    BlockIndex.Match m = shown.matches.get(line * cols + c);
+                for (int c = 0; c < cols && line * cols + c < shown.looks.size(); c++) {
+                    Row at = tile(line * cols + c);
+                    BlockIndex.Match m = shown.looks.get(line * cols + c).first();
                     int cx = x + 2 + c * CELL, tile = CELL - 2;
                     boolean on = over && mouseX >= cx && mouseX < cx + CELL;
                     int mean = m.entry().face(m.face(), shown.tint).mean(shown.scale).rgb();
@@ -841,10 +853,17 @@ public final class MatchTab extends Tab {
                     g2.fill(cx + 2, y + 2, cx + tile, y + tile, ARGB.multiplyAlpha(0xFF000000 | mean, opacity));
                     Thumbnails.draw(g2, m.entry(), m.face(), shown.scale, shown.tint, cx + 2, y + 2, tile - 2, opacity);
                     Widgets.blockIcon(g2, m.entry().block(), cx + 1, y + 1);
+                    if (!at.same.isEmpty()) {
+                        String times = "×" + (at.same.size() + 1);
+                        int tw = font.width(times);
+                        g2.fill(cx + tile - tw - 2, y + tile - 9, cx + tile, y + tile, ARGB.multiplyAlpha(0xC010140F, opacity));
+                        g2.text(font, times, cx + tile - tw - 1, y + tile - 8, ARGB.multiplyAlpha(0xFFFFFFFF, opacity), false);
+                    }
+                    if (!m.entry().quirks().isEmpty()) quirkMark(g2, cx + tile - 5, y + 2, opacity);
                     if (ModSettings.showDeltaE) Widgets.centred(g2, Component.literal(deltaE(m.distance(), shown.metric)), cx + 1 + tile / 2, y + tile + 1, ARGB.multiplyAlpha(on ? TEXT : DIM, opacity));
                     if (on) {
                         g2.outline(cx, y, tile + 2, tile + 2, Theme.STRONG);
-                        hovered = new Row(RESULT, m.entry(), m.face(), m.distance(), false);
+                        hovered = at;
                         describe(hovered, BODY, tip);
                     }
                 }
@@ -868,7 +887,10 @@ public final class MatchTab extends Tab {
 
     private void row(GuiGraphicsExtractor g, Font font, Row row, int x, int y, int w, int h, boolean over, float opacity, int mouseX, List<Component> tip) {
         int zone = over ? zone(row, x, w, mouseX) : -1;
-        if (row.type != RESULT) g.fill(x, y, x + w, y + h, ARGB.multiplyAlpha(Theme.sink(0x38), opacity));
+        if (row.type != RESULT) {
+            g.fill(x, y, x + w, y + h, ARGB.multiplyAlpha(Theme.sink(0x38), opacity));
+            g.fill(x + 5, y, x + 7, y + h, ARGB.multiplyAlpha(Theme.HIGHLIGHT, opacity));
+        }
         if (over) {
             g.fill(x, y, x + w, y + h, Theme.veil(0x30));
             g.outline(x, y, w, h, ARGB.multiplyAlpha(Theme.HIGHLIGHT, opacity));
@@ -892,10 +914,7 @@ public final class MatchTab extends Tab {
             g.fill(left + 11, y + 11, left + 16, y + 16, ARGB.multiplyAlpha(0xFF10140F, opacity));
             g.fill(left + 12, y + 12, left + 16, y + 16, ARGB.multiplyAlpha(0xFF000000 | Theme.TIP_TINT, opacity));
         }
-        if (!e.quirks().isEmpty()) {
-            g.fill(left + 11, y + 1, left + 16, y + 6, ARGB.multiplyAlpha(0xFF10140F, opacity));
-            g.fill(left + 12, y + 2, left + 15, y + 5, ARGB.multiplyAlpha(0xFF000000 | Theme.TIP_FAIR, opacity));
-        }
+        if (!e.quirks().isEmpty()) quirkMark(g, left + 11, y + 1, opacity);
         left += 18;
 
         int right = x + w - 1;
@@ -922,6 +941,12 @@ public final class MatchTab extends Tab {
             right -= 4;
         }
         String name = e.name().getString(), note = e.properties().isEmpty() ? "" : ", " + e.properties();
+        if (!row.same.isEmpty()) {
+            String times = "×" + (row.same.size() + 1);
+            int at = Math.min(right - font.width(times), left + font.width(name + note) + 5);
+            g.text(font, times, at, y + 5, ARGB.multiplyAlpha(Theme.HIGHLIGHT, opacity), false);
+            if (at == right - font.width(times)) right = at - 4;
+        }
         String fitted = ellipsis(font, name + note, right - left);
         String shownName = fitted.length() >= name.length() ? name : fitted;
         g.text(font, shownName, left, y + 5, text, false);
@@ -932,6 +957,16 @@ public final class MatchTab extends Tab {
             hovered = row;
             describe(row, zone, tip);
         }
+    }
+
+    private Row tile(int i) {
+        BlockIndex.Look look = shown.looks.get(i);
+        return new Row(RESULT, look.first().entry(), look.first().face(), look.first().distance(), false, look.matches().subList(1, look.matches().size()));
+    }
+
+    private static void quirkMark(GuiGraphicsExtractor g, int x, int y, float opacity) {
+        g.fill(x, y, x + 5, y + 5, ARGB.multiplyAlpha(0xFF10140F, opacity));
+        g.fill(x + 1, y + 1, x + 4, y + 4, ARGB.multiplyAlpha(0xFF000000 | Theme.TIP_FAIR, opacity));
     }
 
     private static boolean sameBlock(Entry a, Entry b) { return a != null && b != null && a.id().equals(b.id()); }
@@ -983,6 +1018,11 @@ public final class MatchTab extends Tab {
         tip.add(tr("row.match", deltaE(row.distance, shown.metric), Eyedropper.faceName(row.face)).withColor(Theme.TIP_DIM));
         tip.add(tr("row.texture", lower("badge.chromastudio.", stats.badge()), kindName(e.kind().name()), stats.mean(shown.scale).hex()).withColor(Theme.TIP_DIM));
         if (e.tinted()) tip.add(tr("row.tinted").withColor(Theme.TIP_TINT));
+        if (!row.same.isEmpty()) {
+            String names = row.same.stream().limit(SAME_NAMED).map(m -> m.entry().name().getString()).collect(Collectors.joining(", "));
+            int more = row.same.size() - SAME_NAMED;
+            tip.add((more > 0 ? tr("row.same.more", names, more) : tr("row.same", names)).withColor(Theme.TIP_PROMPT));
+        }
         for (Quirk quirk : e.quirks()) tip.add(FilterControls.quirkTip(quirk).copy().withColor(Theme.TIP_FAIR));
         Optional<Component> noGive = Give.whyNot();
         tip.add(noGive.orElseGet(() -> tr("row.give")).copy().withColor(noGive.isPresent() ? Theme.TIP_GREYED : Theme.TIP_DIM));
@@ -1100,9 +1140,8 @@ public final class MatchTab extends Tab {
         if (line < 0) return false;
         if (grid) {
             int col = (int) ((mx - results.x() - 2) / CELL), i = line * columns() + col;
-            if (col < 0 || col >= columns() || i >= shown.matches.size()) return false;
-            BlockIndex.Match m = shown.matches.get(i);
-            act(new Row(RESULT, m.entry(), m.face(), m.distance(), false), Minecraft.getInstance().hasControlDown() ? ADD : BODY, e);
+            if (col < 0 || col >= columns() || i >= shown.looks.size()) return false;
+            act(tile(i), Minecraft.getInstance().hasControlDown() ? ADD : BODY, e);
         } else if (line < rows.size()) {
             Row row = rows.get(line);
             int w = results.w();

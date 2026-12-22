@@ -13,6 +13,7 @@
 - `IndexBuilder.Look` groups states by face textures and tint indexes. Waterlogging leaves these unchanged, so indexing wet states would crowd out visible variants.
 - An `Entry` can cover states with distinct tints. Use the actual state for tinted queries.
 - `Entry.blockEntityRendered` includes bells because their model only draws the frame. Particle textures approximate block entity models.
+- `BlockIndex.looks` groups by the matched face, so sandstone stairs and slabs join sandstone on a side and part ways on top. `PLAINEST` picks the block to show.
 - Put subclasses before parents in `Kind.BY_CLASS` when they need their own kind. Copper grates share glass's class and need light and shape checks.
 - Put longer suffixes first in `MaterialSets.SUFFIXES` when one ends in another.
 - Modded shapes and tint sources can throw without a real world. `IndexBuilder.solid` assumes solidity, `Kind.fullCube` declines to count a full cube, and `Tints.colour` uses no tint in that case.

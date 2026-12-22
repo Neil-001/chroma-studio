@@ -317,6 +317,22 @@ class GameIndexTest {
     }
 
     @Test
+    void blocksThatLookTheSameShareOneResult() {
+        Entry stone = entry(block("stone"), "block/stone"), infested = entry(block("infested_stone"), "block/stone"), slab = entry(block("stone_slab"), "block/stone");
+        Entry copper = entry(block("copper_block"), "block/copper_block"), waxed = entry(block("waxed_copper_block"), "block/copper_block");
+        Entry andesite = entry(block("andesite"), "block/andesite");
+        BlockIndex index = index(List.of(List.of(infested), List.of(slab), List.of(stone), List.of(copper), List.of(waxed), List.of(andesite)));
+        List<BlockIndex.Look> looks = index.looks(Target.of(stats("block/stone").mean(Scale.T1)), query());
+        assertEquals(3, looks.size());
+        assertEquals(List.of(stone, infested, slab), looks.getFirst().matches().stream().map(BlockIndex.Match::entry).toList(), "the plain full block leads");
+        assertEquals(List.of(waxed, copper), looks.getLast().matches().stream().map(BlockIndex.Match::entry).toList(), "waxed copper keeps its colour");
+        assertEquals(1, index.looks(Target.of(stats("block/stone").mean(Scale.T1)), query().limit(1)).size(), "the limit counts looks");
+        Query slabs = query();
+        slabs.kinds.add(Kind.SLAB);
+        assertEquals(slab, index.looks(Target.of(stats("block/stone").mean(Scale.T1)), slabs).getFirst().first().entry());
+    }
+
+    @Test
     void aQueryLeavesMarkedBlocksOut() {
         Entry sand = entry(block("sand"), "block/sand"), stone = entry(block("stone"), "block/stone");
         BlockIndex index = index(List.of(List.of(sand), List.of(stone)));
