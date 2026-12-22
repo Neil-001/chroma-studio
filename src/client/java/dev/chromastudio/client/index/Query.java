@@ -5,6 +5,7 @@ import dev.chromastudio.core.color.Face;
 import dev.chromastudio.core.color.Metric;
 import dev.chromastudio.core.color.Scale;
 import dev.chromastudio.core.color.Tone;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
@@ -34,6 +35,7 @@ public final class Query {
     public boolean blockEntityRendered = false;
     public Tone tone;
     public double lightnessMin = 0, lightnessMax = 1, chromaMin = 0, chromaMax = Double.POSITIVE_INFINITY;
+    public final Set<Quirk> quirksExcluded = EnumSet.noneOf(Quirk.class);
     public final Set<Badge> badges = EnumSet.noneOf(Badge.class);
 
     public Query face(Face f) { face = f; return this; }
@@ -56,6 +58,7 @@ public final class Query {
         if (!tinted.allows(e.tinted()) || !creativeOnly.allows(e.creativeOnly()) || !lightSource.allows(e.lightSource())) return false;
         if (!technical && e.technical()) return false;
         if (!blockEntityRendered && e.blockEntityRendered()) return false;
+        if (!quirksExcluded.isEmpty() && !Collections.disjoint(quirksExcluded, e.quirks())) return false;
         if (namespaces.isEmpty() && namespacesExcluded.isEmpty()) return true;
         String namespace = e.id().substring(0, e.id().indexOf(':'));
         return (namespaces.isEmpty() || namespaces.contains(namespace)) && !namespacesExcluded.contains(namespace);

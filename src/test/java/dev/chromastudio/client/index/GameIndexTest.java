@@ -18,6 +18,7 @@ import dev.chromastudio.core.color.TextureStats;
 import dev.chromastudio.core.color.Tone;
 import dev.chromastudio.core.palette.Easing;
 import dev.chromastudio.core.palette.Gradient;
+import dev.chromastudio.core.palette.GradientFit;
 import dev.chromastudio.core.palette.HueArc;
 import dev.chromastudio.core.palette.Ramp;
 import java.io.InputStream;
@@ -25,9 +26,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.SharedConstants;
@@ -292,6 +296,62 @@ class GameIndexTest {
         expected.forEach((block, kind) -> assertEquals(kind, Kind.of(block.defaultBlockState()), block.toString()));
         assertEquals(Kind.LIGHT, Kind.of(block("redstone_lamp").defaultBlockState().setValue(BlockStateProperties.LIT, true)));
         for (Block block : BuiltInRegistries.BLOCK) assertNotNull(Kind.of(block.defaultBlockState()), block.toString());
+    }
+
+    @Test
+    void blocksThatWontStayAsBuiltAreMarked() {
+        Map<Entry, Set<Quirk>> expected = new java.util.LinkedHashMap<>();
+        for (String plain : List.of("stone", "white_concrete", "oak_planks", "white_wool", "terracotta", "packed_ice", "blue_ice", "waxed_copper_block",
+                "oxidized_copper", "dead_tube_coral_block", "coal_ore", "bookshelf", "netherrack", "dirt"))
+            expected.put(entry(block(plain), "block/" + plain.replace("waxed_", "")), Set.of());
+        for (String falls : List.of("sand", "gravel", "white_concrete_powder")) expected.put(entry(block(falls), "block/" + falls), Set.of(Quirk.FALLS));
+        for (String changes : List.of("copper_block", "exposed_cut_copper", "tube_coral_block", "ice", "budding_amethyst"))
+            expected.put(entry(block(changes), "block/" + changes), Set.of(Quirk.CHANGES));
+        for (String reacts : List.of("redstone_block", "note_block", "slime_block", "redstone_ore", "redstone_lamp", "spawner"))
+            expected.put(entry(block(reacts), "block/" + reacts), Set.of(Quirk.REACTS));
+        expected.put(entry(block("infested_stone"), "block/stone"), Set.of(Quirk.REACTS));
+        expected.put(entry(block("glass"), "block/glass"), Set.of());
+        expected.put(entry(block("iron_chain"), "block/iron_chain"), Set.of(Quirk.GAPS));
+        expected.put(entry(block("sandstone"), "block/sandstone_bottom", "block/sandstone_top", "block/sandstone", "block/sandstone", "block/sandstone", "block/sandstone"), Set.of());
+        expected.put(entry(block("oak_log"), "block/oak_log_top", "block/oak_log_top", "block/oak_log", "block/oak_log", "block/oak_log", "block/oak_log"), Set.of(Quirk.MIXED));
+        expected.put(entry(block("grass_block"), "block/dirt", "block/grass_block_top", "block/grass_block_side", "block/grass_block_side", "block/grass_block_side",
+                "block/grass_block_side"), Set.of(Quirk.CHANGES, Quirk.MIXED));
+        expected.put(entry(block("oak_shelf"), "block/oak_planks"), Set.of());
+        expected.put(entry(block("oak_door"), "block/oak_log_top", "block/oak_log_top", "block/oak_log", "block/oak_log", "block/oak_log", "block/oak_log"), Set.of());
+        expected.forEach((entry, quirks) -> assertEquals(quirks, entry.quirks(), entry.toString()));
+    }
+
+    @Test
+    void theUsualFiltersLeaveSomeBlockOfEveryKind() {
+        Set<Kind> left = EnumSet.noneOf(Kind.class);
+        for (Block block : BuiltInRegistries.BLOCK) if (Collections.disjoint(Quirk.ofState(block.defaultBlockState()), MatchFilters.fromSettings().quirksOut)) left.add(Kind.of(block.defaultBlockState()));
+        assertEquals(EnumSet.allOf(Kind.class), left);
+    }
+
+    @Test
+    void blocksThatLookTheSameShareOneResult() {
+        Entry stone = entry(block("stone"), "block/stone"), infested = entry(block("infested_stone"), "block/stone"), slab = entry(block("stone_slab"), "block/stone");
+        Entry copper = entry(block("copper_block"), "block/copper_block"), waxed = entry(block("waxed_copper_block"), "block/copper_block");
+        Entry andesite = entry(block("andesite"), "block/andesite");
+        BlockIndex index = index(List.of(List.of(infested), List.of(slab), List.of(stone), List.of(copper), List.of(waxed), List.of(andesite)));
+        List<BlockIndex.Look> looks = index.looks(Target.of(stats("block/stone").mean(Scale.T1)), query());
+        assertEquals(3, looks.size());
+        assertEquals(List.of(stone, infested, slab), looks.getFirst().matches().stream().map(BlockIndex.Match::entry).toList(), "the plain full block leads");
+        assertEquals(List.of(waxed, copper), looks.getLast().matches().stream().map(BlockIndex.Match::entry).toList(), "waxed copper keeps its colour");
+        assertEquals(1, index.looks(Target.of(stats("block/stone").mean(Scale.T1)), query().limit(1)).size(), "the limit counts looks");
+        Query slabs = query();
+        slabs.kinds.add(Kind.SLAB);
+        assertEquals(slab, index.looks(Target.of(stats("block/stone").mean(Scale.T1)), slabs).getFirst().first().entry());
+    }
+
+    @Test
+    void aQueryLeavesMarkedBlocksOut() {
+        Entry sand = entry(block("sand"), "block/sand"), stone = entry(block("stone"), "block/stone");
+        BlockIndex index = index(List.of(List.of(sand), List.of(stone)));
+        Query q = query();
+        assertEquals(2, index.passing(q, Face.UP).size());
+        q.quirksExcluded.add(Quirk.FALLS);
+        assertEquals(List.of(stone), index.passing(q, Face.UP));
     }
 
     @Test
@@ -617,7 +677,7 @@ class GameIndexTest {
             candidates.add(new Gradient.Candidate(e.id(), look.distribution(Scale.T16), look.spread()));
         }
         List<Oklch> ideal = Ramp.of(Arrays.stream(stops).map(Color::oklch).toList(), steps, Easing.LINEAR, HueArc.SHORTEST);
-        return Gradient.solve(ideal, candidates, Metric.OKLAB, false).steps().stream().map(c -> (String) c.key()).toList();
+        return Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST).steps().stream().map(c -> (String) c.key()).toList();
     }
 
     @Test
@@ -655,6 +715,13 @@ class GameIndexTest {
         Function<MatchFilters, List<String>> pool = f -> f.candidates(index, Face.UP, Scale.T16, TintContext.none()).stream().map(Entry::id).toList();
         List<String> open = pool.apply(new MatchFilters());
         assertEquals(10, open.size(), open + " has each drawn block once, and no technical one, chest or barrier");
+        assertEquals(List.of("minecraft:bedrock", "minecraft:black_concrete", "minecraft:gray_concrete", "minecraft:deepslate_tiles", "minecraft:polished_blackstone",
+                "minecraft:stone", "minecraft:white_concrete", "minecraft:oak_log"), pool.apply(MatchFilters.fromSettings()), "the usual filters let full blocks through");
+        for (MatchFilters each : List.of(new MatchFilters(), MatchFilters.fromSettings())) {
+            Query match = new Query().scale(Scale.T16).tint(TintContext.none());
+            each.apply(match);
+            assertEquals(index.passing(match, Face.UP).stream().map(Entry::id).toList(), pool.apply(each), "a gradient chooses from what Match lists");
+        }
         assertFalse(open.contains("minecraft:chest") || open.contains("minecraft:barrier") || open.contains("minecraft:command_block"));
         MatchFilters f = new MatchFilters();
         f.kind = Kind.SLAB;

@@ -12,6 +12,7 @@ import dev.chromastudio.client.export.SchematicExporter;
 import dev.chromastudio.core.palette.Palette;
 import dev.chromastudio.core.palette.PaletteCodec;
 import dev.chromastudio.core.palette.PaletteEntry;
+import dev.chromastudio.core.palette.ShareString;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -189,12 +190,11 @@ class PaletteStoreTest {
     @Test
     void importsGetAFreeNameAndBadOnesSayWhy() {
         PaletteStore store = new PaletteStore(dir);
-        Palette shared = store.importShare("chroma1:stone,andesite*3,oak_log[axis=x]/Shared");
+        Palette shared = store.importRead(ShareString.decode("chroma1:stone,andesite*3,oak_log[axis=x]/Shared"));
         assertEquals("Shared", shared.name);
         assertEquals(STONES, shared.entries);
         assertEquals("Shared (2)", store.importJson(PaletteCodec.toJson(shared)).name);
-        assertEquals("Palette", store.importShare("chroma1:stone").name);
-        assertThrows(IllegalArgumentException.class, () -> store.importShare("stone,andesite"));
+        assertEquals("Palette", store.importRead(ShareString.decode("chroma1:stone")).name);
         assertThrows(IllegalArgumentException.class, () -> store.importJson("[]"));
         assertEquals(3, store.own().size());
     }
