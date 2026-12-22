@@ -48,6 +48,7 @@ public final class ModSettings {
     public static int resultCount = 12;
     public static int viewingDistance = 24;
     public static boolean filterFullCube = false, filterSolid = false, filterOpaque = false, filterSurvival = false;
+    public static boolean carefulPicks = true;
     public static boolean showDeltaE = true;
 
     public static boolean technicalBlocks = false;
@@ -98,7 +99,7 @@ public final class ModSettings {
         GROUPS.put("window", List.of("windowX", "windowY", "windowW", "windowH", "fullscreen", "rememberWindow", "startTab", "pinOpacity",
                 "titleButtons", "gearPlace", "theme", "customColour", "colourFormat"));
         GROUPS.put("matching", List.of("defaultFace", "shading", "metric", "resultCount", "viewingDistance",
-                "filterFullCube", "filterSolid", "filterOpaque", "filterSurvival", "showDeltaE"));
+                "filterFullCube", "filterSolid", "filterOpaque", "filterSurvival", "carefulPicks", "showDeltaE"));
         GROUPS.put("index", List.of("technicalBlocks", "statesSeparately", "statesCap", "animatedAveraging", "cacheFolder", "rebuildOnReload"));
         GROUPS.put("biome", List.of("biomeMode", "biome"));
         GROUPS.put("gradient", List.of("gradientSteps", "easing", "hueArc", "spreadMatching"));

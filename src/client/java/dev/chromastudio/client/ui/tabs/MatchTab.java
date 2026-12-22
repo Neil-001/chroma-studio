@@ -28,6 +28,7 @@ import dev.chromastudio.client.index.BlockIndex;
 import dev.chromastudio.client.index.Entry;
 import dev.chromastudio.client.index.Kind;
 import dev.chromastudio.client.index.Query;
+import dev.chromastudio.client.index.Quirk;
 import dev.chromastudio.client.index.Target;
 import dev.chromastudio.client.index.TintContext;
 import dev.chromastudio.client.index.Tints;
@@ -891,6 +892,10 @@ public final class MatchTab extends Tab {
             g.fill(left + 11, y + 11, left + 16, y + 16, ARGB.multiplyAlpha(0xFF10140F, opacity));
             g.fill(left + 12, y + 12, left + 16, y + 16, ARGB.multiplyAlpha(0xFF000000 | Theme.TIP_TINT, opacity));
         }
+        if (!e.quirks().isEmpty()) {
+            g.fill(left + 11, y + 1, left + 16, y + 6, ARGB.multiplyAlpha(0xFF10140F, opacity));
+            g.fill(left + 12, y + 2, left + 15, y + 5, ARGB.multiplyAlpha(0xFF000000 | Theme.TIP_FAIR, opacity));
+        }
         left += 18;
 
         int right = x + w - 1;
@@ -978,6 +983,7 @@ public final class MatchTab extends Tab {
         tip.add(tr("row.match", deltaE(row.distance, shown.metric), Eyedropper.faceName(row.face)).withColor(Theme.TIP_DIM));
         tip.add(tr("row.texture", lower("badge.chromastudio.", stats.badge()), kindName(e.kind().name()), stats.mean(shown.scale).hex()).withColor(Theme.TIP_DIM));
         if (e.tinted()) tip.add(tr("row.tinted").withColor(Theme.TIP_TINT));
+        for (Quirk quirk : e.quirks()) tip.add(FilterControls.quirkTip(quirk).copy().withColor(Theme.TIP_FAIR));
         Optional<Component> noGive = Give.whyNot();
         tip.add(noGive.orElseGet(() -> tr("row.give")).copy().withColor(noGive.isPresent() ? Theme.TIP_GREYED : Theme.TIP_DIM));
         tip.add(tr("row.copy").withColor(Theme.TIP_DIM));

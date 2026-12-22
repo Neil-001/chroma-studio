@@ -28,6 +28,7 @@ import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.SharedConstants;
@@ -292,6 +293,37 @@ class GameIndexTest {
         expected.forEach((block, kind) -> assertEquals(kind, Kind.of(block.defaultBlockState()), block.toString()));
         assertEquals(Kind.LIGHT, Kind.of(block("redstone_lamp").defaultBlockState().setValue(BlockStateProperties.LIT, true)));
         for (Block block : BuiltInRegistries.BLOCK) assertNotNull(Kind.of(block.defaultBlockState()), block.toString());
+    }
+
+    @Test
+    void blocksThatWontStayAsBuiltAreMarked() {
+        Map<Entry, Set<Quirk>> expected = new java.util.LinkedHashMap<>();
+        for (String plain : List.of("stone", "white_concrete", "oak_planks", "white_wool", "terracotta", "packed_ice", "blue_ice", "waxed_copper_block",
+                "oxidized_copper", "dead_tube_coral_block", "coal_ore", "bookshelf", "netherrack", "dirt"))
+            expected.put(entry(block(plain), "block/" + plain.replace("waxed_", "")), Set.of());
+        for (String falls : List.of("sand", "gravel", "white_concrete_powder")) expected.put(entry(block(falls), "block/" + falls), Set.of(Quirk.FALLS));
+        for (String changes : List.of("copper_block", "exposed_cut_copper", "tube_coral_block", "ice", "budding_amethyst"))
+            expected.put(entry(block(changes), "block/" + changes), Set.of(Quirk.CHANGES));
+        for (String reacts : List.of("redstone_block", "note_block", "slime_block", "redstone_ore", "redstone_lamp", "spawner"))
+            expected.put(entry(block(reacts), "block/" + reacts), Set.of(Quirk.REACTS));
+        expected.put(entry(block("infested_stone"), "block/stone"), Set.of(Quirk.REACTS));
+        expected.put(entry(block("glass"), "block/glass"), Set.of());
+        expected.put(entry(block("iron_chain"), "block/iron_chain"), Set.of(Quirk.GAPS));
+        expected.put(entry(block("sandstone"), "block/sandstone_bottom", "block/sandstone_top", "block/sandstone", "block/sandstone", "block/sandstone", "block/sandstone"), Set.of());
+        expected.put(entry(block("oak_log"), "block/oak_log_top", "block/oak_log_top", "block/oak_log", "block/oak_log", "block/oak_log", "block/oak_log"), Set.of(Quirk.MIXED));
+        expected.put(entry(block("grass_block"), "block/dirt", "block/grass_block_top", "block/grass_block_side", "block/grass_block_side", "block/grass_block_side",
+                "block/grass_block_side"), Set.of(Quirk.CHANGES, Quirk.MIXED));
+        expected.forEach((entry, quirks) -> assertEquals(quirks, entry.quirks(), entry.toString()));
+    }
+
+    @Test
+    void aQueryLeavesMarkedBlocksOut() {
+        Entry sand = entry(block("sand"), "block/sand"), stone = entry(block("stone"), "block/stone");
+        BlockIndex index = index(List.of(List.of(sand), List.of(stone)));
+        Query q = query();
+        assertEquals(2, index.passing(q, Face.UP).size());
+        q.quirksExcluded.add(Quirk.FALLS);
+        assertEquals(List.of(stone), index.passing(q, Face.UP));
     }
 
     @Test
@@ -620,6 +652,12 @@ class GameIndexTest {
         return Gradient.solve(ideal, candidates, Metric.OKLAB, false).steps().stream().map(c -> (String) c.key()).toList();
     }
 
+    private static MatchFilters anyBlock() {
+        MatchFilters f = new MatchFilters();
+        f.careful = false;
+        return f;
+    }
+
     @Test
     void aGradientOnlyChoosesBlocksTheMatchFiltersLetThrough() {
         FaceLayers[] planks = new FaceLayers[6];
@@ -643,7 +681,7 @@ class GameIndexTest {
                 List.of(chest), List.of(barrier)));
         Color black = stats("block/black_concrete").mean(Scale.T16), spawner = stats("block/spawner").mean(Scale.T16), stone = stats("block/stone").mean(Scale.T16);
 
-        MatchFilters filters = new MatchFilters();
+        MatchFilters filters = anyBlock();
         assertTrue(gradient(index, filters, 5, black, spawner, stone).contains("minecraft:spawner"), "with no filter a spawner is one of five dark greys");
         filters.creativeOnly = Query.Tri.EXCLUDE;
         for (int steps = 2; steps <= 5; steps++) {
@@ -653,32 +691,34 @@ class GameIndexTest {
         }
 
         Function<MatchFilters, List<String>> pool = f -> f.candidates(index, Face.UP, Scale.T16, TintContext.none()).stream().map(Entry::id).toList();
-        List<String> open = pool.apply(new MatchFilters());
+        List<String> open = pool.apply(anyBlock());
         assertEquals(10, open.size(), open + " has each drawn block once, and no technical one, chest or barrier");
+        assertEquals(List.of("minecraft:bedrock", "minecraft:black_concrete", "minecraft:gray_concrete", "minecraft:deepslate_tiles", "minecraft:polished_blackstone",
+                "minecraft:stone", "minecraft:white_concrete"), pool.apply(new MatchFilters()), "careful picks are plain full blocks");
         assertFalse(open.contains("minecraft:chest") || open.contains("minecraft:barrier") || open.contains("minecraft:command_block"));
-        MatchFilters f = new MatchFilters();
+        MatchFilters f = anyBlock();
         f.kind = Kind.SLAB;
         assertEquals(List.of("minecraft:oak_slab"), pool.apply(f));
-        f = new MatchFilters();
+        f = anyBlock();
         f.fullCube = true;
         assertFalse(pool.apply(f).contains("minecraft:oak_slab"));
-        f = new MatchFilters();
+        f = anyBlock();
         f.lightnessMax = 0.3;
         assertEquals(List.of("minecraft:black_concrete"), pool.apply(f), "by the face a gradient reads");
-        f = new MatchFilters();
+        f = anyBlock();
         f.badges.add(Badge.FLAT);
         assertTrue(pool.apply(f).contains("minecraft:white_concrete") && !pool.apply(f).contains("minecraft:stone"));
-        f = new MatchFilters();
+        f = anyBlock();
         f.tone = Tone.WARM;
         assertEquals(List.of("minecraft:oak_slab", "minecraft:oak_log"), pool.apply(f));
-        f = new MatchFilters();
+        f = anyBlock();
         f.namespaces.put("minecraft", Query.Tri.EXCLUDE);
         assertEquals(List.of(), pool.apply(f));
-        f = new MatchFilters();
+        f = anyBlock();
         f.technical = true;
         assertTrue(pool.apply(f).contains("minecraft:command_block"));
         assertFalse(pool.apply(f).contains("minecraft:barrier"), "a barrier's model draws nothing, so it has no colour to give");
-        f = new MatchFilters();
+        f = anyBlock();
         f.blockEntityRendered = true;
         assertTrue(pool.apply(f).contains("minecraft:chest"), "chests come in with the filter that lists them in Match");
     }

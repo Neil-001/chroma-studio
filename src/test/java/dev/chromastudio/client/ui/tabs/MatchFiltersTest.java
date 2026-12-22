@@ -5,6 +5,7 @@ import dev.chromastudio.client.ModSettings;
 import dev.chromastudio.client.index.Kind;
 import dev.chromastudio.client.index.Query;
 import dev.chromastudio.client.index.Query.Tri;
+import dev.chromastudio.client.index.Quirk;
 import dev.chromastudio.core.color.Badge;
 import dev.chromastudio.core.color.Face;
 import dev.chromastudio.core.color.Oklch;
@@ -96,6 +97,8 @@ class MatchFiltersTest {
         f.badges.add(Badge.FLAT);
 
         f.blockEntityRendered = true;
+        f.quirksOut.add(Quirk.FALLS);
+        f.careful = false;
 
         Query q = new Query();
         q.kinds.add(Kind.SLAB);
@@ -116,7 +119,8 @@ class MatchFiltersTest {
         assertEquals(0.2, q.chromaMax);
         assertEquals(Set.of(Badge.FLAT), q.badges);
         assertTrue(q.blockEntityRendered);
-        assertEquals(12, f.extras(), "ten filters behind More and two mods, each counted once");
+        assertEquals(Set.of(Quirk.FALLS), q.quirksExcluded);
+        assertEquals(14, f.extras(), "twelve filters behind More and two mods, each counted once");
     }
 
     @Test
@@ -127,7 +131,8 @@ class MatchFiltersTest {
         List<Runnable> changes = List.of(() -> f.kind = Kind.SLAB, () -> f.fullCube = true, () -> f.solid = true, () -> f.opaque = true,
                 () -> f.sameTexture = true, () -> f.tinted = Tri.ONLY, () -> f.creativeOnly = Tri.EXCLUDE, () -> f.lightSource = Tri.EXCLUDE,
                 () -> f.technical = true, () -> f.blockEntityRendered = true, () -> f.namespaces.put("create", Tri.EXCLUDE), () -> f.tone = Tone.COOL,
-                () -> f.lightnessMin = 0.1, () -> f.lightnessMax = 0.9, () -> f.chromaMin = 0.01, () -> f.chromaMax = 0.3, () -> f.badges.add(Badge.BUSY));
+                () -> f.lightnessMin = 0.1, () -> f.lightnessMax = 0.9, () -> f.chromaMin = 0.01, () -> f.chromaMax = 0.3, () -> f.badges.add(Badge.BUSY),
+                () -> f.careful = false, () -> f.quirksOut.add(Quirk.GAPS));
         for (int i = 0; i < changes.size(); i++) {
             List<Object> before = f.state();
             changes.get(i).run();
@@ -152,6 +157,19 @@ class MatchFiltersTest {
         MatchState.resetFilters();
         assertNull(MatchState.filters().kind);
         assertEquals(0, MatchState.filters().besidesKind());
+    }
+
+    @Test
+    void carefulPicksFollowTheirSettingAndStayOutOfMatch() {
+        MatchFilters f = MatchFilters.fromSettings();
+        assertTrue(f.careful);
+        Query q = new Query();
+        f.apply(q);
+        assertTrue(q.quirksExcluded.isEmpty() && q.kinds.isEmpty(), "Match lists every block and marks the awkward ones");
+        ModSettings.carefulPicks = false;
+        assertTrue(f.followSettings());
+        assertFalse(f.careful);
+        assertEquals(0, f.extras());
     }
 
     @Test

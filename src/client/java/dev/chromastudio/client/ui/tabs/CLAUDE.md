@@ -7,6 +7,7 @@
 - Pinning skips `Tab.closed`, so `GradientTab` must also clear a held stop on reopening.
 - `MatchFilters` excludes invisible models because their item textures would count as block colours. Block entity models have a separate filter. The chroma slider's upper limit means unrestricted because some textures exceed its range.
 - `TargetModel` retains the last picker's values through gamut clipping and greys so its handle stays put. Keep hue below 360 at the right edge because `Oklch` wraps 360 to zero.
+- `MatchFilters.candidates` feeds every automatic pick, so `careful` belongs there. `MatchFilters.apply` must leave it out because Match lists marked blocks. Once the player chooses a kind, only blocks that fall or change stay out.
 
 ## Layout and input
 

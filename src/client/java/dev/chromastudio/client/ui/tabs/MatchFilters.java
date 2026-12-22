@@ -6,6 +6,7 @@ import dev.chromastudio.client.index.Entry;
 import dev.chromastudio.client.index.Kind;
 import dev.chromastudio.client.index.Query;
 import dev.chromastudio.client.index.Query.Tri;
+import dev.chromastudio.client.index.Quirk;
 import dev.chromastudio.client.index.TintContext;
 import dev.chromastudio.core.color.Badge;
 import dev.chromastudio.core.color.Face;
@@ -31,6 +32,8 @@ public final class MatchFilters {
     public final Map<String, Tri> namespaces = new TreeMap<>();
     public Tone tone;
     public double lightnessMin = 0, lightnessMax = 1, chromaMin = 0, chromaMax = TargetModel.CHROMA_MAX;
+    public boolean careful = true;
+    public final Set<Quirk> quirksOut = EnumSet.noneOf(Quirk.class);
     public final Set<Badge> badges = EnumSet.noneOf(Badge.class);
 
     private List<Boolean> seen = List.of();
@@ -43,13 +46,14 @@ public final class MatchFilters {
 
     public boolean followSettings() {
         List<Boolean> now = List.of(ModSettings.filterFullCube, ModSettings.filterSolid, ModSettings.filterOpaque, ModSettings.filterSurvival,
-                ModSettings.technicalBlocks);
+                ModSettings.technicalBlocks, ModSettings.carefulPicks);
         if (now.equals(seen)) return false;
         if (changed(now, 0)) fullCube = now.get(0);
         if (changed(now, 1)) solid = now.get(1);
         if (changed(now, 2)) opaque = now.get(2);
         if (changed(now, 3)) creativeOnly = now.get(3) ? Tri.EXCLUDE : Tri.ANY;
         if (changed(now, 4)) technical = now.get(4);
+        if (changed(now, 5)) careful = now.get(5);
         seen = now;
         return true;
     }
@@ -102,6 +106,8 @@ public final class MatchFilters {
         q.lightnessMax = lightnessMax;
         q.chromaMin = chromaMin;
         q.chromaMax = chromaMax >= TargetModel.CHROMA_MAX ? Double.POSITIVE_INFINITY : chromaMax;
+        q.quirksExcluded.clear();
+        q.quirksExcluded.addAll(quirksOut);
         q.badges.clear();
         q.badges.addAll(badges);
     }
@@ -109,12 +115,21 @@ public final class MatchFilters {
     public List<Entry> candidates(BlockIndex index, Face face, Scale scale, TintContext tint) {
         Query q = new Query().scale(scale).tint(tint);
         apply(q);
+        if (careful) carefully(q);
         return index.passing(q, face).stream().filter(e -> e.modelDraws() || e.blockEntityRendered()).toList();
+    }
+
+    private void carefully(Query q) {
+        q.quirksExcluded.add(Quirk.FALLS);
+        q.quirksExcluded.add(Quirk.CHANGES);
+        if (kind != null && kind != Kind.FULL) return;
+        q.kinds.add(lightSource == Tri.ONLY ? Kind.LIGHT : Kind.FULL);
+        q.quirksExcluded.addAll(EnumSet.allOf(Quirk.class));
     }
 
     public List<Object> state() {
         return List.of(String.valueOf(kind), fullCube, solid, opaque, sameTexture, tinted, creativeOnly, lightSource, technical, blockEntityRendered,
-                Map.copyOf(namespaces), String.valueOf(tone), lightnessMin, lightnessMax, chromaMin, chromaMax, Set.copyOf(badges));
+                Map.copyOf(namespaces), String.valueOf(tone), lightnessMin, lightnessMax, chromaMin, chromaMax, Set.copyOf(badges), careful, Set.copyOf(quirksOut));
     }
 
     public int extras() {
@@ -129,6 +144,8 @@ public final class MatchFilters {
         if (lightnessMin > 0 || lightnessMax < 1) n++;
         if (chromaMin > 0 || chromaMax < TargetModel.CHROMA_MAX) n++;
         if (!badges.isEmpty()) n++;
+        if (!quirksOut.isEmpty()) n++;
+        if (careful != ModSettings.carefulPicks) n++;
         n += (int) namespaces.values().stream().filter(t -> t != Tri.ANY).count();
         return n;
     }
