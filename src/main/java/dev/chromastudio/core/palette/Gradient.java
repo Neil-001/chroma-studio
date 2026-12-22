@@ -16,7 +16,7 @@ import java.util.Set;
 public final class Gradient {
     public static final int NEAREST = 16;
     static final int REACH = 40, BEAM = 300;
-    static final double STEP_WEIGHT = 0.25, TEXTURE_WEIGHT = 0.5, SAME_LOOK = 0.006, HUE_WEIGHT = 1.5;
+    static final double STEP_WEIGHT = 0.5, TEXTURE_WEIGHT = 0.5, SAME_LOOK = 0.006, HUE_WEIGHT = 2;
 
     public record Candidate(Object key, Distribution distribution, double spread) {}
 
@@ -178,7 +178,7 @@ public final class Gradient {
 
     static double uneven(Oklab from, Oklab to, Oklab wantFrom, Oklab wantTo) {
         double l = to.l() - from.l() - wantTo.l() + wantFrom.l(), a = to.a() - from.a() - wantTo.a() + wantFrom.a(), b = to.b() - from.b() - wantTo.b() + wantFrom.b();
-        return Math.sqrt(l * l + a * a + b * b);
+        return Math.sqrt(l * l + HUE_WEIGHT * HUE_WEIGHT * (a * a + b * b));
     }
 
     private static double square(double v) { return v * v; }
