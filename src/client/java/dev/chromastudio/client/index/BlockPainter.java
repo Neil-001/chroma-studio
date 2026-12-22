@@ -81,7 +81,7 @@ public final class BlockPainter {
     }
 
     private void add(List<Quad> quads, BakedQuad q, BlockState state, int cx, int cy, int cz, double yaw, double pitch) {
-        Vector3f normal = IndexBuilder.position(q, 1).sub(IndexBuilder.position(q, 0)).cross(IndexBuilder.position(q, 2).sub(IndexBuilder.position(q, 0)));
+        Vector3f first = IndexBuilder.position(q, 0), normal = IndexBuilder.position(q, 1).sub(first).cross(IndexBuilder.position(q, 2).sub(first));
         if (normal.lengthSquared() == 0) return;
         normal.normalize();
         if (turned(normal.x, normal.y, normal.z, yaw, pitch)[2] >= -1e-4) return;
