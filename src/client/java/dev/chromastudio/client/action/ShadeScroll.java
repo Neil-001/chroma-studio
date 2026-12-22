@@ -94,9 +94,10 @@ public final class ShadeScroll {
         unsent = false;
         LocalPlayer player = player();
         int slot = player.getInventory().getSelectedSlot();
-        if (source == null || slot != source.slot || refusal(player.getInventory().getItem(slot)).isPresent()) return;
+        ItemStack held = player.getInventory().getItem(slot);
+        if (source == null || slot != source.slot || refusal(held).isPresent()) return;
         Item item = rungs.get(at).item;
-        int count = Math.clamp(player.getInventory().getItem(slot).getCount(), 1, item.getDefaultMaxStackSize());
+        int count = Math.clamp(held.getCount(), 1, item.getDefaultMaxStackSize());
         boolean byCommand = !player.hasInfiniteMaterials();
         problem = Give.stack(new ItemStack(item, count), slot).orElse(null);
         if (problem != null) return;
@@ -116,10 +117,12 @@ public final class ShadeScroll {
                 Give.whyNot().or(() -> refusal(stack)));
         Item inHand = stack.getItem();
         int found = rungOf(inHand);
-        if (now.equals(source) && inHand == shadeless) return;
-        if (now.equals(source) && problem == null && (found >= 0 || Util.getMillis() < trustedUntil)) {
-            if (Util.getMillis() >= trustedUntil) at = found;
-            return;
+        if (now.equals(source)) {
+            if (inHand == shadeless) return;
+            if (problem == null && (found >= 0 || Util.getMillis() < trustedUntil)) {
+                if (Util.getMillis() >= trustedUntil) at = found;
+                return;
+            }
         }
         source = now;
         rungs = List.of();

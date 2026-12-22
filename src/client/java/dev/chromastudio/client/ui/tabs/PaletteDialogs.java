@@ -932,6 +932,7 @@ final class PaletteDialogs {
     static final class Image extends Dialog {
         private static final int DEFAULT_COUNT = 6, MIN_COUNT = 2, MAX_COUNT = 32, DEBOUNCE_TICKS = 8, THUMB_W = 80, THUMB_H = 60, LIST_ROW = 17,
                 PREVIEW_H = 134, STRIP_H = 8;
+
         private enum State { EMPTY, NO_DIALOG, READING, MISSING, UNREADABLE, TRANSPARENT, NO_BLOCKS, READY }
 
         private record Outcome(ImageImport.@Nullable Sample sample, List<Color> colours, State failure) {}
