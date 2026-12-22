@@ -78,6 +78,7 @@ public final class ModSettings {
     public static TooltipMode tooltipMode = TooltipMode.SHIFT;
     public static boolean tooltipSwatch = true, tooltipHex = true, tooltipKind = true, tooltipBadge = true, tooltipDeltaE = true;
     public static int readoutSeconds = 4;
+    public static ShadeScrollMode shadeScroll = ShadeScrollMode.SHADES;
 
     public static PlacementChoice litematicaPlacement = PlacementChoice.LOOKING_AT;
     public static boolean hotbarAxiom = false;
@@ -104,7 +105,7 @@ public final class ModSettings {
         GROUPS.put("biome", List.of("biomeMode", "biome"));
         GROUPS.put("gradient", List.of("gradientSteps", "easing", "hueArc", "gradientFit"));
         GROUPS.put("palettes", List.of("generateCount", "captureCount", "hotbarOverflowMode", "dioramaPerspective", "exportFolder", "defaultLayout", "patchSize", "exportGap"));
-        GROUPS.put("tooltips", List.of("tooltipMode", "tooltipSwatch", "tooltipHex", "tooltipKind", "tooltipBadge", "tooltipDeltaE", "readoutSeconds"));
+        GROUPS.put("tooltips", List.of("tooltipMode", "tooltipSwatch", "tooltipHex", "tooltipKind", "tooltipBadge", "tooltipDeltaE", "readoutSeconds", "shadeScroll"));
         GROUPS.put("integrations", List.of("litematicaPlacement", "hotbarAxiom", "brushPalette", "brushMode", "brushFrom", "brushMatch",
                 "brushRadius", "brushWholeBuild"));
 

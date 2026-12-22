@@ -6,6 +6,7 @@ import dev.chromastudio.client.ChromaCommand;
 import dev.chromastudio.client.Keys;
 import dev.chromastudio.client.action.Capture;
 import dev.chromastudio.client.action.HotbarFill;
+import dev.chromastudio.client.action.ShadeScroll;
 import dev.chromastudio.client.index.BlockIndex;
 import dev.chromastudio.client.ui.Hud;
 import dev.chromastudio.client.ui.Tooltips;
@@ -22,6 +23,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.event.client.player.ClientHotbarScrollEvents;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
@@ -33,6 +35,7 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class ChromaStudioFabricClient implements ClientModInitializer, ClientPlatform {
@@ -42,6 +45,7 @@ public class ChromaStudioFabricClient implements ClientModInitializer, ClientPla
         KeyMapping.Category.register(Keys.CATEGORY.id());
         Keys.ALL.forEach(KeyMappingHelper::registerKeyMapping);
         ClientTickEvents.END_CLIENT_TICK.register(ChromaStudioClient::tick);
+        ClientHotbarScrollEvents.ALLOW.register((_, from, to, _, _) -> !ShadeScroll.scrolled(Math.floorMod(from - to, Inventory.getSelectionSize()) == 1 ? 1 : -1));
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "hud"), Hud::render);
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, _) -> dispatcher.register(ChromaCommand.build()));
         ItemTooltipCallback.EVENT.register((stack, _, _, lines) -> Tooltips.append(stack, lines));

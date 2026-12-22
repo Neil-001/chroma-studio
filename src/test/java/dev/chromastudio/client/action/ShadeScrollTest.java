@@ -1,0 +1,60 @@
+package dev.chromastudio.client.action;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.chromastudio.client.index.BlockIndex;
+import dev.chromastudio.client.index.Entry;
+import dev.chromastudio.client.index.Kind;
+import dev.chromastudio.client.index.TestIndex;
+import dev.chromastudio.core.color.Scale;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Block;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+class ShadeScrollTest {
+    @BeforeAll
+    static void loadGame() {
+        TestIndex.loadGame();
+        Map<String, String> sprites = new LinkedHashMap<>();
+        for (Block block : BuiltInRegistries.BLOCK) {
+            String path = BuiltInRegistries.BLOCK.getKey(block).getPath();
+            if (Kind.of(block.defaultBlockState()) == Kind.FULL && TestIndex.resources().getResource(Identifier.withDefaultNamespace("textures/block/" + path + ".png")).isPresent())
+                sprites.put(path, "block/" + path);
+        }
+        sprites.put("oak_stairs", "block/oak_planks");
+        sprites.put("spruce_stairs", "block/spruce_planks");
+        sprites.put("birch_stairs", "block/birch_planks");
+        TestIndex.index(sprites);
+    }
+
+    private static List<Entry> ladder(String path) { return ShadeScroll.ladder(BlockIndex.get().statesOf(TestIndex.block(path)).getFirst()); }
+
+    private static List<String> names(List<Entry> ladder) { return ladder.stream().map(e -> e.id().substring(10)).toList(); }
+
+    @Test
+    void everyColourGoesLighterAndDarker() {
+        for (String colour : List.of("red", "orange", "yellow", "lime", "green", "cyan", "light_blue", "blue", "purple", "magenta", "pink", "brown", "gray", "light_gray")) {
+            for (String kind : List.of("_concrete", "_wool", "_terracotta")) {
+                List<Entry> ladder = ladder(colour + kind);
+                int at = names(ladder).indexOf(colour + kind);
+                assertTrue(at > 0 && at < ladder.size() - 1, colour + kind + " stops short in " + names(ladder));
+                for (int i = 1; i < ladder.size(); i++) assertTrue(lightness(ladder.get(i)) > lightness(ladder.get(i - 1)), names(ladder) + " climbs");
+            }
+        }
+    }
+
+    private static double lightness(Entry e) { return PaletteBlocks.stats(e).mean(Scale.T1).oklab().l(); }
+
+    @Test
+    void aShapeStaysItsShape() {
+        assertEquals(List.of("spruce_stairs", "oak_stairs", "birch_stairs"), names(ladder("oak_stairs")));
+        assertEquals(1, ladder("stone").stream().filter(e -> e.id().equals("minecraft:stone")).count());
+        assertTrue(ladder("stone").stream().allMatch(e -> e.quirks().isEmpty()), "nothing that falls, melts or reacts");
+    }
+}

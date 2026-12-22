@@ -18,6 +18,11 @@
 - `Give.commandItem` skips components without a codec because commands can't set network-only components.
 - `Dye` lists vanilla dyeable items by name because Minecraft 26.4 has no `dyeable` tag and the server doesn't send its `crafting_dye` recipes. Keep reading the tag for mods and data packs.
 
+## Shade scroll
+
+- `ShadeScroll` builds the ladder once around the held block and keeps it while that block or one of its rungs is in the slot, so scrolling back always returns to the start. `ShadeLadder` reuses the smooth gradient with the held block pinned.
+- An operator's block is placed in the hotbar when the key is released, since each step in survival is a command. The default key is Z because Axiom opens its menu with Left Alt.
+
 ## Hotbar fill
 
 - `HotbarFill.fill` plans against an inventory copy because operator commands execute later. `roomFor` mirrors `/give` stack order so Undo can find changed slots. Creative drops obey the game's drop throttler.

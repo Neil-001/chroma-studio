@@ -49,6 +49,8 @@ public final class HotbarFill {
 
     public static void tick() { REPLIES.tick(); }
 
+    static void expectReply() { REPLIES.sent(); }
+
     private static void forgetOtherWorlds() {
         if (lastOn != Minecraft.getInstance().getConnection()) {
             last = List.of();
