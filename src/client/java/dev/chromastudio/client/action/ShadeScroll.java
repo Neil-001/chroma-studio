@@ -40,7 +40,7 @@ public final class ShadeScroll {
 
     public record View(List<Rung> rungs, int at, @Nullable Component problem) {}
 
-    private record Source(int build, ShadeScrollMode mode, @Nullable Palette palette, int entries, int slot, List<Object> filters, int step) {}
+    private record Source(int build, ShadeScrollMode mode, @Nullable Palette palette, int entries, int slot, List<Object> choices) {}
 
     private static List<Rung> rungs = List.of();
     private static @Nullable Source source;
@@ -109,7 +109,7 @@ public final class ShadeScroll {
         int slot = player.getInventory().getSelectedSlot();
         ShadeScrollMode mode = ModSettings.shadeScroll;
         Palette palette = mode == ShadeScrollMode.PALETTE ? PaletteStore.get().selected() : null;
-        Source now = new Source(BlockIndex.get().version(), mode, palette, palette == null ? 0 : palette.entries.hashCode(), slot, MatchState.filters().state(), ModSettings.shadeStep);
+        Source now = new Source(BlockIndex.get().version(), mode, palette, palette == null ? 0 : palette.entries.hashCode(), slot, choices(PaletteBlocks.scale()));
         Item inHand = player.getInventory().getItem(slot).getItem();
         int found = -1;
         for (int i = 0; i < rungs.size(); i++) if (rungs.get(i).item == inHand) found = i;
@@ -126,6 +126,10 @@ public final class ShadeScroll {
         if (!BlockIndex.get().ready()) problem = Component.translatable("palettes.chromastudio.index_building");
         else if (mode == ShadeScrollMode.PALETTE) fromPalette(palette, inHand);
         else fromShades(inHand);
+    }
+
+    static List<Object> choices(Scale scale) {
+        return List.of(MatchState.filters().state(), ModSettings.shadeStep, PaletteBlocks.face(), scale, ModSettings.biomeMode, ModSettings.biome);
     }
 
     private static void fromPalette(@Nullable Palette palette, Item inHand) {

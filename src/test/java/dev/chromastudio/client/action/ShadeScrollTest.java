@@ -1,8 +1,11 @@
 package dev.chromastudio.client.action;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.chromastudio.client.BiomeMode;
+import dev.chromastudio.client.FaceChoice;
 import dev.chromastudio.client.ModSettings;
 import dev.chromastudio.client.index.BlockIndex;
 import dev.chromastudio.client.index.Entry;
@@ -103,6 +106,18 @@ class ShadeScrollTest {
             }
         }
         assertTrue(spread.get(2) < spread.get(7) && spread.get(7) < spread.get(20), spread + " grows with the step");
+    }
+
+    @Test
+    void everyChoiceBehindTheLadderRebuildsIt() {
+        List<Runnable> changes = List.of(() -> ModSettings.defaultFace = FaceChoice.TOP, () -> ModSettings.shadeStep = 3, () -> ModSettings.biomeMode = BiomeMode.CHOSEN,
+                () -> ModSettings.biome = "minecraft:desert", () -> MatchState.filters().quirksOut.add(Quirk.MIXED));
+        for (Runnable change : changes) {
+            List<Object> before = ShadeScroll.choices(Scale.T8);
+            change.run();
+            assertNotEquals(before, ShadeScroll.choices(Scale.T8));
+        }
+        assertNotEquals(ShadeScroll.choices(Scale.T8), ShadeScroll.choices(Scale.T1), "looking from further away");
     }
 
     @Test
