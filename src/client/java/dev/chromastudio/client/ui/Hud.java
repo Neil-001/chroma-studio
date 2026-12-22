@@ -124,8 +124,8 @@ public final class Hud {
             int left = x + i * SHADE;
             g.fill(left, y + SHADE, left + SHADE, bottom, 0xFF000000 | view.rungs().get(i).rgb());
             Widgets.blockIcon(g, new ItemStack(view.rungs().get(i).item()), left + (SHADE - ICON) / 2, y + (SHADE - ICON) / 2);
-            if (i == view.at()) g.outline(left - 1, y - 1, SHADE + 2, SHADE + SHADE_BAR + 2, 0xFFFFFFFF);
         }
+        if (view.at() >= 0) g.outline(x + view.at() * SHADE - 1, y - 1, SHADE + 2, SHADE + SHADE_BAR + 2, 0xFFFFFFFF);
     }
 
     public static void banner(GuiGraphicsExtractor g, Component line1, Component line2) {
