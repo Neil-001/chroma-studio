@@ -12,3 +12,7 @@
 
 - `LineBreaks` keeps spaces next to Chinese or Japanese characters inside a line, so a number stays with its counter in text such as "2 個のブロック". Korean spaces its words and uses the caller's wrapping.
 - Each translation's base `Plural` key needs wording that fits every number other than one.
+
+## Palette cards
+
+- `CodeStrip` keeps the palette in the picture's pixels because chat and forum sites strip metadata and recompress. Finder marks, a white margin and `PARITY` let it survive JPEG and halving. Cards already shared depend on `COLUMNS`, the scrambling, the block split and `CardText.COMMON`, so a change needs a new version byte that still reads the old one.
