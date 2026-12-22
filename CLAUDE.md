@@ -38,6 +38,8 @@ Use conventional commit prefixes and short PR bodies. Update the [wiki](https://
 
 Develop on `main` for the newest Minecraft version. Port applicable changes to each supported `<line>/stable` branch and record version-specific differences in its `CLAUDE.md`.
 
+On this branch, port from `main` with 26.3's names: `SharedSuggestionProvider` for `SuggestionContext`, `RenderPipelines.GUI_TEXTURED` for `GuiPipeline.TEXTURED`, `visible` fields, render methods that take the mouse position, `FormattedText.getString` without a limit, and an instance `StructureTemplate.load`. `Pixels` and `DioramaPanel` use `DynamicTexture` in place of main's `ImageTexture`, and `PaletteDialogs.Share` draws through `Pixels`. Commands take plain suggestion lambdas, so main's `ChromaCommand.suggestions` and its test have no counterpart here. `Quirk` leaves out `CrackingIceBlock` because 26.3's frosted ice extends `IceBlock` directly.
+
 1. Open a PR to bump `mod_version` and prepend `# <version>` to `CHANGELOG.md`. Use `-beta.1` or `-alpha.1` for prereleases. Stable branches use the changelog from `main` with any line-specific notes.
 2. All three sites publish the changelog verbatim. Open with a short paragraph for players. List merged PRs under `## Features` and `## Fixes`, ending each bullet with its PR number, such as `(#21)`. Omit CI, refactors and docs.
 3. After merge, run `gh workflow run release.yml --ref main -f dry_run=true` and check the jars and notes in the summary. Use `-f branches=26.2/stable` for one stable line or `-f branches=all` for all. Publish with the same branches and omit `dry_run`.
