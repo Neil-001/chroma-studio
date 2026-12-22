@@ -28,7 +28,9 @@ import dev.chromastudio.core.palette.Palette;
 import dev.chromastudio.core.palette.PaletteEntry;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
@@ -53,7 +55,7 @@ public final class PalettesTab extends PanelTab {
     private enum Panel { ENTRIES, ANALYSE, DIORAMA }
     private static final int WEIGHT_W = 40, MIN_NAME_W = 60;
 
-    private static final int LIST_ROW = 12, ENTRY_ROW = 18, TITLE_H = 11, LEFT_MIN = 110;
+    private static final int LIST_ROW = 15, ENTRY_ROW = 18, TITLE_H = 11, LEFT_MIN = 110;
     private static final long SAVE_AFTER_MS = 400;
 
     private final PaletteStore store = PaletteStore.get();
@@ -66,6 +68,7 @@ public final class PalettesTab extends PanelTab {
     private SmallButton copyToEdit;
     private EditBox tagsField, notesField;
     private int[] shownShares = new int[0];
+    private final Map<Palette, Color[]> strips = new IdentityHashMap<>();
     private Panel panel = Panel.ENTRIES;
     private AnalysePanel analyse;
     private DioramaPanel diorama;
@@ -116,6 +119,7 @@ public final class PalettesTab extends PanelTab {
     @Override
     protected void layout(Bounds b) {
         Palette p = selected();
+        strips.clear();
         if (p != shown) rows = entryRows();
         shown = p;
         shownSize = p == null ? 0 : p.entries.size();
@@ -510,7 +514,7 @@ public final class PalettesTab extends PanelTab {
                 String heading = tr("palettes.chromastudio.presets").getString();
                 int tw = font().width(heading);
                 gg.fill(x + (w - tw) / 2 - 3, y, x + (w + tw) / 2 + 3, y + h, WELL);
-                gg.text(font(), heading, x + (w - tw) / 2, y + 2, DIM, false);
+                gg.text(font(), heading, x + (w - tw) / 2, y + 4, DIM, false);
                 return;
             }
             if (row == p) {
@@ -521,6 +525,7 @@ public final class PalettesTab extends PanelTab {
             int countW = font().width(count);
             gg.text(font(), count, x + w - 3 - countW, y + 2, DIM, false);
             gg.text(font(), fit(name(row).getString(), w - 10 - countW), x + 4, y + 2, row.preset ? Theme.SOFT : TEXT, false);
+            strip(gg, row, x + 4, y + 11, w - 7);
         });
         if (listed.isEmpty()) g.textWithWordWrap(font(), tr("palettes.chromastudio.search.none"), list.area.x() + 4, list.area.y() + 4, list.area.w() - 8, DIM, false);
 
@@ -548,6 +553,17 @@ public final class PalettesTab extends PanelTab {
                     g.textWithWordWrap(font(), tools, entriesArea.x() + 8, y, w, DIM, false);
                 }
             }
+        }
+    }
+
+    private void strip(GuiGraphicsExtractor g, Palette p, int x, int y, int w) {
+        List<PaletteEntry> entries = p.entries;
+        Color[] colours = strips.computeIfAbsent(p, _ -> entries.stream().map(PaletteBlocks::colour).toArray(Color[]::new));
+        if (colours.length != entries.size()) return;
+        long total = entries.stream().mapToLong(PaletteEntry::weight).sum(), before = 0;
+        for (int i = 0; i < colours.length; i++) {
+            int from = x + (int) (w * before / total), to = x + (int) (w * (before += entries.get(i).weight()) / total);
+            if (colours[i] != null) g.fill(from, y, to, y + 3, 0xFF000000 | colours[i].rgb());
         }
     }
 
