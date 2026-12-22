@@ -45,6 +45,7 @@ Use JDK 21 or newer and run `./gradlew build` after every change. The code compi
 - `BlockTags.DIRT` holds the blocks of 26.x's `SUBSTRATE_OVERWORLD`.
 - `Quirk` lists `SpreadingSnowyDirtBlock`, `main`'s `SpreadingSnowyBlock`. `IceBlock` covers frosted ice, since 1.21.11 has no `CrackingIceBlock`.
 - `SharedSuggestionProvider` suggests blocks for `/chroma`, as `main`'s `SuggestionContext` does.
+- Loom writes the intermediary names into `MouseHandlerMixin`'s annotations when it remaps the jar, so the mixin config needs no refmap.
 - NeoForge fires `MouseScrollingEvent` once the wheel has turned a whole step, but the event carries only the last movement, which can be a fraction. The shade scroll reads just its direction.
 - `Pixels` holds the preview in `PaletteDialogs.Share`, where `main` has `ImageTexture`.
 - The game runs on GLFW and ships tinyfd. `CursorType.createStandardCursor` makes shapes `CursorTypes` lacks, such as the diagonal arrows, from GLFW shapes.
