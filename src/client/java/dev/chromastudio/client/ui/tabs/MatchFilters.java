@@ -114,9 +114,13 @@ public final class MatchFilters {
 
     public List<Entry> candidates(BlockIndex index, Face face, Scale scale, TintContext tint) {
         Query q = new Query().scale(scale).tint(tint);
+        picks(q);
+        return index.passing(q, face).stream().filter(e -> e.modelDraws() || e.blockEntityRendered()).toList();
+    }
+
+    public void picks(Query q) {
         apply(q);
         if (careful) carefully(q);
-        return index.passing(q, face).stream().filter(e -> e.modelDraws() || e.blockEntityRendered()).toList();
     }
 
     private void carefully(Query q) {

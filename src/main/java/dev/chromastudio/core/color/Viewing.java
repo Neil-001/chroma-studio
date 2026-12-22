@@ -28,6 +28,8 @@ public final class Viewing {
         return marks;
     }
 
+    public static double pixelsPerBlock(double distanceBlocks, double verticalFovDegrees) { return pixelsPerBlock(distanceBlocks, SCREEN_HEIGHT, verticalFovDegrees); }
+
     private static double pixelsPerBlock(double distanceBlocks, int windowHeightPx, double verticalFovDegrees) {
         if (distanceBlocks <= 0) return Double.POSITIVE_INFINITY;
         return windowHeightPx / (2 * distanceBlocks * Math.tan(Math.toRadians(verticalFovDegrees) / 2));

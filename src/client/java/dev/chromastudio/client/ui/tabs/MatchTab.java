@@ -21,6 +21,7 @@ import dev.chromastudio.client.action.Clipboard;
 import dev.chromastudio.client.action.Dye;
 import dev.chromastudio.client.action.Eyedropper;
 import dev.chromastudio.client.action.Give;
+import dev.chromastudio.client.action.PaletteBlocks;
 import dev.chromastudio.client.action.RecipeViewers;
 import dev.chromastudio.client.action.ScreenPicker;
 import dev.chromastudio.client.axiom.AxiomBridge;
@@ -44,9 +45,12 @@ import dev.chromastudio.core.color.Face;
 import dev.chromastudio.core.color.Metric;
 import dev.chromastudio.core.color.Oklch;
 import dev.chromastudio.core.color.Scale;
+import dev.chromastudio.core.color.TextureStats;
 import dev.chromastudio.core.color.Viewing;
+import dev.chromastudio.core.palette.Mixes;
 import dev.chromastudio.core.palette.Palette;
 import dev.chromastudio.core.palette.PaletteEntry;
+import dev.chromastudio.core.palette.WorldEditPattern;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -89,7 +93,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 public final class MatchTab extends Tab {
-    private static final int PAD = 3, ROW = 18, CELL = 34, CELL_H = CELL + 10, HEAD = 13, GAP = 2, LINE = Widgets.H + 1, STATUS_H = 10;
+    private static final int PAD = 3, ROW = 18, CELL = 34, CELL_H = CELL + 10, MIX_CELL = 8, MIX_H = Mixes.TILE_H * MIX_CELL + 5, MIX_TARGET = 14, HEAD = 13, GAP = 2, LINE = Widgets.H + 1, STATUS_H = 10;
     private static final long STATUS_MS = 2500;
     private static final int RESULT = 0, MEMBER = 1, MAKE = 2;
     private static final int BODY = 0, EXPAND = 1, ADD = 2;
@@ -102,9 +106,11 @@ public final class MatchTab extends Tab {
         return t;
     });
 
+    private enum View { LIST, GRID, MIXES }
+
     private enum Panel { NONE, FILTERS, BIOMES, FIND_BIOME, DYE }
 
-    private record Shown(List<BlockIndex.Look> looks, Target target, Scale scale, TintContext tint, Metric metric) {}
+    private record Shown(List<BlockIndex.Look> looks, List<Mixes.Mix> mixes, double single, Target target, Scale scale, TintContext tint, Metric metric) {}
 
     private record Row(int type, Entry entry, Face face, double distance, boolean hasSet, List<BlockIndex.Match> same) {}
 
@@ -122,7 +128,7 @@ public final class MatchTab extends Tab {
 
     private Widgets.ScrollList list = new Widgets.ScrollList(area, ROW, () -> 0);
     private Widgets.ScrollList panelList = new Widgets.ScrollList(area, ROW, () -> 0);
-    private boolean grid;
+    private View view = View.LIST;
     private Shown shown;
     private List<Row> rows = List.of();
     private int kindWidth;
@@ -257,16 +263,18 @@ public final class MatchTab extends Tab {
         List<String> kinds = new ArrayList<>(List.of(ALL));
         for (Kind k : Kind.values()) kinds.add(k.name());
         int kindW = widest(kinds.stream().map(MatchTab::kindName).toList());
-        Component more = filters.extras() > 0 && panel != Panel.FILTERS ? tr("filter.more.count", filters.extras()) : tr("filter.more"), gridLabel = tr("grid");
+        Component more = filters.extras() > 0 && panel != Panel.FILTERS ? tr("filter.more.count", filters.extras()) : tr("filter.more"), viewTip = tr("view.tip");
+        List<Component> viewNames = Arrays.stream(View.values()).map(MatchTab::viewName).toList();
+        int viewW = widest(viewNames);
         int filterRow = kindW + Chip.width(more) + 4 * GAP;
         for (String key : List.of("filter.cube", "filter.solid", "filter.opaque")) filterRow += Chip.width(tr(key));
-        boolean gridWithFilters = filterRow + GAP + Chip.width(gridLabel) <= room;
+        boolean gridWithFilters = filterRow + GAP + viewW <= room;
 
         List<FaceChoice> faces = List.of(FaceChoice.values());
         List<Component> faceNames = faces.stream().map(f -> lower("option.chromastudio.facechoice.", f)).toList();
         List<Metric> metrics = List.of(Metric.values());
         List<Component> metricNames = metrics.stream().map(m -> lower("option.chromastudio.metric.", m)).toList();
-        int gridRoom = gridWithFilters ? 0 : Chip.width(gridLabel) + GAP;
+        int gridRoom = gridWithFilters ? 0 : viewW + GAP;
         boolean labelFirst = widest(tr("face.label"), faceNames) + widest(tr("metric.label"), metricNames) + 2 * GAP + gridRoom + 70 <= room;
         Component faceLabel = labelFirst ? tr("face.label") : null;
         int faceW = labelFirst ? widest(faceLabel, faceNames) : widest(faceNames);
@@ -280,7 +288,7 @@ public final class MatchTab extends Tab {
             ModSettings.metric = m.name();
             MatchState.changed();
         }, tr("metric.tip"));
-        if (!gridWithFilters) gridChip(flow, gridLabel);
+        if (!gridWithFilters) viewCycler(flow, viewW, viewTip);
         int distanceW = flow.rest(70);
         distance = new Bounds(flow.x, flow.y, distanceW, Widgets.H);
 
@@ -319,7 +327,7 @@ public final class MatchTab extends Tab {
         chip(flow, "filter.opaque", () -> filters.opaque, () -> filters.opaque = !filters.opaque);
         controls.add(new Chip(flow.take(Chip.width(more)), flow.y, more, () -> panel == Panel.FILTERS || filters.extras() > 0, () -> toggle(Panel.FILTERS)))
                 .setTooltip(Tooltip.create(tr("filter.more.tip")));
-        if (gridWithFilters) gridChip(flow, gridLabel);
+        if (gridWithFilters) viewCycler(flow, viewW, viewTip);
 
         int top = flow.y + LINE + 1;
         statusLine = new Bounds(flow.left, b.bottom() - PAD - STATUS_H, flow.right - flow.left, STATUS_H);
@@ -335,16 +343,29 @@ public final class MatchTab extends Tab {
     }
 
     private Widgets.ScrollList resultList(Bounds where) {
-        return grid ? new Widgets.ScrollList(where, CELL_H, () -> shown == null ? 0 : (shown.looks.size() + columns() - 1) / columns())
-                : new Widgets.ScrollList(where, ROW, () -> rows.size());
+        return switch (view) {
+            case LIST -> new Widgets.ScrollList(where, ROW, () -> rows.size());
+            case GRID -> new Widgets.ScrollList(where, CELL_H, () -> shown == null ? 0 : (shown.looks.size() + columns() - 1) / columns());
+            case MIXES -> new Widgets.ScrollList(where, MIX_H, () -> shown == null ? 0 : shown.mixes.size());
+        };
     }
 
-    private void gridChip(Flow flow, Component label) {
-        controls.add(new Chip(flow.take(Chip.width(label)), flow.y, label, () -> grid, () -> {
-            grid = !grid;
+    private int lineHeight() {
+        return switch (view) {
+            case LIST -> ROW;
+            case GRID -> CELL_H;
+            case MIXES -> MIX_H;
+        };
+    }
+
+    private static Component viewName(View v) { return tr("view." + v.name().toLowerCase(Locale.ROOT)); }
+
+    private void viewCycler(Flow flow, int w, Component tip) {
+        controls.cycler(flow.take(w), flow.y, w, null, List.of(View.values()), view, MatchTab::viewName, v -> {
+            view = v;
             build();
             search.request();
-        }));
+        }, tip);
     }
 
     private void chip(Flow flow, String key, BooleanSupplier on, Runnable flip) {
@@ -372,7 +393,7 @@ public final class MatchTab extends Tab {
         return font.plainSubstrByWidth(text, Math.max(0, width - font.width("…"))) + "…";
     }
 
-    private int fitting() { return grid ? columns() * Math.ceilDiv(results.h(), CELL_H) : Math.ceilDiv(results.h(), ROW); }
+    private int fitting() { return (view == View.GRID ? columns() : 1) * Math.ceilDiv(results.h(), lineHeight()); }
 
     private int columns() { return Math.max(1, (results.w() - 5) / CELL); }
 
@@ -437,7 +458,7 @@ public final class MatchTab extends Tab {
         panelWidgets = new Widgets();
         panelData();
         int hinted = hint.isEmpty() ? 0 : hint.size() * 10 + 4;
-        int most = results.h() - 2 * (grid ? CELL_H : ROW) - 2, content = switch (panel) {
+        int most = results.h() - 2 * lineHeight() - 2, content = switch (panel) {
             case FIND_BIOME -> HEAD + (fits.isEmpty() ? 24 : hinted + fits.size() * ROW) + 2;
             case DYE -> HEAD + hinted + dyes.size() * ROW + 2;
             default -> most;
@@ -640,20 +661,39 @@ public final class MatchTab extends Tab {
         BlockIndex index = BlockIndex.get();
         if (!index.ready()) return;
         Target target = MatchState.target();
-        Query query = MatchState.query(Math.max(ModSettings.resultCount, fitting()));
+        int wanted = Math.max(ModSettings.resultCount, fitting());
+        Query query = MatchState.query(view == View.MIXES ? Integer.MAX_VALUE : wanted);
+        boolean mixing = view == View.MIXES;
+        if (mixing) {
+            MatchState.filters().picks(query);
+            if (query.kinds.isEmpty()) query.kinds.add(Kind.FULL);
+        }
+        double contrast = Mixes.contrastAt(Viewing.pixelsPerBlock(PaletteBlocks.distance(), Minecraft.getInstance().options.fov().get()));
         Minecraft mc = Minecraft.getInstance();
         WORKER.execute(() -> {
             List<BlockIndex.Look> found;
+            List<Mixes.Mix> mixed = List.of();
+            double single = 0;
             try {
                 found = index.looks(target, query);
+                if (mixing) {
+                    List<Mixes.Part> parts = found.stream().map(BlockIndex.Look::first).map(m -> {
+                        TextureStats look = m.entry().face(m.face(), query.tint);
+                        return new Mixes.Part(m, look.mean(Scale.T1), look.spread());
+                    }).toList();
+                    single = parts.stream().mapToDouble(p -> query.metric.distance(target.colour(), p.colour())).min().orElse(0);
+                    mixed = Mixes.find(target.colour(), parts, query.metric, contrast, wanted);
+                }
             } catch (RuntimeException e) {
                 ChromaStudioClient.LOGGER.warn("A match search failed", e);
                 found = List.of();
             }
             List<BlockIndex.Look> looks = found;
+            List<Mixes.Mix> mixes = mixed;
+            double alone = single;
             mc.execute(() -> {
                 if (!search.current(run)) return;
-                shown = new Shown(looks, target, query.scale, query.tint, query.metric);
+                shown = new Shown(looks, mixes, alone, target, query.scale, query.tint, query.metric);
                 rows();
             });
         });
@@ -668,7 +708,7 @@ public final class MatchTab extends Tab {
                 List<BlockIndex.Match> same = look.matches().subList(1, look.matches().size());
                 List<Entry> set = index.materialSet(m.entry());
                 out.add(new Row(RESULT, m.entry(), m.face(), m.distance(), set.size() > 1 || !same.isEmpty(), same));
-                if (!sameBlock(expanded, m.entry()) || grid) continue;
+                if (!sameBlock(expanded, m.entry()) || view != View.LIST) continue;
                 Set<String> listed = new HashSet<>(Set.of(m.entry().id()));
                 for (BlockIndex.Match s : same) if (listed.add(s.entry().id())) out.add(new Row(MEMBER, s.entry(), s.face(), s.distance(), false, List.of()));
                 for (Entry e : set) {
@@ -716,7 +756,7 @@ public final class MatchTab extends Tab {
             x = backLink.right() + 6;
         }
         Palette target = PaletteStore.get().selected();
-        boolean strip = cameFrom == null && ModSettings.biomeMode == BiomeMode.ALL && panel == Panel.NONE && !grid;
+        boolean strip = cameFrom == null && ModSettings.biomeMode == BiomeMode.ALL && panel == Panel.NONE && view == View.LIST;
         String adds = target == null ? "" : ellipsis(font, (target.preset ? tr("add.new") : tr("add.target", PaletteStore.get().shownName(target))).getString(),
                 strip ? (right - x) / 2 : right - x);
         int addsW = adds.isEmpty() ? 0 : font.width(adds) + 6;
@@ -836,11 +876,19 @@ public final class MatchTab extends Tab {
             if (!index.ready()) bar(g, r.x() + 20, r.y() + r.h() / 2 + 4, r.w() - 40, index.progress(), opacity);
             return;
         }
+        if (view == View.MIXES) {
+            if (shown.mixes.isEmpty()) {
+                g.textWithWordWrap(font, tr("mixes.none"), r.x() + 8, r.y() + 8, r.w() - 16, ARGB.multiplyAlpha(DIM, opacity), false);
+                return;
+            }
+            list.render(g, mouseX, mouseY, (g2, i, x, y, w, h, over) -> mix(g2, font, shown.mixes.get(i), x, y, w, h, over, opacity, tip));
+            return;
+        }
         if (shown.looks.isEmpty()) {
             Widgets.centred(g, tr("no_results"), r.x() + r.w() / 2, r.y() + r.h() / 2 - 4, ARGB.multiplyAlpha(DIM, opacity));
             return;
         }
-        if (grid) {
+        if (view == View.GRID) {
             int cols = columns();
             list.render(g, mouseX, mouseY, (g2, line, x, y, w, h, over) -> {
                 for (int c = 0; c < cols && line * cols + c < shown.looks.size(); c++) {
@@ -872,6 +920,58 @@ public final class MatchTab extends Tab {
             list.render(g, mouseX, mouseY, (g2, i, x, y, w, h, over) -> row(g2, font, rows.get(i), x, y, w, h, over, opacity, mouseX, tip));
         }
         if (index.building()) bar(g, r.x(), r.y(), r.w(), index.progress(), opacity);
+    }
+
+    private void mix(GuiGraphicsExtractor g, Font font, Mixes.Mix mix, int x, int y, int w, int h, boolean over, float opacity, List<Component> tip) {
+        if (over) {
+            g.fill(x, y, x + w, y + h, Theme.veil(0x30));
+            g.outline(x, y, w, h, ARGB.multiplyAlpha(Theme.HIGHLIGHT, opacity));
+        }
+        BlockIndex.Match most = (BlockIndex.Match) mix.most().key(), least = (BlockIndex.Match) mix.least().key();
+        int wallW = Mixes.TILE_W * MIX_CELL, wallH = Mixes.TILE_H * MIX_CELL, wx = x + 3, wy = y + 2;
+        g.fill(wx - 1, wy - 1, wx + wallW + MIX_TARGET + 1, wy + wallH + 1, ARGB.multiplyAlpha(0xFF000000, opacity));
+        boolean[] tile = Mixes.tile(mix.ofMost(), mix.ofLeast());
+        for (int i = 0; i < tile.length; i++) {
+            BlockIndex.Match m = tile[i] ? least : most;
+            Thumbnails.draw(g, m.entry(), m.face(), shown.scale, shown.tint, wx + i % Mixes.TILE_W * MIX_CELL, wy + i / Mixes.TILE_W * MIX_CELL, MIX_CELL, opacity);
+        }
+        g.fill(wx + wallW, wy, wx + wallW + MIX_TARGET, wy + wallH, ARGB.multiplyAlpha(0xFF000000 | shown.target.colour().rgb(), opacity));
+        int left = wx + wallW + MIX_TARGET + 6, right = x + w - 4, text = ARGB.multiplyAlpha(TEXT, opacity), dim = ARGB.multiplyAlpha(DIM, opacity);
+        if (ModSettings.showDeltaE) {
+            String de = deltaE(mix.deltaE(), shown.metric);
+            g.text(font, de, right - font.width(de), y + 6, text, false);
+            right -= font.width(de) + 5;
+        }
+        for (int i = 0; i < 2; i++) {
+            Entry e = (i == 0 ? most : least).entry();
+            String times = (i == 0 ? mix.ofMost() : mix.ofLeast()) + " ×";
+            int ty = y + 2 + i * 16;
+            g.text(font, times, left, ty + 4, dim, false);
+            Widgets.blockIcon(g, e.block(), left + 18, ty);
+            g.text(font, ellipsis(font, e.name().getString(), right - left - 38), left + 38, ty + 4, text, false);
+        }
+        if (!over) return;
+        double fov = Minecraft.getInstance().options.fov().get();
+        tip.add(tr("mixes.row", most.entry().name(), least.entry().name(), mix.colour().hex()));
+        tip.add(tr("mixes.deltas", deltaE(mix.deltaE(), shown.metric), deltaE(shown.single, shown.metric)).withColor(Theme.TIP_DIM));
+        tip.add(tr("mixes.from", Math.max(1, Math.round(Viewing.pixelsPerBlock(1, fov) * mix.contrast() / Mixes.PIXEL_CONTRAST))).withColor(Theme.TIP_DIM));
+        tip.add(tr("mixes.click").withColor(PaletteSink.current() != null ? Theme.TIP_DIM : Theme.TIP_GREYED));
+        tip.add(tr("mixes.copy").withColor(Theme.TIP_DIM));
+    }
+
+    private void act(Mixes.Mix mix, boolean copy) {
+        Entry most = ((BlockIndex.Match) mix.most().key()).entry(), least = ((BlockIndex.Match) mix.least().key()).entry();
+        Palette p = new Palette(tr("mixes.name", most.name(), least.name()).getString());
+        p.entries.add(PaletteBlocks.of(most).withWeight(mix.ofMost()));
+        p.entries.add(PaletteBlocks.of(least).withWeight(mix.ofLeast()));
+        if (copy) {
+            String pattern = WorldEditPattern.of(p);
+            status(Clipboard.copy(pattern).orElseGet(() -> tr("copied", pattern)));
+            return;
+        }
+        PaletteSink sink = PaletteSink.current();
+        if (sink == null) status(tr("no_palette"));
+        else status(sink.createPalette(p.name, p.entries) ? tr("made_palette", p.entries.size()) : tr("make_palette.failed"));
     }
 
     private static void bar(GuiGraphicsExtractor g, int x, int y, int w, float progress, float opacity) {
@@ -1028,7 +1128,7 @@ public final class MatchTab extends Tab {
         tip.add(noGive.orElseGet(() -> tr("row.give")).copy().withColor(noGive.isPresent() ? Theme.TIP_GREYED : Theme.TIP_DIM));
         tip.add(tr("row.copy").withColor(Theme.TIP_DIM));
         tip.add(tr("row.gradient").withColor(Theme.TIP_DIM));
-        if (grid) tip.add(tr("row.add").withColor(PaletteSink.current() != null ? Theme.TIP_DIM : Theme.TIP_GREYED));
+        if (view == View.GRID) tip.add(tr("row.add").withColor(PaletteSink.current() != null ? Theme.TIP_DIM : Theme.TIP_GREYED));
         tip.add(RecipeViewers.available() ? tr("row.recipe", Keys.RECIPE.getTranslatedKeyMessage()).withColor(Theme.TIP_DIM)
                 : tr("recipe.none").withColor(Theme.TIP_GREYED));
     }
@@ -1138,7 +1238,9 @@ public final class MatchTab extends Tab {
         if (list.mouseClicked(e)) return true;
         int line = list.rowAt(mx, my);
         if (line < 0) return false;
-        if (grid) {
+        if (view == View.MIXES) {
+            if (line < shown.mixes.size() && left) act(shown.mixes.get(line), e.hasShiftDown());
+        } else if (view == View.GRID) {
             int col = (int) ((mx - results.x() - 2) / CELL), i = line * columns() + col;
             if (col < 0 || col >= columns() || i >= shown.looks.size()) return false;
             act(tile(i), Minecraft.getInstance().hasControlDown() ? ADD : BODY, e);
