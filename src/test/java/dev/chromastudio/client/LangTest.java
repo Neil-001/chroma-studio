@@ -8,9 +8,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.chromastudio.client.index.Kind;
+import dev.chromastudio.client.index.Quirk;
 import dev.chromastudio.core.color.Harmony;
 import dev.chromastudio.core.export.Layout;
 import dev.chromastudio.core.palette.Analyzer;
+import dev.chromastudio.core.palette.GradientFit;
 import dev.chromastudio.core.palette.QueuedChanges;
 import dev.chromastudio.core.palette.Recolour;
 import dev.chromastudio.core.palette.ShadeSteps;
@@ -79,6 +81,11 @@ class LangTest {
         for (Layout l : Layout.values()) keys.add("option.chromastudio.layoutchoice." + l.name().toLowerCase(Locale.ROOT));
         keys.add("kind.chromastudio.all");
         for (Kind k : Kind.values()) keys.add("kind.chromastudio." + k.name().toLowerCase(Locale.ROOT));
+        for (GradientFit fit : GradientFit.values()) keys.add("option.chromastudio.gradientfit." + fit.name().toLowerCase(Locale.ROOT));
+        for (Quirk quirk : Quirk.values()) {
+            keys.add("quirk.chromastudio." + quirk.name().toLowerCase(Locale.ROOT));
+            keys.add("quirk.chromastudio." + quirk.name().toLowerCase(Locale.ROOT) + ".tip");
+        }
         for (Recolour.Mode m : Recolour.Mode.values()) keys.add("axiom.chromastudio.match." + m.name().toLowerCase(Locale.ROOT));
         for (ShadeSteps.Direction d : ShadeSteps.Direction.values()) {
             String way = d.name().toLowerCase(Locale.ROOT);

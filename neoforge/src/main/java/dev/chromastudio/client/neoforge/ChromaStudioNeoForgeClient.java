@@ -1,12 +1,13 @@
 package dev.chromastudio.client.neoforge;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.chromastudio.client.ChromaCommand;
 import dev.chromastudio.client.ChromaStudioClient;
 import dev.chromastudio.client.ClientPlatform;
-import dev.chromastudio.client.ChromaCommand;
 import dev.chromastudio.client.Keys;
 import dev.chromastudio.client.action.Capture;
 import dev.chromastudio.client.action.HotbarFill;
+import dev.chromastudio.client.action.ShadeScroll;
 import dev.chromastudio.client.index.BlockIndex;
 import dev.chromastudio.client.ui.Hud;
 import dev.chromastudio.client.ui.SettingsScreen;
@@ -32,6 +33,7 @@ import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -61,6 +63,10 @@ public final class ChromaStudioNeoForgeClient implements ClientPlatform {
         });
         NeoForge.EVENT_BUS.addListener(ClientChatReceivedEvent.System.class, event -> {
             if (HotbarFill.hidesFeedback(event.getMessage(), event.isOverlay())) event.setCanceled(true);
+        });
+        NeoForge.EVENT_BUS.addListener(InputEvent.MouseScrollingEvent.class, event -> {
+            double x = event.getScrollDeltaX(), y = event.getScrollDeltaY();
+            if (ShadeScroll.scrolled((int) Math.signum(Math.abs(y) >= Math.abs(x) ? y : -x))) event.setCanceled(true);
         });
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> ChromaStudioClient.tick(Minecraft.getInstance()));
     }

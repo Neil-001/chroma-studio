@@ -6,6 +6,7 @@ import dev.chromastudio.core.color.Metric;
 import dev.chromastudio.core.color.Scale;
 import dev.chromastudio.core.color.TextureStats;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Block;
@@ -22,6 +23,7 @@ public final class Entry {
     private volatile boolean technical;
     private final boolean creativeOnly, tinted, animated, lightSource, fullCube, solid, opaque, sameTextureAllRound, modelDraws;
     private final FaceLayers[] faces;
+    private final Set<Quirk> quirks;
 
     Entry(BlockState state, String id, String properties, boolean technical, boolean solid, FaceLayers[] faces) {
         this(state, id, properties, technical, solid, true, faces);
@@ -49,6 +51,7 @@ public final class Entry {
         this.tinted = anyTinted;
         this.animated = anyAnimated;
         this.sameTextureAllRound = same;
+        this.quirks = Quirk.of(state, faces);
     }
 
     public Block block() { return state.getBlock(); }
@@ -84,6 +87,8 @@ public final class Entry {
     public boolean opaque() { return opaque; }
 
     public boolean sameTextureAllRound() { return sameTextureAllRound; }
+
+    public Set<Quirk> quirks() { return quirks; }
 
     public boolean blockEntityRendered() {
         return state.getBlock() instanceof EntityBlock && (!modelDraws || state.getBlock() instanceof BellBlock);

@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.chromastudio.client.fabric.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["MouseHandlerMixin"],
+  "injectors": {"defaultRequire": 1}
+}

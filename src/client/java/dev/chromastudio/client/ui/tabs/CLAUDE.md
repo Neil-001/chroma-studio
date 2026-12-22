@@ -7,6 +7,7 @@
 - Pinning skips `Tab.closed`, so `GradientTab` must also clear a held stop on reopening.
 - `MatchFilters` excludes invisible models because their item textures would count as block colours. Block entity models have a separate filter. The chroma slider's upper limit means unrestricted because some textures exceed its range.
 - `TargetModel` retains the last picker's values through gamut clipping and greys so its handle stays put. Keep hue below 360 at the right edge because `Oklch` wraps 360 to zero.
+- `MatchFilters` decides which blocks the tabs and the shade scroll may pick. Gradient, Generate, Image, Mixes and `ShadeScroll` must offer exactly what Match lists, so improve picks through its defaults in `ModSettings` and never with a rule of their own. `shapedLike` swaps in the held block's kind so scrolling keeps the shape.
 
 ## Layout and input
 
@@ -21,10 +22,11 @@
 - `PaletteDialogs.Hotbar` waits for the rebuilt dialog to draw before accepting Fill. A queued click could confirm an unseen change. `PaletteDialogs.Confirm` focuses Cancel so Enter can't delete or overwrite by accident.
 - `SavedGradients` captures the gradient when replace confirmation opens, since another tab can change it. Keep the typed name on cancellation and rename the loaded gradient only after a successful write.
 - Axiom's Import Schematic reads `.litematic` and rejects `.nbt`. `PaletteDialogs.WorldEdit` strips one slash because chat consumes the command slash and WorldEdit uses two.
-- `DioramaPanel` and the exporter share filtered entries, arrangement and seed so the default export matches the preview. Reroll changes only the export.
+- `DioramaPanel` and the exporter share filtered entries, arrangement and seed so the default export matches the preview. Reroll in the export dialog changes only the export.
 
 ## Drawing
 
+- `DioramaPip` looks from the north, where x runs right to left. `DioramaPanel` mirrors flat arrangements so both views match, but a house keeps its real order because its stairs and doors have a direction.
 - `DioramaPip.draw` flushes the GUI first, then clears depth inside its scissor so the wall's blocks hide each other and nothing drawn earlier hides them. It flushes again before restoring the projection. Without perspective the wall sits behind the GUI's plane so the caption drawn afterwards shows. `DioramaPip.lens` is an off-centre frustum about the wall's middle and undoes the GUI's view matrix.
 - With Fabulous graphics, `renderBlock` puts translucent blocks on `Sheets.translucentItemSheet`, whose framebuffer the game has already composited before the screen draws. `DioramaPip.draw` swaps it for `translucentCullBlockSheet`, as the game's own GUI items do.
 - Keep the diorama's scale fixed while turning and allow room for perspective at the near end. Use `Lighting.setupForFlatItems` because 3D item lighting leaves the front dark. Both views need the flat texture for legend swatches.

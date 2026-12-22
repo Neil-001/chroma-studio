@@ -17,5 +17,5 @@
 ## Calibration and sources
 
 - `Badge.GRAINY_FROM` and `BUSY_FROM` use Minecraft 26.3 spreads at 16 texels. The thresholds split concrete (0.002 to 0.005) from stone (0.037) and cobblestone (0.099) from bookshelf (0.167). Spread still puts some wool (0.023 to 0.054), gravel (0.058) and granite (0.074) in the grainy band.
-- `Color.GAMUT_SLACK` covers matrix rounding and stays under half an 8-bit step. The monochromatic `Harmony` limits avoid lightnesses where nearly every hue clips. `Viewing.PIXELS_PER_RESOLVED_TEXEL` uses four pixels as the point where neighbours cease to be distinct at a normal monitor distance.
+- `Color.GAMUT_SLACK` covers matrix rounding and stays under half an 8-bit step. The monochromatic `Harmony` limits avoid lightnesses where nearly every hue clips. `Viewing.PIXELS_PER_RESOLVED_TEXEL` uses four pixels as the point where neighbours cease to be distinct at a normal monitor distance. `Viewing.SCREEN_HEIGHT` is fixed so resizing the window or changing monitors never changes a match.
 - `Oklab` uses [Björn Ottosson's matrices](https://bottosson.github.io/posts/oklab/) and takes XYZ with a D65 white of Y = 1. `Metric.ciede2000` follows Sharma, Wu and Dalal (2005) with all three weights at 1.

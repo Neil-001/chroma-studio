@@ -5,7 +5,6 @@ import dev.chromastudio.client.ChromaStudioClient;
 import dev.chromastudio.core.color.Color;
 import dev.chromastudio.core.color.Distribution;
 import dev.chromastudio.core.color.Face;
-import dev.chromastudio.core.color.Scale;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -15,6 +14,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -54,6 +54,14 @@ public final class BlockIndex {
                          Set<String> namespaces, Map<String, List<Entry>> materials, int version) {}
 
     public record Match(Entry entry, Face face, double distance) {}
+
+    public record Look(List<Match> matches) {
+        public Match first() { return matches.getFirst(); }
+    }
+
+    private static final Comparator<Match> PLAINEST = Comparator.<Match>comparingInt(m -> m.entry.kind() == Kind.FULL ? 0 : 1)
+            .thenComparing(m -> m.entry.technical()).thenComparingInt(m -> m.entry.quirks().size())
+            .thenComparingInt(m -> MaterialSets.order(m.entry.id())).thenComparingInt(m -> m.entry.id().length()).thenComparing(m -> m.entry.id());
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor(task -> {
         Thread t = new Thread(task, "Chroma Studio index");
@@ -223,6 +231,18 @@ public final class BlockIndex {
     }
 
     public List<Match> closest(Target target, Query q) {
+        List<Match> matches = ranked(target, q);
+        return matches.size() > q.limit ? List.copyOf(matches.subList(0, Math.max(0, q.limit))) : matches;
+    }
+
+    public List<Look> looks(Target target, Query q) {
+        record Seen(String textures, double distance) {}
+        Map<Seen, List<Match>> looks = new LinkedHashMap<>();
+        for (Match m : ranked(target, q)) looks.computeIfAbsent(new Seen(m.entry.layers(m.face).key(), m.distance), seen -> new ArrayList<>()).add(m);
+        return looks.values().stream().limit(Math.max(0, q.limit)).map(same -> new Look(same.stream().sorted(PLAINEST).toList())).toList();
+    }
+
+    private List<Match> ranked(Target target, Query q) {
         Built b = current();
         if (b == null) return List.of();
         Map<Sampled, double[]> scores = new IdentityHashMap<>();
@@ -240,7 +260,7 @@ public final class BlockIndex {
             if (best != null) matches.add(best);
         }
         matches.sort(Comparator.comparingDouble(Match::distance).thenComparing(m -> m.entry.id()).thenComparing(m -> m.entry.properties()));
-        return matches.size() > q.limit ? List.copyOf(matches.subList(0, Math.max(0, q.limit))) : matches;
+        return matches;
     }
 
     public List<Entry> passing(Query q, Face face) {

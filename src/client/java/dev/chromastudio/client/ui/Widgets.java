@@ -85,7 +85,7 @@ public final class Widgets extends AbstractContainerEventHandler {
 
     public <T> CycleButton<T> cycler(int x, int y, int w, Component label, List<T> values, T initial,
                                      Function<T, Component> names, Consumer<T> onChange, Component tip) {
-        CycleButton.Builder<T> builder = CycleButton.builder(names).withInitialValue(initial).withValues(values);
+        CycleButton.Builder<T> builder = CycleButton.builder(names).withValues(values).withInitialValue(initial);
         if (label == null) builder.displayOnlyValue();
         if (tip != null) {
             Tooltip tooltip = Tooltip.create(tip);
