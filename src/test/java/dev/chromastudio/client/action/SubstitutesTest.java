@@ -42,10 +42,12 @@ class SubstitutesTest {
     @Test
     void aRenamedBlockIsFoundThroughTheGamesOwnRenames() {
         assertEquals("short_grass", closest("minecraft:grass", null).getFirst());
-        assertEquals("chain", closest("minecraft:iron_chain", null).getFirst(), "a palette from a newer game");
         assertEquals("dirt_path", closest("minecraft:grass_path", "8F7141").getFirst());
         assertEquals("oak_log", closest("minecraft:oak_log", null).getFirst(), "a block whose saved properties no longer exist");
     }
+
+    @Test
+    void aBlockFromANewerGameIsFoundByItsName() { assertEquals("chain", closest("minecraft:iron_chain", null).getFirst()); }
 
     @Test
     void aModdedBlockIsMatchedByColourAndShape() {
