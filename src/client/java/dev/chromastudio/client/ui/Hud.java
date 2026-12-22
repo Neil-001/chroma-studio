@@ -112,10 +112,13 @@ public final class Hud {
     private static void shades(GuiGraphicsExtractor g, Font font, ShadeScroll.View view) {
         int bottom = g.guiHeight() - ABOVE_HOTBAR;
         if (view.problem() != null) {
-            Component line = Kind.PROBLEM.marked(view.problem());
-            int w = font.width(line), x = (g.guiWidth() - w) / 2;
-            g.fill(x - PAD, bottom - 9 - 2 * PAD, x + w + PAD, bottom, BACK);
-            g.text(font, line, x, bottom - 9 - PAD, 0xFFFFFFFF, true);
+            List<FormattedCharSequence> lines = font.split(Kind.PROBLEM.marked(view.problem()), g.guiWidth() - 2 * (MARGIN + PAD));
+            int w = lines.stream().mapToInt(font::width).max().orElse(0), x = (g.guiWidth() - w) / 2, y = bottom - PAD - lines.size() * font.lineHeight;
+            g.fill(x - PAD, y - PAD, x + w + PAD, bottom, BACK);
+            for (FormattedCharSequence line : lines) {
+                g.text(font, line, (g.guiWidth() - font.width(line)) / 2, y, 0xFFFFFFFF, true);
+                y += font.lineHeight;
+            }
             return;
         }
         int n = Math.clamp((g.guiWidth() - 2 * MARGIN) / SHADE, 1, view.rungs().size()), from = Math.clamp(view.at() - n / 2, 0, view.rungs().size() - n);
