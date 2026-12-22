@@ -70,11 +70,16 @@ public final class BlockPainter {
 
     private static List<BakedQuad> model(BlockState state) {
         List<BlockStateModelPart> parts = new ArrayList<>();
-        ChromaStudioClient.platform.modelParts(Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state), state, RandomSource.create(42L), parts);
         List<BakedQuad> out = new ArrayList<>();
-        for (BlockStateModelPart part : parts) {
-            for (Direction side : Direction.values()) out.addAll(part.getQuads(side));
-            out.addAll(part.getQuads(null));
+        try {
+            ChromaStudioClient.platform.modelParts(Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state), state, RandomSource.create(42L), parts);
+            for (BlockStateModelPart part : parts) {
+                for (Direction side : Direction.values()) out.addAll(part.getQuads(side));
+                out.addAll(part.getQuads(null));
+            }
+        } catch (RuntimeException e) {
+            ChromaStudioClient.LOGGER.warn("Couldn't draw {} on a palette card", state, e);
+            return List.of();
         }
         return out;
     }

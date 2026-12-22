@@ -12,7 +12,7 @@ public final class CodeStrip {
     static final int MARK = 7, FEWEST_ROWS = 8, MOST_ROWS = 72;
     private static final int DATA_FROM = MARK + 1, DATA_TO = COLUMNS - MARK - 1, HEADER = 7;
     private static final double PARITY = 0.4, SMALLEST = 1.5;
-    private static final int DARK = 128;
+    private static final int DARK = 128, MOST_MARKS = 2000, MARKS_TRIED = 40, PAIRS_TRIED = 64;
 
     public record Grid(int rows, boolean[] dark) {
         public boolean at(int column, int row) { return dark[row * COLUMNS + column]; }
@@ -85,10 +85,13 @@ public final class CodeStrip {
         int[] light = new int[argb.length];
         for (int i = 0; i < light.length; i++) light[i] = ((argb[i] >> 16 & 0xFF) * 299 + (argb[i] >> 8 & 0xFF) * 587 + (argb[i] & 0xFF) * 114) / 1000;
         List<Mark> marks = marks(light, width, height);
-        for (Mark left : marks)
-            for (Mark right : marks) {
+        int tried = 0;
+        for (int i = 1; i < marks.size(); i++)
+            for (int j = 0; j < i; j++) {
+                Mark a = marks.get(i), b = marks.get(j), left = a.x < b.x ? a : b, right = a.x < b.x ? b : a;
                 double unit = (right.x - left.x) / (COLUMNS - MARK), guess = (left.unit + right.unit) / 2;
                 if (unit < SMALLEST || Math.abs(unit / guess - 1) > 0.15 || Math.abs(right.y - left.y) > 1.5 * unit) continue;
+                if (++tried > PAIRS_TRIED) return Optional.empty();
                 Optional<byte[]> read = read(light, width, height, left, right, unit);
                 if (read.isPresent()) return read;
             }
@@ -118,7 +121,7 @@ public final class CodeStrip {
         List<Integer> order = new ArrayList<>();
         for (int i = 0; i < out.size(); i++) order.add(i);
         order.sort((a, b) -> Integer.compare(hits.get(b), hits.get(a)));
-        return order.stream().limit(40).map(out::get).toList();
+        return order.stream().limit(MARKS_TRIED).map(out::get).toList();
     }
 
     private static double unit(int[] ends) {
@@ -145,7 +148,7 @@ public final class CodeStrip {
         double tall = unit(ends);
         if (tall == 0 || Math.abs(tall / unit - 1) > 0.4) return;
         Mark found = new Mark(x, (ends[0] + ends[5]) / 2.0, (unit + tall) / 2);
-        for (int i = 0; i < out.size(); i++) {
+        for (int i = out.size() - 1; i >= 0; i--) {
             Mark m = out.get(i);
             int n = hits.get(i);
             if (Math.abs(m.x - found.x) > unit || Math.abs(m.y - found.y) > unit) continue;
@@ -153,6 +156,7 @@ public final class CodeStrip {
             hits.set(i, n + 1);
             return;
         }
+        if (out.size() == MOST_MARKS) return;
         out.add(found);
         hits.add(1);
     }

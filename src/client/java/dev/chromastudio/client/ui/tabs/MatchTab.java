@@ -363,6 +363,7 @@ public final class MatchTab extends Tab {
     private void viewCycler(Flow flow, int w) {
         controls.cycler(flow.take(w), flow.y, w, null, List.of(View.values()), view, MatchTab::viewName, v -> {
             view = v;
+            if (v == View.MIXES) shown = null;
             build();
             search.request();
         }, tr("view.tip"));
@@ -667,6 +668,7 @@ public final class MatchTab extends Tab {
         Minecraft mc = Minecraft.getInstance();
         double contrast = Mixes.contrastAt(Viewing.pixelsPerBlock(PaletteBlocks.distance(), mc.options.fov().get()));
         WORKER.execute(() -> {
+            if (!search.current(run)) return;
             List<BlockIndex.Look> found;
             List<Mixes.Mix> mixed = List.of();
             double single = 0;

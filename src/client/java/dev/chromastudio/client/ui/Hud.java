@@ -118,14 +118,15 @@ public final class Hud {
             g.text(font, line, x, bottom - 9 - PAD, 0xFFFFFFFF, true);
             return;
         }
-        int n = view.rungs().size(), x = (g.guiWidth() - n * SHADE) / 2, y = bottom - SHADE - SHADE_BAR;
+        int n = Math.clamp((g.guiWidth() - 2 * MARGIN) / SHADE, 1, view.rungs().size()), from = Math.clamp(view.at() - n / 2, 0, view.rungs().size() - n);
+        int x = (g.guiWidth() - n * SHADE) / 2, y = bottom - SHADE - SHADE_BAR;
         g.fill(x - 2, y - 2, x + n * SHADE + 2, bottom + 2, BACK);
         for (int i = 0; i < n; i++) {
             int left = x + i * SHADE;
-            g.fill(left, y + SHADE, left + SHADE, bottom, 0xFF000000 | view.rungs().get(i).rgb());
-            Widgets.blockIcon(g, new ItemStack(view.rungs().get(i).item()), left + (SHADE - ICON) / 2, y + (SHADE - ICON) / 2);
+            g.fill(left, y + SHADE, left + SHADE, bottom, 0xFF000000 | view.rungs().get(from + i).rgb());
+            Widgets.blockIcon(g, new ItemStack(view.rungs().get(from + i).item()), left + (SHADE - ICON) / 2, y + (SHADE - ICON) / 2);
         }
-        if (view.at() >= 0) g.outline(x + view.at() * SHADE - 1, y - 1, SHADE + 2, SHADE + SHADE_BAR + 2, 0xFFFFFFFF);
+        if (view.at() >= 0) g.outline(x + (view.at() - from) * SHADE - 1, y - 1, SHADE + 2, SHADE + SHADE_BAR + 2, 0xFFFFFFFF);
     }
 
     public static void banner(GuiGraphicsExtractor g, Component line1, Component line2) {

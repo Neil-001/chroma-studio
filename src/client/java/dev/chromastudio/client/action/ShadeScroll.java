@@ -22,6 +22,7 @@ import java.util.Optional;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.BlockItem;
@@ -40,11 +41,12 @@ public final class ShadeScroll {
 
     public record View(List<Rung> rungs, int at, @Nullable Component problem) {}
 
-    private record Source(int build, ShadeScrollMode mode, @Nullable Palette palette, int entries, int slot, List<Object> choices) {}
+    private record Source(int build, ShadeScrollMode mode, @Nullable Palette palette, int entries, int slot, List<Object> choices, Optional<Component> refusal) {}
 
     private static List<Rung> rungs = List.of();
     private static @Nullable Source source;
     private static @Nullable Component problem;
+    private static @Nullable Item shadeless;
     private static int at = -1;
     private static boolean unsent;
     private static long trustedUntil, shownUntil;
@@ -92,7 +94,7 @@ public final class ShadeScroll {
         unsent = false;
         LocalPlayer player = player();
         int slot = player.getInventory().getSelectedSlot();
-        if (source == null || slot != source.slot) return;
+        if (source == null || slot != source.slot || refusal(player.getInventory().getItem(slot)).isPresent()) return;
         Item item = rungs.get(at).item;
         int count = Math.clamp(player.getInventory().getItem(slot).getCount(), 1, item.getDefaultMaxStackSize());
         boolean byCommand = !player.hasInfiniteMaterials();
@@ -109,9 +111,12 @@ public final class ShadeScroll {
         int slot = player.getInventory().getSelectedSlot();
         ShadeScrollMode mode = ModSettings.shadeScroll;
         Palette palette = mode == ShadeScrollMode.PALETTE ? PaletteStore.get().selected() : null;
-        Source now = new Source(BlockIndex.get().version(), mode, palette, palette == null ? 0 : palette.entries.hashCode(), slot, choices(PaletteBlocks.scale()));
-        Item inHand = player.getInventory().getItem(slot).getItem();
+        ItemStack stack = player.getInventory().getItem(slot);
+        Source now = new Source(BlockIndex.get().version(), mode, palette, palette == null ? 0 : palette.entries.hashCode(), slot, choices(PaletteBlocks.scale()),
+                Give.whyNot().or(() -> refusal(stack)));
+        Item inHand = stack.getItem();
         int found = rungOf(inHand);
+        if (now.equals(source) && inHand == shadeless) return;
         if (now.equals(source) && problem == null && (found >= 0 || Util.getMillis() < trustedUntil)) {
             if (Util.getMillis() >= trustedUntil) at = found;
             return;
@@ -120,12 +125,25 @@ public final class ShadeScroll {
         rungs = List.of();
         at = -1;
         trustedUntil = 0;
-        problem = Give.whyNot().orElse(null);
+        shadeless = null;
+        problem = now.refusal.orElse(null);
         if (problem != null) return;
-        if (!BlockIndex.get().ready()) problem = Component.translatable("palettes.chromastudio.index_building");
-        else if (mode == ShadeScrollMode.PALETTE) fromPalette(palette, inHand);
+        if (!BlockIndex.get().ready()) {
+            problem = Component.translatable("palettes.chromastudio.index_building");
+            return;
+        }
+        if (mode == ShadeScrollMode.PALETTE) fromPalette(palette, inHand);
         else fromShades(inHand);
+        if (problem != null) shadeless = inHand;
     }
+
+    private static Optional<Component> refusal(ItemStack held) {
+        if (held.isEmpty() || plainBlock(held.getItem(), held.getComponentsPatch())) return Optional.empty();
+        if (!(held.getItem() instanceof BlockItem)) return Optional.of(Component.translatable("shades.chromastudio.no_block"));
+        return Optional.of(Component.translatable("shades.chromastudio.keeps", held.getHoverName()));
+    }
+
+    static boolean plainBlock(Item item, DataComponentPatch own) { return item instanceof BlockItem && own.isEmpty(); }
 
     private static int rungOf(Item item) {
         for (int i = rungs.size() - 1; i >= 0; i--) if (rungs.get(i).item == item) return i;

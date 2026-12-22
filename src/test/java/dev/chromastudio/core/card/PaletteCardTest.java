@@ -3,6 +3,7 @@ package dev.chromastudio.core.card;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTimeout;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.chromastudio.core.palette.Palette;
@@ -14,6 +15,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -108,6 +110,17 @@ class PaletteCardTest {
         g.fillRect(600, 0, 40, card.getHeight());
         g.dispose();
         assertTrue(PaletteCard.read(card).isPresent(), "a patch over the code is repaired");
+    }
+
+    @Test
+    void aPictureFullOfCornerMarksIsGivenUpOn() {
+        BufferedImage image = new BufferedImage(3000, 3000, BufferedImage.TYPE_INT_RGB);
+        for (int y = 0; y < 3000; y++)
+            for (int x = 0; x < 3000; x++) {
+                int column = x / 2 % 8, row = y / 2 % 8, ring = Math.max(Math.abs(column - 3), Math.abs(row - 3));
+                image.setRGB(x, y, column < 7 && row < 7 && ring != 2 ? 0 : 0xFFFFFF);
+            }
+        assertFalse(assertTimeout(Duration.ofSeconds(8), () -> PaletteCard.read(image)).isPresent());
     }
 
     @Test

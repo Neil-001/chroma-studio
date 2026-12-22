@@ -1,6 +1,7 @@
 package dev.chromastudio.client.action;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -20,8 +21,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.Block;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -118,6 +124,16 @@ class ShadeScrollTest {
             assertNotEquals(before, ShadeScroll.choices(Scale.T8));
         }
         assertNotEquals(ShadeScroll.choices(Scale.T8), ShadeScroll.choices(Scale.T1), "looking from further away");
+    }
+
+    @Test
+    void itemsThatWouldLoseSomethingAreLeftAlone() {
+        DataComponentPatch filled = DataComponentPatch.builder().set(DataComponents.CONTAINER, ItemContainerContents.EMPTY).build(),
+                named = DataComponentPatch.builder().set(DataComponents.CUSTOM_NAME, Component.literal("Keystone")).build();
+        assertTrue(ShadeScroll.plainBlock(Items.SHULKER_BOX, DataComponentPatch.EMPTY));
+        assertFalse(ShadeScroll.plainBlock(Items.SHULKER_BOX, filled));
+        assertFalse(ShadeScroll.plainBlock(Items.STONE, named));
+        assertFalse(ShadeScroll.plainBlock(Items.DIAMOND_PICKAXE, DataComponentPatch.EMPTY));
     }
 
     @Test

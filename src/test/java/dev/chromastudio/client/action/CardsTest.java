@@ -11,6 +11,7 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -28,6 +29,13 @@ class CardsTest {
         assertArrayEquals(before, Files.readAllBytes(first));
         assertNull(Cards.read(first), "a plain picture holds no palette");
         assertThrows(IOException.class, () -> Cards.read(folder.resolve("chroma-castle-palette-2.png")));
+    }
+
+    @Test
+    void aHugePictureIsRefusedBeforeItIsRead() throws IOException {
+        Path file = dir.resolve("huge.png");
+        ImageIO.write(new BufferedImage(5000, 5000, BufferedImage.TYPE_BYTE_BINARY), "png", file.toFile());
+        assertThrows(Cards.TooBigException.class, () -> Cards.read(file));
     }
 
     @Test

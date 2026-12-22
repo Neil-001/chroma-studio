@@ -61,6 +61,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.DoubleConsumer;
 import java.util.function.Function;
@@ -95,6 +96,12 @@ import org.jspecify.annotations.Nullable;
 
 final class PaletteDialogs {
     private PaletteDialogs() {}
+
+    private static final ExecutorService READER = Executors.newSingleThreadExecutor(task -> {
+        Thread t = new Thread(task, "Chroma Studio image");
+        t.setDaemon(true);
+        return t;
+    });
 
     private static MutableComponent tr(String key, Object... args) { return Component.translatable(key, args); }
 
@@ -372,7 +379,8 @@ final class PaletteDialogs {
         private @Nullable Component problem;
         private Component message = Component.empty();
         private int messageColour = Theme.DIM;
-        private boolean refocus;
+        private boolean refocus, reading;
+        private final AtomicInteger generation = new AtomicInteger();
         private Button go;
 
         Import(@Nullable Path file, Consumer<Palette> done) {
@@ -459,22 +467,45 @@ final class PaletteDialogs {
                     say(tr("palettes.chromastudio.import.file"), Theme.DIM);
                     return;
                 }
-                Palette p = Cards.read(file);
-                if (p != null) {
-                    ready(p);
-                    return;
-                }
-                problem = tr("palettes.chromastudio.import.no_card");
+                int run = generation.get();
+                reading = true;
+                problem = tr("palettes.chromastudio.image.reading");
+                say(problem, Theme.DIM);
+                READER.execute(() -> {
+                    if (run != generation.get()) return;
+                    Palette found = null;
+                    String why = "palettes.chromastudio.import.no_card";
+                    try {
+                        found = Cards.read(file);
+                    } catch (Cards.TooBigException _) {
+                        why = "palettes.chromastudio.import.big_picture";
+                    } catch (IOException | RuntimeException _) {
+                        why = "palettes.chromastudio.import.bad_picture";
+                    }
+                    Palette read = found;
+                    String failure = why;
+                    Minecraft.getInstance().execute(() -> {
+                        if (run == generation.get()) finish(read, failure);
+                    });
+                });
             } catch (InvalidPathException _) {
                 problem = tr("palettes.chromastudio.import.unknown", ShareString.PREFIX);
-            } catch (IOException _) {
-                problem = tr("palettes.chromastudio.import.bad_picture");
+                say(problem, Theme.BAD);
             }
-            say(problem, Theme.BAD);
+        }
+
+        private void finish(@Nullable Palette read, String failure) {
+            reading = false;
+            problem = read == null ? tr(failure) : null;
+            if (read != null) ready(read);
+            else say(problem, Theme.BAD);
+            allow(problem);
         }
 
         private void preview() {
             String s = text.strip();
+            generation.incrementAndGet();
+            reading = false;
             shared = null;
             problem = null;
             if (s.isEmpty()) say(tr("palettes.chromastudio.import.help"), Theme.DIM);
@@ -495,7 +526,10 @@ final class PaletteDialogs {
                 problem = tr("palettes.chromastudio.import.unknown", ShareString.PREFIX);
                 say(problem, Theme.FAIR);
             }
-            Component why = s.isEmpty() ? tr("palettes.chromastudio.import.empty") : problem;
+            allow(s.isEmpty() ? tr("palettes.chromastudio.import.empty") : problem);
+        }
+
+        private void allow(@Nullable Component why) {
             go.active = why == null;
             go.setTooltip(why == null ? null : Tooltip.create(why));
         }
@@ -507,6 +541,7 @@ final class PaletteDialogs {
                 say(tr("palettes.chromastudio.import.empty"), Theme.FAIR);
                 return true;
             }
+            if (reading) return true;
             if (problem != null) {
                 say(problem, Theme.BAD);
                 return true;
@@ -897,12 +932,6 @@ final class PaletteDialogs {
     static final class Image extends Dialog {
         private static final int DEFAULT_COUNT = 6, MIN_COUNT = 2, MAX_COUNT = 32, DEBOUNCE_TICKS = 8, THUMB_W = 80, THUMB_H = 60, LIST_ROW = 17,
                 PREVIEW_H = 134, STRIP_H = 8;
-        private static final ExecutorService READER = Executors.newSingleThreadExecutor(task -> {
-            Thread t = new Thread(task, "Chroma Studio image");
-            t.setDaemon(true);
-            return t;
-        });
-
         private enum State { EMPTY, NO_DIALOG, READING, MISSING, UNREADABLE, TRANSPARENT, NO_BLOCKS, READY }
 
         private record Outcome(ImageImport.@Nullable Sample sample, List<Color> colours, State failure) {}

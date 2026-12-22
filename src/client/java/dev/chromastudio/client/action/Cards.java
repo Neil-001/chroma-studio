@@ -24,10 +24,14 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
@@ -36,7 +40,11 @@ public final class Cards {
     private Cards() {}
 
     private static final double YAW = -28, PITCH = 20, WALL_YAW = -12, WALL_PITCH = 6;
-    private static final int UNKNOWN = 0xFF2A2E35;
+    private static final int UNKNOWN = 0xFF2A2E35, MOST_PIXELS = 16_000_000;
+
+    public static final class TooBigException extends IOException {
+        private static final long serialVersionUID = 1L;
+    }
 
     public static Optional<BufferedImage> draw(Palette p, int[] shares) {
         PaletteBlocks.keepColours(p);
@@ -94,9 +102,18 @@ public final class Cards {
     }
 
     public static @Nullable Palette read(Path file) throws IOException {
-        BufferedImage image = ImageIO.read(file.toFile());
-        if (image == null) throw new IOException(file.getFileName() + " isn't a picture this game can read");
-        return PaletteCard.read(image).orElse(null);
+        try (ImageInputStream in = ImageIO.createImageInputStream(file.toFile())) {
+            Iterator<ImageReader> readers = in == null ? Collections.emptyIterator() : ImageIO.getImageReaders(in);
+            if (!readers.hasNext()) throw new IOException(file.getFileName() + " isn't a picture this game can read");
+            ImageReader reader = readers.next();
+            try {
+                reader.setInput(in, true, true);
+                if ((long) reader.getWidth(0) * reader.getHeight(0) > MOST_PIXELS) throw new TooBigException();
+                return PaletteCard.read(reader.read(0)).orElse(null);
+            } finally {
+                reader.dispose();
+            }
+        }
     }
 
     private static String tr(String key, Object... args) { return Component.translatable(key, args).getString(); }
