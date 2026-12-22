@@ -16,7 +16,7 @@ import java.util.Set;
 public final class Gradient {
     public static final int NEAREST = 16;
     static final int REACH = 40, BEAM = 300;
-    static final double STEP_WEIGHT = 0.25, TEXTURE_WEIGHT = 0.5, SAME_LOOK = 0.006;
+    static final double STEP_WEIGHT = 0.25, TEXTURE_WEIGHT = 0.5, SAME_LOOK = 0.006, HUE_WEIGHT = 1.5;
 
     public record Candidate(Object key, Distribution distribution, double spread) {}
 
@@ -74,7 +74,7 @@ public final class Gradient {
         for (int i = 0; i < n; i++) if (column[i] < 0) rows[free++] = i;
         for (int j = 0; j < m; j++) if (!taken[j]) columns[left++] = j;
         if (free > 0 && fit == GradientFit.SMOOTH) {
-            column = smooth(ideal, candidates, colour, metric.justNoticeable(), column, columns, left);
+            column = smooth(ideal, candidates, metric, column, columns, left);
         } else if (free > 0) {
             double[][] open = new double[free][left];
             for (int i = 0; i < free; i++) {
@@ -111,28 +111,37 @@ public final class Gradient {
 
     private record Path(Path before, int column, double cost) {}
 
-    private static int[] smooth(List<Oklch> ideal, List<Candidate> candidates, double[][] colour, double unit, int[] pinned, int[] open, int left) {
+    private static int[] smooth(List<Oklch> ideal, List<Candidate> candidates, Metric metric, int[] pinned, int[] open, int left) {
         int n = ideal.size();
         double lab = Metric.OKLAB.justNoticeable();
         Oklab[] want = new Oklab[n], look = new Oklab[candidates.size()];
-        for (int i = 0; i < n; i++) want[i] = Color.ofOklch(ideal.get(i)).oklab();
-        for (int j = 0; j < look.length; j++) look[j] = candidates.get(j).distribution().mean().oklab();
+        double[] speckle = new double[look.length];
+        double[][] cost = new double[n][look.length];
+        for (int j = 0; j < look.length; j++) {
+            look[j] = candidates.get(j).distribution().mean().oklab();
+            speckle[j] = speckle(candidates.get(j).distribution(), look[j]) / lab;
+        }
+        for (int i = 0; i < n; i++) {
+            Color target = Color.ofOklch(ideal.get(i));
+            want[i] = target.oklab();
+            for (int j = 0; j < look.length; j++) cost[i][j] = metric.distance(target, candidates.get(j).distribution().mean()) / metric.justNoticeable() * hueShare(want[i], look[j]) + speckle[j];
+        }
 
         List<Path> paths = List.of(new Path(null, -1, 0));
         for (int i = 0; i < n; i++) {
-            int[] reach = pinned[i] >= 0 ? new int[] {pinned[i]} : nearest(colour[i], open, left, Math.max(REACH, n));
+            int[] reach = pinned[i] >= 0 ? new int[] {pinned[i]} : nearest(cost[i], open, left, Math.max(REACH, n));
             List<Path> next = new ArrayList<>(paths.size() * reach.length);
             for (boolean strict = true; next.isEmpty(); strict = false) {
                 for (Path path : paths) {
                     for (int j : reach) {
                         if (repeats(path, j, look, strict)) continue;
-                        double cost = square(colour[i][j] / unit);
+                        double total = square(cost[i][j]);
                         if (path.before != null) {
                             int from = path.column;
-                            cost += STEP_WEIGHT * square(uneven(look[from], look[j], want[i - 1], want[i]) / lab)
+                            total += STEP_WEIGHT * square(uneven(look[from], look[j], want[i - 1], want[i]) / lab)
                                     + TEXTURE_WEIGHT * square((candidates.get(j).spread() - candidates.get(from).spread()) / lab);
                         }
-                        next.add(new Path(path, j, path.cost + cost));
+                        next.add(new Path(path, j, path.cost + total));
                     }
                 }
                 if (!strict && next.isEmpty()) throw new IllegalStateException("No block is left for step " + i);
@@ -144,6 +153,20 @@ public final class Gradient {
         Path at = paths.getFirst();
         for (int i = n - 1; i >= 0; i--, at = at.before) out[i] = at.column;
         return out;
+    }
+
+    private static double hueShare(Oklab a, Oklab b) {
+        double l = a.l() - b.l(), hue = square(a.a() - b.a()) + square(a.b() - b.b()), all = l * l + hue;
+        return all == 0 ? 1 : Math.sqrt((l * l + HUE_WEIGHT * HUE_WEIGHT * hue) / all);
+    }
+
+    private static double speckle(Distribution d, Oklab mean) {
+        double sum = 0;
+        for (int i = 0; i < d.colours().size(); i++) {
+            Oklab c = d.colours().get(i).oklab();
+            sum += d.weights().get(i) * (square(c.a() - mean.a()) + square(c.b() - mean.b()));
+        }
+        return Math.sqrt(sum);
     }
 
     private static boolean repeats(Path path, int j, Oklab[] look, boolean strict) {

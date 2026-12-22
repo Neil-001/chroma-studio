@@ -336,4 +336,30 @@ class GradientTest {
             }
         }
     }
+
+    private static Candidate textured(String key, double spread, Object... shades) {
+        List<Color> colours = new ArrayList<>();
+        List<Double> weights = new ArrayList<>();
+        for (int i = 0; i < shades.length; i += 2) {
+            colours.add(Color.ofRgb((int) shades[i]));
+            weights.add((double) shades[i + 1]);
+        }
+        return new Candidate(key, Distribution.of(colours, weights), spread);
+    }
+
+    @Test
+    void aSmoothGradientKeepsItsHueWhereOnlyTexturedBlocksHaveIt() {
+        List<Oklch> ideal = List.of(Color.ofRgb(0x35656B).oklch());
+        Candidate planks = textured("warped_planks", 0.094, 0x347E7A, 0.4375, 0x23524A, 0.21875, 0x255F59, 0.1875, 0x2C6A65, 0.15625);
+        Candidate grey = textured("cyan_terracotta", 0.007, 0x575B5B, 1.0);
+        assertEquals(List.of("cyan_terracotta"), keys(Gradient.solve(ideal, List.of(grey, planks), Metric.OKLAB, GradientFit.CLOSEST, Map.of())));
+        assertEquals(List.of("warped_planks"), keys(Gradient.solve(ideal, List.of(grey, planks), Metric.OKLAB, GradientFit.SMOOTH, Map.of())));
+    }
+
+    @Test
+    void aSmoothGradientAvoidsSpeckledColours() {
+        List<Oklch> ideal = List.of(grey(0.6));
+        Candidate speckled = textured("speckled", 0.05, 0xC05050, 0.5, 0x50A0A0, 0.5), plain = flat("plain", grey(0.63), 0.05);
+        assertEquals(List.of("plain"), keys(Gradient.solve(ideal, List.of(speckled, plain), Metric.OKLAB, GradientFit.SMOOTH, Map.of())));
+    }
 }
