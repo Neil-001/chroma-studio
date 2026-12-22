@@ -64,7 +64,7 @@ public final class ModSettings {
     public static int gradientSteps = 9;
     public static String easing = "SMOOTH";
     public static String hueArc = "SHORTEST";
-    public static boolean spreadMatching = false;
+    public static String gradientFit = "SMOOTH";
 
     public static int generateCount = 6;
     public static int captureCount = 12;
@@ -102,7 +102,7 @@ public final class ModSettings {
                 "filterFullCube", "filterSolid", "filterOpaque", "filterSurvival", "carefulPicks", "showDeltaE"));
         GROUPS.put("index", List.of("technicalBlocks", "statesSeparately", "statesCap", "animatedAveraging", "cacheFolder", "rebuildOnReload"));
         GROUPS.put("biome", List.of("biomeMode", "biome"));
-        GROUPS.put("gradient", List.of("gradientSteps", "easing", "hueArc", "spreadMatching"));
+        GROUPS.put("gradient", List.of("gradientSteps", "easing", "hueArc", "gradientFit"));
         GROUPS.put("palettes", List.of("generateCount", "captureCount", "hotbarOverflowMode", "dioramaPerspective", "exportFolder", "defaultLayout", "patchSize", "exportGap"));
         GROUPS.put("tooltips", List.of("tooltipMode", "tooltipSwatch", "tooltipHex", "tooltipKind", "tooltipBadge", "tooltipDeltaE", "readoutSeconds"));
         GROUPS.put("integrations", List.of("litematicaPlacement", "hotbarAxiom", "brushPalette", "brushMode", "brushFrom", "brushMatch",
@@ -126,6 +126,7 @@ public final class ModSettings {
         NAMES.put("metric", List.of("OKLAB", "CIEDE2000", "CIE76", "SRGB", "MAP_COLOR"));
         NAMES.put("easing", List.of("LINEAR", "SMOOTH", "EASE_IN", "EASE_OUT"));
         NAMES.put("hueArc", List.of("SHORTEST", "LONGEST"));
+        NAMES.put("gradientFit", List.of("SMOOTH", "CLOSEST", "TEXTURE"));
         NAMES.put("brushMode", List.of("SCATTER", "RECOLOUR"));
         NAMES.put("brushMatch", List.of("SHADING", "CLOSEST"));
         SHAPES.put("startTab", Pattern.compile("[a-z0-9_]{1,64}"));
@@ -295,6 +296,7 @@ public final class ModSettings {
         }
         if (!o.has("hotbarOverflowMode") && o.get("hotbarOverflow") instanceof JsonPrimitive old && old.isBoolean())
             hotbarOverflowMode = old.getAsBoolean() ? OverflowMode.ALWAYS : OverflowMode.NEVER;
+        if (!o.has("gradientFit") && o.get("spreadMatching") instanceof JsonPrimitive old && old.isBoolean() && old.getAsBoolean()) gradientFit = "TEXTURE";
         return true;
     }
 

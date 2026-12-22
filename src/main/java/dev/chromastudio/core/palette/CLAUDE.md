@@ -30,6 +30,8 @@
 
 ## Gradients and sampling
 
+- `Gradient.smooth` scores a pair of neighbours, so the assignment solver can't do it and a beam search does. `STEP_WEIGHT` was chosen by eye on textured ramps. From 0.5 it trades hue for evenness and teal ramps go grey.
+- `StoredGradient.fit` is blank in files from 1.3 and earlier, which had only `spread`. Both are written so those versions can still read a new file.
 - `Gradient` can restrict each of n steps to its n nearest candidates without losing an optimum. At least one is free whenever a step has a farther block. Keep the sort stable so tied costs preserve input order.
 - `GradientLine.STRAIGHTEN` lets clicks on different corners of a tower make level bands without cutting off the ends. `EDGE` prevents rounding from excluding centres on the boundary.
 - `GradientLine.dither` uses blue noise to avoid random clumps and shifts each tile to avoid repeating patterns.

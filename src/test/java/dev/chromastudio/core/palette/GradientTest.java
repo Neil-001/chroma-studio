@@ -288,4 +288,52 @@ class GradientTest {
         assertEquals(distance(grey(0.50), grey(0.30 + 0.02 * 8)), options.getLast().deltaE(), 1e-12);
         assertEquals(18, Gradient.closest(grey(0.50), candidates, Metric.OKLAB, Set.of("c9", "c12"), 100).size());
     }
+
+    private static Candidate shade(String key, double l, double c, double h) { return flat(key, new Oklch(l, c, h), 0); }
+
+    private static double roughness(List<Oklch> ideal, Result result) {
+        double worst = 0;
+        for (int i = 1; i < ideal.size(); i++) {
+            var from = result.steps().get(i - 1).distribution().mean().oklab();
+            var to = result.steps().get(i).distribution().mean().oklab();
+            worst = Math.max(worst, Gradient.uneven(from, to, Color.ofOklch(ideal.get(i - 1)).oklab(), Color.ofOklch(ideal.get(i)).oklab()));
+        }
+        return worst;
+    }
+
+    @Test
+    void aSmoothGradientPassesOverABlockThatStandsOut() {
+        List<Oklch> ideal = List.of(grey(0.3), grey(0.4), grey(0.5), grey(0.6), grey(0.7));
+        List<Candidate> all = List.of(shade("a", 0.33, 0, 0), shade("b", 0.43, 0, 0), shade("c", 0.53, 0, 0), shade("d", 0.63, 0, 0), shade("e", 0.73, 0, 0),
+                shade("yellow", 0.5, 0.028, 100));
+        Result closest = Gradient.solve(ideal, all, Metric.OKLAB, GradientFit.CLOSEST, Map.of()), smooth = Gradient.solve(ideal, all, Metric.OKLAB, GradientFit.SMOOTH, Map.of());
+        assertEquals(List.of("a", "b", "yellow", "d", "e"), keys(closest));
+        assertEquals(List.of("a", "b", "c", "d", "e"), keys(smooth));
+        assertTrue(roughness(ideal, smooth) < roughness(ideal, closest));
+    }
+
+    @Test
+    void aSmoothGradientUsesEachLookOnceWhileItCan() {
+        List<Oklch> ideal = List.of(grey(0.5), grey(0.52), grey(0.54));
+        List<Candidate> twins = List.of(shade("stone", 0.5, 0, 0), shade("twin", 0.501, 0, 0), shade("andesite", 0.53, 0, 0), shade("tuff", 0.56, 0, 0));
+        List<Object> chosen = keys(Gradient.solve(ideal, twins, Metric.OKLAB, GradientFit.SMOOTH, Map.of()));
+        assertEquals(Set.of("andesite", "tuff"), new HashSet<>(chosen.subList(1, 3)));
+        assertEquals(3, new HashSet<>(keys(Gradient.solve(ideal, twins.subList(0, 3), Metric.OKLAB, GradientFit.SMOOTH, Map.of()))).size(), "twins fill in when nothing else is left");
+    }
+
+    @Test
+    void aSmoothGradientKeepsPinsAndEveryStepDifferent() {
+        List<Oklch> ideal = new ArrayList<>();
+        for (int i = 0; i < 32; i++) ideal.add(new Oklch(0.2 + i * 0.02, 0.05, 40 + i * 6));
+        for (Metric metric : Metric.values()) {
+            for (int count : List.of(32, 33, 60, 400)) {
+                List<Candidate> all = randomCandidates(count, count);
+                Result r = Gradient.solve(ideal, all, metric, GradientFit.SMOOTH, Map.of(3, 7, 31, 0));
+                assertEquals(32, new HashSet<>(keys(r)).size(), metric + " from " + count);
+                assertEquals(7, keys(r).get(3));
+                assertEquals(0, keys(r).get(31));
+                assertEquals(keys(r), keys(Gradient.solve(ideal, all, metric, GradientFit.SMOOTH, Map.of(3, 7, 31, 0))));
+            }
+        }
+    }
 }

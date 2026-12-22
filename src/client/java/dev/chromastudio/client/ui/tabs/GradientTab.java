@@ -34,6 +34,7 @@ import dev.chromastudio.core.color.TextureStats;
 import dev.chromastudio.core.export.Layout;
 import dev.chromastudio.core.palette.Easing;
 import dev.chromastudio.core.palette.Gradient;
+import dev.chromastudio.core.palette.GradientFit;
 import dev.chromastudio.core.palette.HueArc;
 import dev.chromastudio.core.palette.Palette;
 import dev.chromastudio.core.palette.PaletteEntry;
@@ -61,7 +62,6 @@ import net.minecraft.client.gui.screens.inventory.tooltip.BelowOrAboveWidgetTool
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.BlockItem;
@@ -80,7 +80,7 @@ public final class GradientTab extends PanelTab {
     private static int steps = ModSettings.gradientSteps;
     private static Easing easing = named(Easing.class, ModSettings.easing, Easing.SMOOTH);
     private static HueArc arc = named(HueArc.class, ModSettings.hueArc, HueArc.SHORTEST);
-    private static boolean spread = ModSettings.spreadMatching;
+    private static GradientFit fit = named(GradientFit.class, ModSettings.gradientFit, GradientFit.SMOOTH);
     private static String hex = "";
     private static final Map<Integer, Entry> PINS = new HashMap<>();
     private static Object pinsFor;
@@ -171,17 +171,18 @@ public final class GradientTab extends PanelTab {
 
         int left = b.x() + PAD, right = b.right() - PAD, x = left, y = b.y() + PAD;
         Component add = tr("gradient.chromastudio.stop.add"), hand = tr("colour.chromastudio.in_hand"), stepsLabel = tr("gradient.chromastudio.steps");
-        Component easingLabel = tr("gradient.chromastudio.easing"), arcLabel = tr("gradient.chromastudio.arc"), spreadLabel = tr("gradient.chromastudio.spread");
+        Component easingLabel = tr("gradient.chromastudio.easing"), arcLabel = tr("gradient.chromastudio.arc"), fitLabel = tr("gradient.chromastudio.fit");
         List<Component> easings = List.of(Easing.values()).stream().map(GradientTab::option).toList(), arcs = List.of(HueArc.values()).stream().map(GradientTab::option).toList();
         List<String> kinds = new ArrayList<>(List.of(ALL_KINDS));
         for (Kind k : Kind.values()) kinds.add(k.name());
         int addW = Widgets.buttonWidth(add), handW = Widgets.buttonWidth(hand), colon = Widgets.tw(": ");
-        int spreadW = Widgets.tw(spreadLabel) + colon + Math.max(Widgets.tw(CommonComponents.OPTION_ON), Widgets.tw(CommonComponents.OPTION_OFF)) + 10;
         int others = MatchState.filters().besidesKind();
         Component more = others == 0 ? tr("match.chromastudio.filter.more") : tr("gradient.chromastudio.filters.more", others);
         int moreW = Chip.width(more), kindW = widest(kinds.stream().map(GradientTab::kindName).toList());
         int easingW = widest(easings) + Widgets.tw(easingLabel) + colon, arcW = widest(arcs) + Widgets.tw(arcLabel) + colon;
-        int settingsW = Widgets.tw(stepsLabel) + 4 + 38 + GAP + easingW + GAP + arcW + GAP + spreadW;
+        List<Component> fits = List.of(GradientFit.values()).stream().map(GradientTab::option).toList();
+        int fitW = widest(fits) + Widgets.tw(fitLabel) + colon;
+        int settingsW = Widgets.tw(stepsLabel) + 4 + 38 + GAP + easingW + GAP + arcW + GAP + fitW;
         int stopsW = MAX_STOPS * (CHIP + 1) + 2 * (14 + GAP) + GAP + 48 + GAP + addW + GAP + handW;
         boolean named = settingsW + GAP + kindW + GAP + moreW <= right - left;
         boolean filtersUp = !named && settingsW <= right - left && stopsW + GAP + kindW + GAP + moreW <= right - left;
@@ -244,8 +245,9 @@ public final class GradientTab extends PanelTab {
         w = named ? arcW : widest(arcs);
         widgets.cycler(x, y, w, named ? arcLabel : null, List.of(HueArc.values()), arc, GradientTab::option, v -> { arc = v; solve(); }, tr("gradient.chromastudio.arc.tip"));
         x += w + GAP;
-        widgets.toggle(x, y, spreadW, spreadLabel, spread, v -> { spread = v; solve(); }, tr("gradient.chromastudio.spread.tip"));
-        x += spreadW + GAP;
+        w = named ? fitW : widest(fits);
+        widgets.cycler(x, y, w, named ? fitLabel : null, List.of(GradientFit.values()), fit, GradientTab::option, v -> { fit = v; solve(); }, tr("gradient.chromastudio.fit.tip"));
+        x += w + GAP;
         if (!filtersUp) filterButtons(x, y, Math.min(kindW, right - x - GAP - moreW), kinds, more);
 
         actions = AxiomBridge.isPresent() ? ACTIONS : ACTIONS.stream().filter(a -> !a.equals("axiom")).toList();
@@ -371,7 +373,7 @@ public final class GradientTab extends PanelTab {
         List<StoredGradient.Step> blocks = new ArrayList<>();
         for (Step s : result) blocks.add(new StoredGradient.Step(s.ideal.rgb(), PaletteBlocks.of(s.entry), s.pinned));
         Kind kind = MatchState.filters().kind;
-        return new StoredGradient(name, stops, steps, easing.name(), arc.name(), spread, kind == null ? "" : kind.name(), blocks);
+        return new StoredGradient(name, stops, steps, easing.name(), arc.name(), fit == GradientFit.TEXTURE, kind == null ? "" : kind.name(), blocks, fit.name());
     }
 
     private void load(StoredGradient g) {
@@ -435,7 +437,7 @@ public final class GradientTab extends PanelTab {
         steps = g.steps();
         easing = named(Easing.class, g.easing(), easing);
         arc = named(HueArc.class, g.arc(), arc);
-        spread = g.spread();
+        fit = named(GradientFit.class, g.fit(), fit);
         MatchFilters filters = MatchState.filters();
         Kind kind = g.kind().isEmpty() ? null : named(Kind.class, g.kind(), filters.kind);
         if (kind != filters.kind) {
@@ -489,7 +491,7 @@ public final class GradientTab extends PanelTab {
             fail(tr("gradient.chromastudio.too_few", candidates.size(), steps));
             return;
         }
-        boolean matchSpread = spread;
+        GradientFit asked = fit;
         Map<Integer, String> pins = new HashMap<>();
         PINS.forEach((step, entry) -> pins.put(step, entry.id()));
         solving = true;
@@ -498,7 +500,7 @@ public final class GradientTab extends PanelTab {
             List<Step> found = new ArrayList<>();
             double mean = 0;
             try {
-                Gradient.Result solved = Gradient.solve(ideal, candidates, metric, matchSpread, pins);
+                Gradient.Result solved = Gradient.solve(ideal, candidates, metric, asked, pins);
                 for (int i = 0; i < solved.steps().size(); i++) {
                     Gradient.Candidate c = solved.steps().get(i);
                     Color wanted = Color.ofOklch(solved.ideal().get(i));
@@ -555,7 +557,7 @@ public final class GradientTab extends PanelTab {
         rebuild();
     }
 
-    private static Object pinKey() { return List.of(List.copyOf(STOPS), steps, easing, arc, spread, inputs()); }
+    private static Object pinKey() { return List.of(List.copyOf(STOPS), steps, easing, arc, fit, inputs()); }
 
     private void openSwap(int step) {
         if (solving) return;

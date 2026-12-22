@@ -3,6 +3,7 @@ package dev.chromastudio.core.palette;
 import dev.chromastudio.core.color.Color;
 import dev.chromastudio.core.color.Distribution;
 import dev.chromastudio.core.color.Metric;
+import dev.chromastudio.core.color.Oklab;
 import dev.chromastudio.core.color.Oklch;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -14,6 +15,8 @@ import java.util.Set;
 
 public final class Gradient {
     public static final int NEAREST = 16;
+    static final int REACH = 40, BEAM = 300;
+    static final double STEP_WEIGHT = 0.25, TEXTURE_WEIGHT = 0.5, SAME_LOOK = 0.006;
 
     public record Candidate(Object key, Distribution distribution, double spread) {}
 
@@ -28,6 +31,10 @@ public final class Gradient {
     }
 
     public static Result solve(List<Oklch> ideal, List<Candidate> all, Metric metric, boolean matchSpread, Map<Integer, ?> pinned) {
+        return solve(ideal, all, metric, matchSpread ? GradientFit.TEXTURE : GradientFit.CLOSEST, pinned);
+    }
+
+    public static Result solve(List<Oklch> ideal, List<Candidate> all, Metric metric, GradientFit fit, Map<Integer, ?> pinned) {
         List<Candidate> candidates = new ArrayList<>(all.size());
         Set<Object> keys = new HashSet<>();
         for (Candidate c : all) if (keys.add(c.key())) candidates.add(c);
@@ -41,7 +48,7 @@ public final class Gradient {
             for (int j = 0; j < m; j++) colour[i][j] = target.emd(candidates.get(j).distribution(), metric);
         }
         double[][] cost = colour;
-        if (matchSpread) {
+        if (fit == GradientFit.TEXTURE) {
             double target = (candidates.get(nearest(colour[0])).spread() + candidates.get(nearest(colour[n - 1])).spread()) / 2;
             cost = new double[n][m];
             for (int i = 0; i < n; i++) {
@@ -66,7 +73,9 @@ public final class Gradient {
         int free = 0, left = 0;
         for (int i = 0; i < n; i++) if (column[i] < 0) rows[free++] = i;
         for (int j = 0; j < m; j++) if (!taken[j]) columns[left++] = j;
-        if (free > 0) {
+        if (free > 0 && fit == GradientFit.SMOOTH) {
+            column = smooth(ideal, candidates, colour, metric.justNoticeable(), column, columns, left);
+        } else if (free > 0) {
             double[][] open = new double[free][left];
             for (int i = 0; i < free; i++) {
                 for (int j = 0; j < left; j++) open[i][j] = cost[rows[i]][columns[j]];
@@ -98,6 +107,61 @@ public final class Gradient {
         }
         options.sort((a, b) -> Double.compare(a.deltaE(), b.deltaE()));
         return List.copyOf(options.subList(0, Math.clamp(limit, 0, options.size())));
+    }
+
+    private record Path(Path before, int column, double cost) {}
+
+    private static int[] smooth(List<Oklch> ideal, List<Candidate> candidates, double[][] colour, double unit, int[] pinned, int[] open, int left) {
+        int n = ideal.size();
+        double lab = Metric.OKLAB.justNoticeable();
+        Oklab[] want = new Oklab[n], look = new Oklab[candidates.size()];
+        for (int i = 0; i < n; i++) want[i] = Color.ofOklch(ideal.get(i)).oklab();
+        for (int j = 0; j < look.length; j++) look[j] = candidates.get(j).distribution().mean().oklab();
+
+        List<Path> paths = List.of(new Path(null, -1, 0));
+        for (int i = 0; i < n; i++) {
+            int[] reach = pinned[i] >= 0 ? new int[] {pinned[i]} : nearest(colour[i], open, left, Math.max(REACH, n));
+            List<Path> next = new ArrayList<>(paths.size() * reach.length);
+            for (boolean strict = true; next.isEmpty(); strict = false) {
+                for (Path path : paths) {
+                    for (int j : reach) {
+                        if (repeats(path, j, look, strict)) continue;
+                        double cost = square(colour[i][j] / unit);
+                        if (path.before != null) {
+                            int from = path.column;
+                            cost += STEP_WEIGHT * square(uneven(look[from], look[j], want[i - 1], want[i]) / lab)
+                                    + TEXTURE_WEIGHT * square((candidates.get(j).spread() - candidates.get(from).spread()) / lab);
+                        }
+                        next.add(new Path(path, j, path.cost + cost));
+                    }
+                }
+                if (!strict && next.isEmpty()) throw new IllegalStateException("No block is left for step " + i);
+            }
+            next.sort((a, b) -> Double.compare(a.cost, b.cost));
+            paths = next.size() > BEAM ? new ArrayList<>(next.subList(0, BEAM)) : next;
+        }
+        int[] out = new int[n];
+        Path at = paths.getFirst();
+        for (int i = n - 1; i >= 0; i--, at = at.before) out[i] = at.column;
+        return out;
+    }
+
+    private static boolean repeats(Path path, int j, Oklab[] look, boolean strict) {
+        for (Path p = path; p.before != null; p = p.before) {
+            if (p.column == j || strict && look[p.column].distance(look[j]) < SAME_LOOK) return true;
+        }
+        return false;
+    }
+
+    static double uneven(Oklab from, Oklab to, Oklab wantFrom, Oklab wantTo) {
+        double l = to.l() - from.l() - wantTo.l() + wantFrom.l(), a = to.a() - from.a() - wantTo.a() + wantFrom.a(), b = to.b() - from.b() - wantTo.b() + wantFrom.b();
+        return Math.sqrt(l * l + a * a + b * b);
+    }
+
+    private static double square(double v) { return v * v; }
+
+    private static int[] nearest(double[] costs, int[] open, int left, int keep) {
+        return Arrays.stream(open, 0, left).boxed().sorted((a, b) -> Double.compare(costs[a], costs[b])).limit(keep).mapToInt(Integer::intValue).toArray();
     }
 
     private static int nearest(double[] costs) {

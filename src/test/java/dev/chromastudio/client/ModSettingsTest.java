@@ -159,6 +159,17 @@ class ModSettingsTest {
     }
 
     @Test
+    void theOldSpreadSettingBecomesAFit() {
+        assertEquals("SMOOTH", ModSettings.gradientFit);
+        assertTrue(ModSettings.read("{\"spreadMatching\": true}"));
+        assertEquals("TEXTURE", ModSettings.gradientFit);
+        assertTrue(ModSettings.read("{\"spreadMatching\": false}"));
+        assertEquals("SMOOTH", ModSettings.gradientFit);
+        assertTrue(ModSettings.read("{\"spreadMatching\": true, \"gradientFit\": \"CLOSEST\"}"));
+        assertEquals("CLOSEST", ModSettings.gradientFit);
+    }
+
+    @Test
     void aGroupResetsOnItsOwn() {
         change();
         ModSettings.reset("matching");

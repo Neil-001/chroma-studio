@@ -80,6 +80,7 @@ class LangTest {
         for (Layout l : Layout.values()) keys.add("option.chromastudio.layoutchoice." + l.name().toLowerCase(Locale.ROOT));
         keys.add("kind.chromastudio.all");
         for (Kind k : Kind.values()) keys.add("kind.chromastudio." + k.name().toLowerCase(Locale.ROOT));
+        for (GradientFit fit : GradientFit.values()) keys.add("option.chromastudio.gradientfit." + fit.name().toLowerCase(Locale.ROOT));
         for (Quirk quirk : Quirk.values()) {
             keys.add("quirk.chromastudio." + quirk.name().toLowerCase(Locale.ROOT));
             keys.add("quirk.chromastudio." + quirk.name().toLowerCase(Locale.ROOT) + ".tip");
