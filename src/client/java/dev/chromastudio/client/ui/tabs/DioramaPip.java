@@ -46,8 +46,9 @@ public final class DioramaPip {
         MultiBufferSource buffers = type -> gui.getBuffer(type == Sheets.translucentItemSheet() ? Sheets.translucentCullBlockSheet() : type);
         for (int i = 0; i < cells.length; i++) {
             if (cells[i] == null) continue;
+            int col = i % width, back = i / width % depth, row = i / (width * depth);
             pose.pushPose();
-            pose.translate(i % width, i / (width * depth), i / width % depth);
+            pose.translate(col, row, back);
             ChromaStudioClient.platform.renderBlock(cells[i], pose, buffers, FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
             pose.popPose();
         }
