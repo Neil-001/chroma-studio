@@ -1,3 +1,26 @@
+# 1.4.0
+
+Scroll the block in your hand through lighter and darker ones, mix two blocks to reach a colour that no single block has, and share a palette as a picture that others can import. Gradients step more evenly. The Match tab's filters now decide which blocks the whole mod picks from. They start on full blocks and leave out blocks that fall, change by themselves, or react to being used, powered or touched. This release is for Minecraft 26.2 on Fabric and NeoForge.
+
+## Features
+
+- Hold Z and scroll to swap the block in your hand for a lighter or darker one, or for the next block of the selected palette. Settings has the size of a step, and turns the shade scroll off (#145)
+- Leave out blocks that fall, change by themselves, react, have gaps or have mixed sides, under More… in the Match tab. The first three are left out from the start, and blocks carry a mark for each (#145)
+- Use the same filters everywhere. Gradient, Generate, Image, Explore and the shade scroll pick only blocks that the Match tab's filters allow (#145)
+- See pairs of blocks that blend into the target colour from a distance with Mixes in the Match tab. Click a mix to make a palette, or Shift-click to copy a WorldEdit pattern (#145)
+- Browse matches as a grid of textures. Blocks that look the same share one row, and the list fills the window (#145)
+- Make smoother gradients with the new Even steps fit, now the default. It keeps to the hue you asked for and avoids sudden jumps between steps (#145)
+- See a palette as a small house in the Diorama, and export the house as a schematic (#145)
+- Share a palette as a picture and import a palette from its picture (#145)
+- Replace blocks that this version of the game doesn't have with the closest ones it does have (#145)
+- See each palette's colours in the palette list (#145)
+
+## Fixes
+
+- Capture lists a block once, however it's turned (#145)
+- `/chroma` marks a mistyped target while you type it (#145)
+- Filling the hotbar as an operator in survival keeps the game's "Replaced a slot" lines out of the chat (#147)
+
 # 1.3.0
 
 Chroma Studio adds five tools to Axiom's editor on Fabric. Recolour, shade or lay a gradient across a build, sample a build into a palette, or pick a block's colour. Axiom handles undo, permissions and tool masks for changes to the world. Chroma Studio also adds previews for generating palettes, exporting schematics and filling the hotbar. This release is for Minecraft 26.2 on Fabric and NeoForge. The editor tools were tested with Axiom 6.1.5 for Minecraft 26.2.

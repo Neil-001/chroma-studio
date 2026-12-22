@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class PaletteCodecTest {
@@ -110,5 +111,37 @@ class PaletteCodecTest {
         copy.tags.clear();
         assertEquals(1, p.entries.size());
         assertEquals(List.of("warm"), p.tags);
+    }
+
+    @Test
+    void houseRolesSurviveAndStayOutOfPlainFiles() {
+        Palette p = new Palette("Cottage");
+        assertFalse(PaletteCodec.toJson(p).contains("house"));
+        p.house.put("roof", "minecraft:dark_oak_planks");
+        assertEquals(p.house, PaletteCodec.fromJson(PaletteCodec.toJson(p)).house);
+        assertEquals(p.house, p.copy().house);
+        assertEquals(Map.of(), PaletteCodec.fromJson("{\"format\": 1, \"house\": {\"roof\": 3}}").house);
+    }
+
+    @Test
+    void entriesCarryTheirColourForGamesWithoutTheBlock() {
+        Palette p = new Palette("Modded");
+        p.entries.add(new PaletteEntry("create:andesite_casing", ""));
+        p.colours.put("create:andesite_casing", 0x0A7F66);
+        String json = PaletteCodec.toJson(p);
+        assertTrue(json.contains("\"colour\": \"#0A7F66\""), json);
+        assertEquals(p.colours, PaletteCodec.fromJson(json).colours);
+        assertEquals(Map.of(), PaletteCodec.fromJson(json.replace("#0A7F66", "teal")).colours);
+    }
+
+    @Test
+    void replacingAnEntryKeepsItsPlaceAndMergesARepeat() {
+        Palette p = new Palette("Modded");
+        PaletteEntry casing = new PaletteEntry("create:andesite_casing", "", 3), shingles = new PaletteEntry("create:copper_shingles", "", 2);
+        p.entries.addAll(List.of(casing, new PaletteEntry("minecraft:stone", ""), shingles));
+        p.replace(casing, new PaletteEntry("minecraft:andesite", ""));
+        assertEquals(new PaletteEntry("minecraft:andesite", "", 3), p.entries.getFirst());
+        p.replace(shingles, new PaletteEntry("minecraft:andesite", ""));
+        assertEquals(List.of(new PaletteEntry("minecraft:andesite", "", 5), new PaletteEntry("minecraft:stone", "")), p.entries);
     }
 }

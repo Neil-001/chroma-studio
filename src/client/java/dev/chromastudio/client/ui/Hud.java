@@ -1,6 +1,7 @@
 package dev.chromastudio.client.ui;
 
 import dev.chromastudio.client.action.ScreenPicker;
+import dev.chromastudio.client.action.ShadeScroll;
 import dev.chromastudio.client.axiom.AxiomBridge;
 import java.util.List;
 import net.minecraft.client.KeyMapping;
@@ -35,7 +36,7 @@ public final class Hud {
 
     private static final long STRIP_MS = 5000, FADE_MS = 600;
     private static final int ABOVE_HOTBAR = 70;
-    private static final int MARGIN = 6, PAD = 4, ACCENT = 3, ICON = 16, MIN_WIDTH = 210;
+    private static final int MARGIN = 6, PAD = 4, ACCENT = 3, ICON = 16, MIN_WIDTH = 210, SHADE = 20, SHADE_BAR = 4;
     private static final int BACK = 0xB0000000;
 
     private static final String OVERFLOW_MODE = "hotbar.chromastudio.mode";
@@ -99,12 +100,37 @@ public final class Hud {
         float readout = fade(readoutUntil, now);
         if (readout > 0.05f && line1 != null) y = panel(g, font, y, low, kind, icon, swatch, line1, line2, readout);
 
+        ShadeScroll.view().ifPresent(v -> shades(g, font, v));
         float strip = fade(stripUntil, now);
         if (strip > 0.05f && !slots.isEmpty()) {
             int filled = 0;
             for (ItemStack slot : slots) if (!slot.isEmpty()) filled++;
             panel(g, font, y, low, Kind.DONE, ItemStack.EMPTY, -1, Component.translatable("hud.chromastudio.filled", filled), caption, strip);
         }
+    }
+
+    private static void shades(GuiGraphicsExtractor g, Font font, ShadeScroll.View view) {
+        int bottom = g.guiHeight() - ABOVE_HOTBAR;
+        if (view.problem() != null) {
+            List<FormattedCharSequence> lines = font.split(Kind.PROBLEM.marked(view.problem()), g.guiWidth() - 2 * (MARGIN + PAD));
+            int w = lines.stream().mapToInt(font::width).max().orElse(0), x = (g.guiWidth() - w) / 2, y = bottom - PAD - lines.size() * font.lineHeight;
+            g.fill(x - PAD, y - PAD, x + w + PAD, bottom, BACK);
+            for (FormattedCharSequence line : lines) {
+                g.text(font, line, (g.guiWidth() - font.width(line)) / 2, y, 0xFFFFFFFF, true);
+                y += font.lineHeight;
+            }
+            return;
+        }
+        int n = Math.clamp((g.guiWidth() - 2 * MARGIN) / SHADE, 1, view.rungs().size()), from = Math.clamp(view.at() - n / 2, 0, view.rungs().size() - n);
+        int x = (g.guiWidth() - n * SHADE) / 2, y = bottom - SHADE - SHADE_BAR;
+        g.fill(x - 2, y - 2, x + n * SHADE + 2, bottom + 2, BACK);
+        for (int i = 0; i < n; i++) {
+            int left = x + i * SHADE;
+            ShadeScroll.Rung rung = view.rungs().get(from + i);
+            g.fill(left, y + SHADE, left + SHADE, bottom, 0xFF000000 | rung.rgb());
+            Widgets.blockIcon(g, new ItemStack(rung.item()), left + (SHADE - ICON) / 2, y + (SHADE - ICON) / 2);
+        }
+        if (view.at() >= 0) g.outline(x + (view.at() - from) * SHADE - 1, y - 1, SHADE + 2, SHADE + SHADE_BAR + 2, 0xFFFFFFFF);
     }
 
     public static void banner(GuiGraphicsExtractor g, Component line1, Component line2) {

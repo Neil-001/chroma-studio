@@ -3,7 +3,7 @@ package dev.chromastudio.client.index;
 import java.util.List;
 import java.util.Map;
 
-final class MaterialSets {
+public final class MaterialSets {
     private MaterialSets() {}
 
     private static final List<String> SUFFIXES = List.of(
@@ -28,7 +28,7 @@ final class MaterialSets {
         return 0;
     }
 
-    static String base(String id) {
+    public static String base(String id) {
         int colon = id.indexOf(':');
         String namespace = id.substring(0, colon + 1), path = id.substring(colon + 1);
         String base = IRREGULAR.get(path);

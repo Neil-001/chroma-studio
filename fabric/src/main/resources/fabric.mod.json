@@ -18,6 +18,7 @@
     "modmenu": ["dev.chromastudio.client.fabric.ModMenuIntegration"],
     "jei_mod_plugin": ["dev.chromastudio.client.action.JeiHook"]
   },
+  "mixins": [{"config": "chromastudio.fabric.mixins.json", "environment": "client"}],
   "depends": {
     "fabricloader": ">=0.18.4",
     "minecraft": "26.2",
