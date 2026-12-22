@@ -25,12 +25,12 @@ public final class DioramaPip extends PictureInPictureRenderer<DioramaPip.State>
     private static final float FIT = 0.85f;
 
     public record State(int x0, int y0, int x1, int y1, float scale, ScreenRectangle scissorArea, ScreenRectangle bounds,
-                        int width, int height, BlockState[] cells, float yaw, float pitch, boolean perspective) implements PictureInPictureRenderState {}
+                        int width, int height, int depth, BlockState[] cells, float yaw, float pitch, boolean perspective) implements PictureInPictureRenderState {}
 
-    public static void submit(int x, int y, int w, int h, float scale, int width, int height, BlockState[] cells, float yaw, float pitch, boolean perspective) {
+    public static void submit(int x, int y, int w, int h, float scale, int width, int height, int depth, BlockState[] cells, float yaw, float pitch, boolean perspective) {
         ScreenRectangle area = new ScreenRectangle(x, y, w, h);
         Minecraft.getInstance().gameRenderer.gameRenderState().guiRenderState
-                .addPicturesInPictureState(new State(x, y, x + w, y + h, scale, area, area, width, height, cells, yaw, pitch, perspective));
+                .addPicturesInPictureState(new State(x, y, x + w, y + h, scale, area, area, width, height, depth, cells, yaw, pitch, perspective));
     }
 
     private final BlockModelRenderState model = new BlockModelRenderState();
@@ -49,17 +49,16 @@ public final class DioramaPip extends PictureInPictureRenderer<DioramaPip.State>
         pose.rotateDegrees(Axis.ZP, 180);
         pose.rotateDegrees(Axis.XP, -state.pitch);
         pose.rotateDegrees(Axis.YP, state.yaw);
-        pose.translate(-state.width / 2f, -state.height / 2f, -0.5f);
-        for (int y = 0; y < state.height; y++)
-            for (int x = 0; x < state.width; x++) {
-                BlockState block = state.cells[y * state.width + x];
-                if (block == null) continue;
-                resolver.update(model, block, context);
-                pose.pushPose();
-                pose.translate(state.width - 1 - x, y, 0);
-                model.submit(pose, out, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
-                pose.popPose();
-            }
+        pose.translate(-state.width / 2f, -state.height / 2f, -state.depth / 2f);
+        for (int i = 0; i < state.cells.length; i++) {
+            if (state.cells[i] == null) continue;
+            int x = i % state.width, z = i / state.width % state.depth, y = i / (state.width * state.depth);
+            resolver.update(model, state.cells[i], context);
+            pose.pushPose();
+            pose.translate(x, y, z);
+            model.submit(pose, out, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+            pose.popPose();
+        }
     }
 
     private void lookThroughALens(PoseStack pose) {

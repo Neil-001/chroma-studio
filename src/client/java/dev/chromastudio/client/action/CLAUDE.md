@@ -18,6 +18,18 @@
 - `Give.commandItem` skips components without a codec because commands can't set network-only components.
 - `Dye` lists vanilla dyeable items by name because Minecraft 26.3 has no `dyeable` tag and the server doesn't send its `crafting_dye` recipes. Keep reading the tag for mods and data packs.
 
+## Missing blocks
+
+- `Substitutes` asks Minecraft's own data fixer for a renamed block first, and offers it even if it's creative-only. After that it goes by colour within the same shape, and by name only when no colour was saved.
+- `PaletteBlocks.keepColours` saves each block's colour without biome tint so the palette can suggest a replacement in a game that lacks the block. Share strings leave it out because older versions couldn't read them. Missing blocks are only replaced in the dialog.
+
+## Shade scroll
+
+- `ShadeScroll` builds the ladder once around the held block and keeps it while that block or one of its rungs is in the slot, so scrolling back always returns to the start. `choices` lists the settings that rebuild it. `ShadeLadder` reuses the smooth gradient with the held block pinned.
+- `ShadeScroll.refusal` leaves tools and renamed or filled items alone, because a swap replaces the whole stack. A plain shulker box is an ordinary block here.
+- An operator's block is placed in the hotbar when the key is released, since each step in survival is a command. The default key is Z because Axiom opens its menu with Left Alt.
+- Fabric's `MouseHandlerMixin` takes the wheel step before the game works out the next slot. Fabric API's hotbar scroll event comes after Axiom has already moved to its tool slot.
+
 ## Hotbar fill
 
 - `HotbarFill.fill` plans against an inventory copy because operator commands execute later. `roomFor` mirrors `/give` stack order so Undo can find changed slots. Creative drops obey the game's drop throttler.

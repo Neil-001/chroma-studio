@@ -15,6 +15,7 @@ import dev.chromastudio.core.color.Oklch;
 import dev.chromastudio.core.color.Scale;
 import dev.chromastudio.core.color.TextureStats;
 import dev.chromastudio.core.color.Viewing;
+import dev.chromastudio.core.palette.Palette;
 import dev.chromastudio.core.palette.PaletteEntry;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -83,10 +84,10 @@ public final class PaletteBlocks {
         return f == Face.ANY ? Face.UP : f;
     }
 
+    public static double distance() { return ModSettings.viewingDistance >= ModSettings.VIEW_FAR ? Viewing.FAR : ModSettings.viewingDistance; }
+
     public static Scale scale() {
-        Minecraft mc = Minecraft.getInstance();
-        double distance = ModSettings.viewingDistance >= ModSettings.VIEW_FAR ? Viewing.FAR : ModSettings.viewingDistance;
-        return Viewing.scaleFor(distance, mc.getWindow().getHeight(), mc.options.fov().get());
+        return Viewing.scaleFor(distance(), Minecraft.getInstance().options.fov().get());
     }
 
     public static TintContext tint() {
@@ -123,6 +124,28 @@ public final class PaletteBlocks {
         TextureStats stats = stats(e);
         return stats == null ? null : stats.mean(scale());
     }
+
+    public static Color plainColour(PaletteEntry e) {
+        BlockState state = state(e);
+        Entry entry = state == null || !BlockIndex.get().ready() ? null : entry(state);
+        return entry == null ? null : entry.face(Face.NORTH, state, TintContext.none()).mean(Scale.T1);
+    }
+
+    public static Color shownColour(Palette p, PaletteEntry e) {
+        Color colour = colour(e);
+        Integer kept = colour == null && state(e) == null ? p.colours.get(e.idWithProperties()) : null;
+        return kept == null ? colour : Color.ofRgb(kept);
+    }
+
+    public static void keepColours(Palette p) {
+        for (PaletteEntry e : p.entries) {
+            Color colour = plainColour(e);
+            if (colour != null) p.colours.put(e.idWithProperties(), colour.rgb());
+        }
+        p.colours.keySet().retainAll(p.entries.stream().map(PaletteEntry::idWithProperties).toList());
+    }
+
+    public static List<PaletteEntry> missing(Palette p) { return p.entries.stream().filter(e -> state(e) == null).toList(); }
 
     public static List<PaletteEntry> closest(List<Oklch> targets) {
         Query q = query().limit(targets.size() + 1);

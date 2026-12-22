@@ -1,7 +1,7 @@
 ## Commands and loaders
 
 - `ChromaCommand.build` and `Subcommand.attach` are generic because Fabric and NeoForge supply different command sources. Register subcommands before joining a world, when the loaders build the command.
-- `ChromaCommand.parse` gives block IDs precedence over hex colours unless a leading `#` forces a colour.
+- `ChromaCommand.parse` gives block IDs precedence over hex colours unless a leading `#` forces a colour. `TargetArgument` accepts one word that is a colour or an existing block, since a greedy string also accepts every subcommand and Minecraft logs each clash on joining a world.
 - `ChromaStudioClient.openWindowSoon` opens the window on the next tick so chat can close or Axiom can finish drawing.
 - NeoForge deprecates worldless model methods, so `ClientPlatform` supplies an empty world for indexing.
 
@@ -17,3 +17,5 @@
 - `SchematicExporter` writes Litematica version 6, which newer versions can upgrade. Block order is x fastest, then z, then y.
 - `SchematicExporter.writeNew` uses `CREATE_NEW` to avoid following a link or reusing a leftover file while retaining normal file permissions.
 - `SchematicExporter.structure` omits gaps so loading an `.nbt` leaves those blocks alone.
+- `HouseBuild` finds stairs, slabs, panes and doors by name so exports work before the index is ready, and it rejects a shape whose colour differs from the block, such as plank stairs for a log.
+- `House.cast` treats seed 0 as the best cast without luck, so a palette first opens as the same house. `Palette.house` holds only the player's own choices and isn't in share strings, which versions before it couldn't read.

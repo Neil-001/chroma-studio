@@ -12,6 +12,7 @@ import dev.chromastudio.client.ClientPlatform;
 import dev.chromastudio.client.ModSettings;
 import dev.chromastudio.client.PlacementChoice;
 import dev.chromastudio.client.export.SchematicExporter.Format;
+import dev.chromastudio.core.export.House;
 import dev.chromastudio.core.export.Layout;
 import dev.chromastudio.core.export.LayoutOptions;
 import dev.chromastudio.core.export.LitematicBits;
@@ -36,6 +37,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
@@ -168,8 +170,30 @@ class SchematicExporterTest {
                 else assertTrue(root.getCompoundOrEmpty("Metadata").getIntOr("TotalBlocks", 0) >= 6);
             }
         try (Stream<Path> files = Files.list(dir)) {
-            assertEquals(12, files.count());
+            assertEquals(14, files.count());
         }
+    }
+
+    @Test
+    void aHouseIsBuiltFromEachBlocksOwnShapes() throws IOException {
+        Palette p = ShareString.decode("chroma1:white_terracotta*6,dark_oak_planks*3,oak_log*2,cobblestone*2,light_gray_stained_glass,poppy/Cottage");
+        p.house.put("wall", "minecraft:white_terracotta");
+        p.house.put("roof", "minecraft:dark_oak_planks");
+        p.house.put("frame", "minecraft:oak_log");
+        p.house.put("base", "minecraft:cobblestone");
+        SchematicExporter.Result result = SchematicExporter.export(p, options(Layout.HOUSE, false), Format.NBT, dir, "Steve");
+        assertEquals("chroma-cottage-house.nbt", result.file().getFileName().toString());
+        assertEquals(List.of("minecraft:poppy"), result.skippedIds());
+        StructureTemplate template = StructureTemplate.load(BuiltInRegistries.BLOCK, read(result.file()));
+        assertEquals(new Vec3i(House.WIDTH, House.HEIGHT, House.DEPTH), template.getSize());
+        StructurePlaceSettings settings = new StructurePlaceSettings();
+        for (StructureTemplate.StructureBlockInfo stairs : template.filterBlocks(BlockPos.ZERO, settings, Blocks.DARK_OAK_STAIRS))
+            assertEquals(stairs.pos().getZ() < 4 ? Direction.SOUTH : Direction.NORTH, stairs.state().getValue(BlockStateProperties.HORIZONTAL_FACING), "the roof rises to its ridge");
+        assertEquals(House.WIDTH, template.filterBlocks(BlockPos.ZERO, settings, Blocks.DARK_OAK_SLAB).size());
+        assertEquals(2, template.filterBlocks(BlockPos.ZERO, settings, Blocks.OAK_DOOR).size());
+        assertEquals(1, template.filterBlocks(BlockPos.ZERO, settings, Blocks.COBBLESTONE_STAIRS).size());
+        assertTrue(template.filterBlocks(BlockPos.ZERO, settings, BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("light_gray_stained_glass_pane"))).size() > 4);
+        assertThrows(SchematicExporter.NoBlocksException.class, () -> SchematicExporter.export(ShareString.decode("chroma1:poppy/Flower"), options(Layout.HOUSE, false), dir, "Steve"));
     }
 
     @Test

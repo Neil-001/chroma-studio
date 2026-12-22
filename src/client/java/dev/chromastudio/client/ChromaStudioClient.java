@@ -3,6 +3,7 @@ package dev.chromastudio.client;
 import dev.chromastudio.client.action.Capture;
 import dev.chromastudio.client.action.Eyedropper;
 import dev.chromastudio.client.action.HotbarFill;
+import dev.chromastudio.client.action.ShadeScroll;
 import dev.chromastudio.client.axiom.AxiomBridge;
 import dev.chromastudio.client.export.ExportCommand;
 import dev.chromastudio.client.ui.ChromaScreen;
@@ -57,6 +58,7 @@ public final class ChromaStudioClient {
         while (Keys.CAPTURE.consumeClick()) if (mc.gui.screen() == null) Keys.onCapture.run();
         Capture.tick(mc);
         HotbarFill.tick();
+        ShadeScroll.tick();
         AxiomBridge.tick(mc);
     }
 

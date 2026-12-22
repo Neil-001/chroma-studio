@@ -69,4 +69,13 @@ class GradientCodecTest {
         assertThrows(IllegalArgumentException.class, () -> GradientCodec.fromJson("{"));
         assertEquals(List.of(), GradientCodec.fromJson("{\"format\": 1}"));
     }
+
+    @Test
+    void theFitSurvivesAndOldFilesKeepTheOneTheyWereMadeWith() {
+        StoredGradient old = sunset(), smooth = new StoredGradient(old.name(), old.stops(), old.steps(), old.easing(), old.arc(), false, old.kind(), old.blocks(), "SMOOTH");
+        assertEquals("SMOOTH", GradientCodec.fromJson(GradientCodec.toJson(List.of(smooth))).getFirst().fit());
+        String before = GradientCodec.toJson(List.of(smooth)).replaceAll(",\\s*\"fit\": \"SMOOTH\"", "");
+        assertEquals("CLOSEST", GradientCodec.fromJson(before).getFirst().fit());
+        assertEquals("TEXTURE", GradientCodec.fromJson(before.replace("\"spread\": false", "\"spread\": true")).getFirst().fit());
+    }
 }
