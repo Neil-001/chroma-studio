@@ -15,7 +15,7 @@ public final class Mixes {
     private Mixes() {}
 
     public static final int TILE_W = 8, TILE_H = 4;
-    static final double LEAST_CONTRAST = 0.012, NEAR = 0.05, FAR = 0.25;
+    static final double LEAST_CONTRAST = 0.012, NEAR = 0.05, FAR = 0.25, SLACK = 1.5;
     public static final double PIXEL_CONTRAST = 1.6;
     private static final int[][] RATIOS = {{1, 1}, {2, 1}, {1, 2}, {3, 1}, {1, 3}};
     private static final int USES = 2;
@@ -35,7 +35,7 @@ public final class Mixes {
             single = Math.min(single, metric.distance(target, p.colour));
             if (contrast(target.oklab(), p.colour.oklab()) <= contrast + Metric.OKLAB.justNoticeable()) near.add(p);
         }
-        double allowed = Math.max(single, metric.justNoticeable());
+        double allowed = SLACK * Math.max(single, metric.justNoticeable());
         record Scored(Mix mix, double score) {}
         List<Scored> found = new ArrayList<>();
         for (int i = 0; i < near.size(); i++) {
