@@ -34,7 +34,7 @@
   "command.chromastudio.unknown_block": "No hay bloque ni color “%s”, prueba oak_planks o #ff8800",
   "command.chromastudio.export.usage": "Indica el código para compartir de una paleta y, si quieres, una disposición, un formato y “place”: /chroma export chroma1:stone,andesite wall nbt",
   "command.chromastudio.export.unclosed": "El código para compartir empieza con comillas dobles, pero no hay otras que las cierren.",
-  "command.chromastudio.export.unknown_option": "“%s” no es una disposición, un formato ni “place”. Las disposiciones son strip, wall, patch_grid, noise_clusters, height_gradient y dither, y los formatos, litematic y nbt.",
+  "command.chromastudio.export.unknown_option": "“%s” no es una disposición, un formato ni “place”. Las disposiciones son strip, wall, patch_grid, noise_clusters, height_gradient, dither y house, y los formatos, litematic y nbt.",
   "command.chromastudio.export.bad_share": "No se puede leer ese código para compartir. %s",
   "command.chromastudio.export.empty": "No se exportó nada. Este juego no tiene ninguno de los bloques de la paleta.",
   "command.chromastudio.export.failed": "No se pudo escribir el archivo. %s",

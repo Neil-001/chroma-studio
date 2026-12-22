@@ -34,7 +34,7 @@
   "command.chromastudio.unknown_block": "Нет ни блока, ни цвета «%s», попробуйте oak_planks или #ff8800",
   "command.chromastudio.export.usage": "Укажите строку палитры для обмена, затем при желании раскладку, формат и «place»: /chroma export chroma1:stone,andesite wall nbt",
   "command.chromastudio.export.unclosed": "Строка для обмена начинается с двойной кавычки, но закрывающей нет.",
-  "command.chromastudio.export.unknown_option": "«%s» — это не раскладка, не формат и не «place». Раскладки: strip, wall, patch_grid, noise_clusters, height_gradient и dither; форматы: litematic и nbt.",
+  "command.chromastudio.export.unknown_option": "«%s» — это не раскладка, не формат и не «place». Раскладки: strip, wall, patch_grid, noise_clusters, height_gradient, dither и house; форматы: litematic и nbt.",
   "command.chromastudio.export.bad_share": "Не удаётся прочитать эту строку для обмена. %s",
   "command.chromastudio.export.empty": "Ничего не экспортировано. В этой игре нет ни одного блока палитры.",
   "command.chromastudio.export.failed": "Не удалось записать файл. %s",

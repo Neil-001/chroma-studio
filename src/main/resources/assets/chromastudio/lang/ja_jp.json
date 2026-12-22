@@ -34,7 +34,7 @@
   "command.chromastudio.unknown_block": "「%s」というブロックも色もありません。例: oak_planks、#ff8800",
   "command.chromastudio.export.usage": "パレットの共有文字列を指定し、必要なら続けてレイアウト、形式、「place」を指定します: /chroma export chroma1:stone,andesite wall nbt",
   "command.chromastudio.export.unclosed": "共有文字列がダブルクォートで始まっていますが、閉じるダブルクォートがありません。",
-  "command.chromastudio.export.unknown_option": "「%s」はレイアウト、形式、「place」のいずれでもありません。レイアウトは strip、wall、patch_grid、noise_clusters、height_gradient、dither、形式は litematic と nbt です。",
+  "command.chromastudio.export.unknown_option": "「%s」はレイアウト、形式、「place」のいずれでもありません。レイアウトは strip、wall、patch_grid、noise_clusters、height_gradient、dither、house、形式は litematic と nbt です。",
   "command.chromastudio.export.bad_share": "その共有文字列は読み取れません。%s",
   "command.chromastudio.export.empty": "何も書き出されませんでした。このゲームには、パレットのブロックが1つもありません。",
   "command.chromastudio.export.failed": "ファイルを書き込めませんでした。%s",

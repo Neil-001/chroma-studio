@@ -34,7 +34,7 @@
   "command.chromastudio.unknown_block": "Nie ma bloku ani koloru „%s”, spróbuj oak_planks lub #ff8800",
   "command.chromastudio.export.usage": "Podaj ciąg palety do udostępniania, a potem, jeśli chcesz, układ, format i „place”: /chroma export chroma1:stone,andesite wall nbt",
   "command.chromastudio.export.unclosed": "Ciąg do udostępniania zaczyna się cudzysłowem, ale brakuje zamykającego.",
-  "command.chromastudio.export.unknown_option": "„%s” nie jest układem, formatem ani „place”. Układy to strip, wall, patch_grid, noise_clusters, height_gradient i dither, a formaty to litematic i nbt.",
+  "command.chromastudio.export.unknown_option": "„%s” nie jest układem, formatem ani „place”. Układy to strip, wall, patch_grid, noise_clusters, height_gradient, dither i house, a formaty to litematic i nbt.",
   "command.chromastudio.export.bad_share": "Nie można odczytać tego ciągu do udostępniania. %s",
   "command.chromastudio.export.empty": "Nic nie wyeksportowano. Ta gra nie ma żadnego z bloków palety.",
   "command.chromastudio.export.failed": "Nie udało się zapisać pliku. %s",

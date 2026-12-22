@@ -34,7 +34,7 @@
   "command.chromastudio.unknown_block": "没有名为“%s”的方块或颜色，请尝试 oak_planks 或 #ff8800",
   "command.chromastudio.export.usage": "给出调色板的分享字符串，之后可加布局、格式和“place”：/chroma export chroma1:stone,andesite wall nbt",
   "command.chromastudio.export.unclosed": "分享字符串以双引号开头，但没有结束的双引号。",
-  "command.chromastudio.export.unknown_option": "“%s”不是布局、格式或“place”。布局有 strip、wall、patch_grid、noise_clusters、height_gradient 和 dither，格式有 litematic 和 nbt。",
+  "command.chromastudio.export.unknown_option": "“%s”不是布局、格式或“place”。布局有 strip、wall、patch_grid、noise_clusters、height_gradient、dither 和 house，格式有 litematic 和 nbt。",
   "command.chromastudio.export.bad_share": "无法读取该分享字符串。%s",
   "command.chromastudio.export.empty": "未导出任何内容。本游戏没有调色板中的任何方块。",
   "command.chromastudio.export.failed": "无法写入文件。%s",
