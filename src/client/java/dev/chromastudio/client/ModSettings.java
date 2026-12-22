@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
+import dev.chromastudio.client.index.Kind;
 import dev.chromastudio.core.palette.StoredGradient;
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -15,11 +16,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 public final class ModSettings {
     private ModSettings() {}
@@ -29,6 +32,7 @@ public final class ModSettings {
     public static final int VIEW_FAR = 192;
     public static final int TEXT_MAX = 256;
     public static final int BRUSH_MAX_RADIUS = 16;
+    public static final String ALL_KINDS = "ALL";
 
     public static int windowX = CENTRED, windowY = CENTRED;
     public static int windowW = WINDOW_MIN_W, windowH = WINDOW_MIN_H;
@@ -48,7 +52,8 @@ public final class ModSettings {
     public static int resultCount = 12;
     public static int viewingDistance = 24;
     public static boolean filterFullCube = false, filterSolid = false, filterOpaque = false, filterSurvival = false;
-    public static boolean carefulPicks = true;
+    public static String filterKind = "FULL";
+    public static boolean leaveFalls = true, leaveChanges = true, leaveReacts = true, leaveGaps = false, leaveMixed = false;
     public static boolean showDeltaE = true;
 
     public static boolean technicalBlocks = false;
@@ -79,6 +84,7 @@ public final class ModSettings {
     public static boolean tooltipSwatch = true, tooltipHex = true, tooltipKind = true, tooltipBadge = true, tooltipDeltaE = true;
     public static int readoutSeconds = 4;
     public static ShadeScrollMode shadeScroll = ShadeScrollMode.SHADES;
+    public static int shadeStep = 7;
 
     public static PlacementChoice litematicaPlacement = PlacementChoice.LOOKING_AT;
     public static boolean hotbarAxiom = false;
@@ -100,12 +106,13 @@ public final class ModSettings {
         GROUPS.put("window", List.of("windowX", "windowY", "windowW", "windowH", "fullscreen", "rememberWindow", "startTab", "pinOpacity",
                 "titleButtons", "gearPlace", "theme", "customColour", "colourFormat"));
         GROUPS.put("matching", List.of("defaultFace", "shading", "metric", "resultCount", "viewingDistance",
-                "filterFullCube", "filterSolid", "filterOpaque", "filterSurvival", "carefulPicks", "showDeltaE"));
+                "filterKind", "filterFullCube", "filterSolid", "filterOpaque", "filterSurvival",
+                "leaveFalls", "leaveChanges", "leaveReacts", "leaveGaps", "leaveMixed", "showDeltaE"));
         GROUPS.put("index", List.of("technicalBlocks", "statesSeparately", "statesCap", "animatedAveraging", "cacheFolder", "rebuildOnReload"));
         GROUPS.put("biome", List.of("biomeMode", "biome"));
         GROUPS.put("gradient", List.of("gradientSteps", "easing", "hueArc", "gradientFit"));
         GROUPS.put("palettes", List.of("generateCount", "captureCount", "hotbarOverflowMode", "dioramaPerspective", "exportFolder", "defaultLayout", "patchSize", "exportGap"));
-        GROUPS.put("tooltips", List.of("tooltipMode", "tooltipSwatch", "tooltipHex", "tooltipKind", "tooltipBadge", "tooltipDeltaE", "readoutSeconds", "shadeScroll"));
+        GROUPS.put("tooltips", List.of("tooltipMode", "tooltipSwatch", "tooltipHex", "tooltipKind", "tooltipBadge", "tooltipDeltaE", "readoutSeconds", "shadeScroll", "shadeStep"));
         GROUPS.put("integrations", List.of("litematicaPlacement", "hotbarAxiom", "brushPalette", "brushMode", "brushFrom", "brushMatch",
                 "brushRadius", "brushWholeBuild"));
 
@@ -122,8 +129,10 @@ public final class ModSettings {
         limit("captureCount", 1, 64);
         limit("patchSize", 1, 16);
         limit("readoutSeconds", 1, 30);
+        limit("shadeStep", 2, 20);
         limit("brushRadius", 0, BRUSH_MAX_RADIUS);
 
+        NAMES.put("filterKind", Stream.concat(Stream.of(ALL_KINDS), Arrays.stream(Kind.values()).map(Kind::name)).toList());
         NAMES.put("metric", List.of("OKLAB", "CIEDE2000", "CIE76", "SRGB", "MAP_COLOR"));
         NAMES.put("easing", List.of("LINEAR", "SMOOTH", "EASE_IN", "EASE_OUT"));
         NAMES.put("hueArc", List.of("SHORTEST", "LONGEST"));

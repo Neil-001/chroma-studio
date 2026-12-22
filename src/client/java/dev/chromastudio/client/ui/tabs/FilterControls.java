@@ -16,6 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
 
 final class FilterControls {
@@ -28,6 +29,12 @@ final class FilterControls {
 
     private static Component lower(String prefix, Enum<?> value) {
         return Component.translatable(prefix + value.name().toLowerCase(Locale.ROOT));
+    }
+
+    static Component moreTip(Component otherwise) {
+        MatchFilters f = MatchState.filters();
+        if (f.quirksOut.isEmpty()) return otherwise;
+        return tr("filter.more.leaves_out", ComponentUtils.formatList(f.quirksOut.stream().map(q -> lower("quirk.chromastudio.", q)).toList(), Component.literal(", ")));
     }
 
     static Component quirkTip(Quirk quirk) { return Component.translatable("quirk.chromastudio." + quirk.name().toLowerCase(Locale.ROOT) + ".tip"); }
@@ -65,7 +72,8 @@ final class FilterControls {
         w.cycler(cx, y, cw, null, tris, f.creativeOnly, triName, v -> { f.creativeOnly = v; MatchState.changed(); });
         y += ROW;
         filterLabel(w, x, y, cx - x - 3, tr("filter.light"));
-        w.cycler(cx, y, cw, null, tris, f.lightSource, triName, v -> { f.lightSource = v; MatchState.changed(); });
+        AbstractWidget light = w.cycler(cx, y, cw, null, tris, f.mayGiveLight() ? f.lightSource : Tri.ANY, triName, v -> { f.lightSource = v; MatchState.changed(); });
+        if (!f.mayGiveLight()) Widgets.disable(light, tr("filter.light.full"));
         y += ROW;
         filterLabel(w, x, y, cx - x - 3, tr("filter.technical"));
         w.toggle(cx, y, cw, null, f.technical, v -> { f.technical = v; MatchState.changed(); }, tr("filter.technical.tip"));
@@ -102,9 +110,6 @@ final class FilterControls {
             })).setTooltip(Tooltip.create(tr("filter.badge.tip")));
             bx += Chip.width(label) + GAP;
         }
-        y += ROW;
-        filterLabel(w, x, y, cx - x - 3, tr("filter.careful"));
-        w.toggle(cx, y, cw, null, f.careful, v -> { f.careful = v; MatchState.changed(); }, tr("filter.careful.tip"));
         y += ROW;
         Component without = tr("filter.quirks");
         w.label(x, y + 4, without, Theme.TEXT);

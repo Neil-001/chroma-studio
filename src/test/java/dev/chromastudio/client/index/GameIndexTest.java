@@ -25,6 +25,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -313,7 +315,16 @@ class GameIndexTest {
         expected.put(entry(block("oak_log"), "block/oak_log_top", "block/oak_log_top", "block/oak_log", "block/oak_log", "block/oak_log", "block/oak_log"), Set.of(Quirk.MIXED));
         expected.put(entry(block("grass_block"), "block/dirt", "block/grass_block_top", "block/grass_block_side", "block/grass_block_side", "block/grass_block_side",
                 "block/grass_block_side"), Set.of(Quirk.CHANGES, Quirk.MIXED));
+        expected.put(entry(block("oak_shelf"), "block/oak_planks"), Set.of());
+        expected.put(entry(block("oak_door"), "block/oak_log_top", "block/oak_log_top", "block/oak_log", "block/oak_log", "block/oak_log", "block/oak_log"), Set.of());
         expected.forEach((entry, quirks) -> assertEquals(quirks, entry.quirks(), entry.toString()));
+    }
+
+    @Test
+    void theUsualFiltersLeaveSomeBlockOfEveryKind() {
+        Set<Kind> left = EnumSet.noneOf(Kind.class);
+        for (Block block : BuiltInRegistries.BLOCK) if (Collections.disjoint(Quirk.ofState(block.defaultBlockState()), MatchFilters.fromSettings().quirksOut)) left.add(Kind.of(block.defaultBlockState()));
+        assertEquals(EnumSet.allOf(Kind.class), left);
     }
 
     @Test
@@ -668,12 +679,6 @@ class GameIndexTest {
         return Gradient.solve(ideal, candidates, Metric.OKLAB, false).steps().stream().map(c -> (String) c.key()).toList();
     }
 
-    private static MatchFilters anyBlock() {
-        MatchFilters f = new MatchFilters();
-        f.careful = false;
-        return f;
-    }
-
     @Test
     void aGradientOnlyChoosesBlocksTheMatchFiltersLetThrough() {
         FaceLayers[] planks = new FaceLayers[6];
@@ -697,7 +702,7 @@ class GameIndexTest {
                 List.of(chest), List.of(barrier)));
         Color black = stats("block/black_concrete").mean(Scale.T16), spawner = stats("block/spawner").mean(Scale.T16), stone = stats("block/stone").mean(Scale.T16);
 
-        MatchFilters filters = anyBlock();
+        MatchFilters filters = new MatchFilters();
         assertTrue(gradient(index, filters, 5, black, spawner, stone).contains("minecraft:spawner"), "with no filter a spawner is one of five dark greys");
         filters.creativeOnly = Query.Tri.EXCLUDE;
         for (int steps = 2; steps <= 5; steps++) {
@@ -707,34 +712,39 @@ class GameIndexTest {
         }
 
         Function<MatchFilters, List<String>> pool = f -> f.candidates(index, Face.UP, Scale.T16, TintContext.none()).stream().map(Entry::id).toList();
-        List<String> open = pool.apply(anyBlock());
+        List<String> open = pool.apply(new MatchFilters());
         assertEquals(10, open.size(), open + " has each drawn block once, and no technical one, chest or barrier");
         assertEquals(List.of("minecraft:bedrock", "minecraft:black_concrete", "minecraft:gray_concrete", "minecraft:deepslate_tiles", "minecraft:polished_blackstone",
-                "minecraft:stone", "minecraft:white_concrete"), pool.apply(new MatchFilters()), "careful picks are plain full blocks");
+                "minecraft:stone", "minecraft:white_concrete", "minecraft:oak_log"), pool.apply(MatchFilters.fromSettings()), "the usual filters let full blocks through");
+        for (MatchFilters each : List.of(new MatchFilters(), MatchFilters.fromSettings())) {
+            Query match = new Query().scale(Scale.T16).tint(TintContext.none());
+            each.apply(match);
+            assertEquals(index.passing(match, Face.UP).stream().map(Entry::id).toList(), pool.apply(each), "a gradient chooses from what Match lists");
+        }
         assertFalse(open.contains("minecraft:chest") || open.contains("minecraft:barrier") || open.contains("minecraft:command_block"));
-        MatchFilters f = anyBlock();
+        MatchFilters f = new MatchFilters();
         f.kind = Kind.SLAB;
         assertEquals(List.of("minecraft:oak_slab"), pool.apply(f));
-        f = anyBlock();
+        f = new MatchFilters();
         f.fullCube = true;
         assertFalse(pool.apply(f).contains("minecraft:oak_slab"));
-        f = anyBlock();
+        f = new MatchFilters();
         f.lightnessMax = 0.3;
         assertEquals(List.of("minecraft:black_concrete"), pool.apply(f), "by the face a gradient reads");
-        f = anyBlock();
+        f = new MatchFilters();
         f.badges.add(Badge.FLAT);
         assertTrue(pool.apply(f).contains("minecraft:white_concrete") && !pool.apply(f).contains("minecraft:stone"));
-        f = anyBlock();
+        f = new MatchFilters();
         f.tone = Tone.WARM;
         assertEquals(List.of("minecraft:oak_slab", "minecraft:oak_log"), pool.apply(f));
-        f = anyBlock();
+        f = new MatchFilters();
         f.namespaces.put("minecraft", Query.Tri.EXCLUDE);
         assertEquals(List.of(), pool.apply(f));
-        f = anyBlock();
+        f = new MatchFilters();
         f.technical = true;
         assertTrue(pool.apply(f).contains("minecraft:command_block"));
         assertFalse(pool.apply(f).contains("minecraft:barrier"), "a barrier's model draws nothing, so it has no colour to give");
-        f = anyBlock();
+        f = new MatchFilters();
         f.blockEntityRendered = true;
         assertTrue(pool.apply(f).contains("minecraft:chest"), "chests come in with the filter that lists them in Match");
     }

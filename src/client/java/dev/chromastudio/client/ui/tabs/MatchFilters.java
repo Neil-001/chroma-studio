@@ -32,11 +32,10 @@ public final class MatchFilters {
     public final Map<String, Tri> namespaces = new TreeMap<>();
     public Tone tone;
     public double lightnessMin = 0, lightnessMax = 1, chromaMin = 0, chromaMax = TargetModel.CHROMA_MAX;
-    public boolean careful = true;
     public final Set<Quirk> quirksOut = EnumSet.noneOf(Quirk.class);
     public final Set<Badge> badges = EnumSet.noneOf(Badge.class);
 
-    private List<Boolean> seen = List.of();
+    private List<Object> seen = List.of();
 
     public static MatchFilters fromSettings() {
         MatchFilters f = new MatchFilters();
@@ -45,20 +44,36 @@ public final class MatchFilters {
     }
 
     public boolean followSettings() {
-        List<Boolean> now = List.of(ModSettings.filterFullCube, ModSettings.filterSolid, ModSettings.filterOpaque, ModSettings.filterSurvival,
-                ModSettings.technicalBlocks, ModSettings.carefulPicks);
+        List<Object> now = List.of(ModSettings.filterFullCube, ModSettings.filterSolid, ModSettings.filterOpaque, ModSettings.filterSurvival,
+                ModSettings.technicalBlocks, ModSettings.filterKind, usuallyOut());
         if (now.equals(seen)) return false;
-        if (changed(now, 0)) fullCube = now.get(0);
-        if (changed(now, 1)) solid = now.get(1);
-        if (changed(now, 2)) opaque = now.get(2);
-        if (changed(now, 3)) creativeOnly = now.get(3) ? Tri.EXCLUDE : Tri.ANY;
-        if (changed(now, 4)) technical = now.get(4);
-        if (changed(now, 5)) careful = now.get(5);
+        if (changed(now, 0)) fullCube = ModSettings.filterFullCube;
+        if (changed(now, 1)) solid = ModSettings.filterSolid;
+        if (changed(now, 2)) opaque = ModSettings.filterOpaque;
+        if (changed(now, 3)) creativeOnly = ModSettings.filterSurvival ? Tri.EXCLUDE : Tri.ANY;
+        if (changed(now, 4)) technical = ModSettings.technicalBlocks;
+        if (changed(now, 5)) kind = ModSettings.filterKind.equals(ModSettings.ALL_KINDS) ? null : Kind.valueOf(ModSettings.filterKind);
+        if (changed(now, 6)) {
+            quirksOut.clear();
+            quirksOut.addAll(usuallyOut());
+        }
         seen = now;
         return true;
     }
 
-    private boolean changed(List<Boolean> now, int i) { return seen.isEmpty() || !now.get(i).equals(seen.get(i)); }
+    private boolean changed(List<Object> now, int i) { return seen.isEmpty() || !now.get(i).equals(seen.get(i)); }
+
+    private static Set<Quirk> usuallyOut() {
+        Set<Quirk> out = EnumSet.noneOf(Quirk.class);
+        if (ModSettings.leaveFalls) out.add(Quirk.FALLS);
+        if (ModSettings.leaveChanges) out.add(Quirk.CHANGES);
+        if (ModSettings.leaveReacts) out.add(Quirk.REACTS);
+        if (ModSettings.leaveGaps) out.add(Quirk.GAPS);
+        if (ModSettings.leaveMixed) out.add(Quirk.MIXED);
+        return out;
+    }
+
+    public boolean mayGiveLight() { return kind != Kind.FULL; }
 
     public void preset(String token, Oklch around) {
         if (token == null) return;
@@ -92,7 +107,7 @@ public final class MatchFilters {
         q.sameTexture = sameTexture;
         q.tinted = tinted;
         q.creativeOnly = creativeOnly;
-        q.lightSource = lightSource;
+        q.lightSource = mayGiveLight() ? lightSource : Tri.ANY;
         q.technical = technical;
         q.blockEntityRendered = blockEntityRendered;
         q.namespaces.clear();
@@ -114,26 +129,27 @@ public final class MatchFilters {
 
     public List<Entry> candidates(BlockIndex index, Face face, Scale scale, TintContext tint) {
         Query q = new Query().scale(scale).tint(tint);
-        picks(q);
-        return index.passing(q, face).stream().filter(e -> e.modelDraws() || e.blockEntityRendered()).toList();
-    }
-
-    public void picks(Query q) {
         apply(q);
-        if (careful) carefully(q);
+        return drawn(index, q, face);
     }
 
-    private void carefully(Query q) {
-        q.quirksExcluded.add(Quirk.FALLS);
-        q.quirksExcluded.add(Quirk.CHANGES);
-        if (kind != null && kind != Kind.FULL) return;
-        q.kinds.add(lightSource == Tri.ONLY ? Kind.LIGHT : Kind.FULL);
-        q.quirksExcluded.addAll(EnumSet.allOf(Quirk.class));
+    public List<Entry> shapedLike(Entry held, BlockIndex index, Face face, Scale scale, TintContext tint) {
+        Query q = new Query().scale(scale).tint(tint);
+        apply(q);
+        q.kinds.clear();
+        q.kinds.add(held.kind());
+        q.fullCube &= held.fullCube();
+        q.statesSeparately = false;
+        return drawn(index, q, face);
+    }
+
+    private static List<Entry> drawn(BlockIndex index, Query q, Face face) {
+        return index.passing(q, face).stream().filter(e -> e.modelDraws() || e.blockEntityRendered()).toList();
     }
 
     public List<Object> state() {
         return List.of(String.valueOf(kind), fullCube, solid, opaque, sameTexture, tinted, creativeOnly, lightSource, technical, blockEntityRendered,
-                Map.copyOf(namespaces), String.valueOf(tone), lightnessMin, lightnessMax, chromaMin, chromaMax, Set.copyOf(badges), careful, Set.copyOf(quirksOut));
+                Map.copyOf(namespaces), String.valueOf(tone), lightnessMin, lightnessMax, chromaMin, chromaMax, Set.copyOf(badges), Set.copyOf(quirksOut));
     }
 
     public int extras() {
@@ -141,15 +157,14 @@ public final class MatchFilters {
         if (sameTexture) n++;
         if (tinted != Tri.ANY) n++;
         if (creativeOnly != Tri.ANY) n++;
-        if (lightSource != Tri.ANY) n++;
+        if (lightSource != Tri.ANY && mayGiveLight()) n++;
         if (technical != ModSettings.technicalBlocks) n++;
         if (blockEntityRendered) n++;
         if (tone != null) n++;
         if (lightnessMin > 0 || lightnessMax < 1) n++;
         if (chromaMin > 0 || chromaMax < TargetModel.CHROMA_MAX) n++;
         if (!badges.isEmpty()) n++;
-        if (!quirksOut.isEmpty()) n++;
-        if (careful != ModSettings.carefulPicks) n++;
+        if (!quirksOut.equals(usuallyOut())) n++;
         n += (int) namespaces.values().stream().filter(t -> t != Tri.ANY).count();
         return n;
     }

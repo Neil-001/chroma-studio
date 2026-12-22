@@ -12,14 +12,15 @@ public final class ShadeLadder {
     private ShadeLadder() {}
 
     static final int SIDE = 4;
-    static final double STEP = 0.07, DARKEST = 0.12, LIGHTEST = 0.97, LEAST_STEP = 0.02, FARTHEST = 0.13;
+    static final double DARKEST = 0.12, LIGHTEST = 0.97, LEAST_STEP = 0.3, FARTHEST = 0.13;
 
-    public static List<Object> of(Gradient.Candidate anchor, List<Gradient.Candidate> others) {
+    public static List<Object> of(Gradient.Candidate anchor, List<Gradient.Candidate> others, double step) {
+        double least = LEAST_STEP * step;
         Oklch start = anchor.distribution().mean().oklch();
         List<Oklch> ideal = new ArrayList<>();
         int at = 0;
         for (int i = -SIDE; i <= SIDE; i++) {
-            double l = start.l() + i * STEP;
+            double l = start.l() + i * step;
             if (i != 0 && (l < DARKEST || l > LIGHTEST)) continue;
             if (i == 0) at = ideal.size();
             ideal.add(start.withL(l));
@@ -37,14 +38,14 @@ public final class ShadeLadder {
         double last = start.l();
         for (int i = at + 1; i < steps.size(); i++) {
             Oklab look = look(steps.get(i));
-            if (look.l() < last + LEAST_STEP || off(look, ideal.get(i)) > FARTHEST) continue;
+            if (look.l() < last + least || off(look, ideal.get(i)) > FARTHEST) continue;
             ladder.addLast(steps.get(i).key());
             last = look.l();
         }
         last = start.l();
         for (int i = at - 1; i >= 0; i--) {
             Oklab look = look(steps.get(i));
-            if (look.l() > last - LEAST_STEP || off(look, ideal.get(i)) > FARTHEST) continue;
+            if (look.l() > last - least || off(look, ideal.get(i)) > FARTHEST) continue;
             ladder.addFirst(steps.get(i).key());
             last = look.l();
         }

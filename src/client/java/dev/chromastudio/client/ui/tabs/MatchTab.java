@@ -268,7 +268,7 @@ public final class MatchTab extends Tab {
         int viewW = widest(viewNames);
         int filterRow = kindW + Chip.width(more) + 4 * GAP;
         for (String key : List.of("filter.cube", "filter.solid", "filter.opaque")) filterRow += Chip.width(tr(key));
-        boolean gridWithFilters = filterRow + GAP + viewW <= room;
+        boolean gridWithFilters = filterRow + GAP + viewW <= room || filterRow > room;
 
         List<FaceChoice> faces = List.of(FaceChoice.values());
         List<Component> faceNames = faces.stream().map(f -> lower("option.chromastudio.facechoice.", f)).toList();
@@ -321,12 +321,13 @@ public final class MatchTab extends Tab {
         controls.cycler(flow.take(kindW), flow.y, kindW, null, kinds, filters.kind == null ? ALL : filters.kind.name(), MatchTab::kindName, k -> {
             filters.kind = k.equals(ALL) ? null : Kind.valueOf(k);
             MatchState.changed();
+            if (panel == Panel.FILTERS) build();
         }, tr("filter.kind.tip"));
         chip(flow, "filter.cube", () -> filters.fullCube, () -> filters.fullCube = !filters.fullCube);
         chip(flow, "filter.solid", () -> filters.solid, () -> filters.solid = !filters.solid);
         chip(flow, "filter.opaque", () -> filters.opaque, () -> filters.opaque = !filters.opaque);
         controls.add(new Chip(flow.take(Chip.width(more)), flow.y, more, () -> panel == Panel.FILTERS || filters.extras() > 0, () -> toggle(Panel.FILTERS)))
-                .setTooltip(Tooltip.create(tr("filter.more.tip")));
+                .setTooltip(Tooltip.create(FilterControls.moreTip(tr("filter.more.tip"))));
         if (gridWithFilters) viewCycler(flow, viewW, viewTip);
 
         int top = flow.y + LINE + 1;
@@ -664,10 +665,6 @@ public final class MatchTab extends Tab {
         int wanted = Math.max(ModSettings.resultCount, fitting());
         Query query = MatchState.query(view == View.MIXES ? Integer.MAX_VALUE : wanted);
         boolean mixing = view == View.MIXES;
-        if (mixing) {
-            MatchState.filters().picks(query);
-            if (query.kinds.isEmpty()) query.kinds.add(Kind.FULL);
-        }
         double contrast = Mixes.contrastAt(Viewing.pixelsPerBlock(PaletteBlocks.distance(), Minecraft.getInstance().options.fov().get()));
         Minecraft mc = Minecraft.getInstance();
         WORKER.execute(() -> {
@@ -851,6 +848,7 @@ public final class MatchTab extends Tab {
         g.fill(kx - 1, d.y() + 1, kx + 2, d.bottom() - 1, over ? Theme.STRONG : Theme.HIGHLIGHT);
         boolean far = ModSettings.viewingDistance >= ModSettings.VIEW_FAR;
         Component label = far ? tr("distance.far") : ModSettings.viewingDistance == 1 ? tr("distance.block") : tr("distance.blocks", ModSettings.viewingDistance);
+        if (!far && font.width(label) > d.w() - 6) label = Component.literal(String.valueOf(ModSettings.viewingDistance));
         Widgets.centred(g, Component.literal(ellipsis(font, label.getString(), d.w() - 6)), d.x() + d.w() / 2, d.y() + 4, TEXT);
         if (d.contains(mouseX, mouseY)) {
             tip.add(tr("distance.tip"));

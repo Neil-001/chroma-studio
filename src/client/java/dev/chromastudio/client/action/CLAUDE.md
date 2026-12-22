@@ -25,7 +25,7 @@
 
 ## Shade scroll
 
-- `ShadeScroll` builds the ladder once around the held block and keeps it while that block or one of its rungs is in the slot, so scrolling back always returns to the start. `ShadeLadder` reuses the smooth gradient with the held block pinned.
+- `ShadeScroll` builds the ladder once around the held block and keeps it while that block or one of its rungs is in the slot, so scrolling back always returns to the start. A changed filter or step rebuilds it. `ShadeLadder` reuses the smooth gradient with the held block pinned.
 - An operator's block is placed in the hotbar when the key is released, since each step in survival is a command. The default key is Z because Axiom opens its menu with Left Alt.
 - Fabric's `MouseHandlerMixin` takes the wheel step before the game works out the next slot. Fabric API's hotbar scroll event comes after Axiom has already moved to its tool slot.
 

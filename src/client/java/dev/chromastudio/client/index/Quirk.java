@@ -34,6 +34,7 @@ import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.RespawnAnchorBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.ScaffoldingBlock;
+import net.minecraft.world.level.block.ShelfBlock;
 import net.minecraft.world.level.block.SlimeBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.SpongeBlock;
@@ -51,6 +52,7 @@ public enum Quirk {
     static final double FILLED_FROM = 0.25;
     static final double SAME_UP_TO = 0.08;
 
+    private static final Set<Kind> THIN = EnumSet.of(Kind.PANE, Kind.DOOR);
     private static final List<Class<?>> FALLING = List.of(Fallable.class, ScaffoldingBlock.class);
     private static final List<Class<?>> CHANGING = List.of(CoralBlock.class, IceBlock.class, CrackingIceBlock.class, SpreadingSnowyBlock.class, NyliumBlock.class,
             BuddingAmethystBlock.class, SnowLayerBlock.class, SpongeBlock.class, ChorusFlowerBlock.class, SaplingBlock.class, CropBlock.class);
@@ -64,7 +66,7 @@ public enum Quirk {
         Block block = state.getBlock();
         if (is(block, FALLING)) found.add(FALLS);
         if (is(block, CHANGING) || block instanceof WeatheringCopper copper && copper.getAge() != WeatheringCopper.WeatherState.OXIDIZED) found.add(CHANGES);
-        if (is(block, REACTING) || signals(state)) found.add(REACTS);
+        if (!(block instanceof ShelfBlock) && (is(block, REACTING) || signals(state))) found.add(REACTS);
         return found;
     }
 
@@ -79,7 +81,7 @@ public enum Quirk {
             means.add(mean.oklab());
         }
         if (filled < FILLED_FROM) found.add(GAPS);
-        for (Oklab a : means) for (Oklab b : means) if (a.distance(b) > SAME_UP_TO) found.add(MIXED);
+        if (!THIN.contains(Kind.of(state))) for (Oklab a : means) for (Oklab b : means) if (a.distance(b) > SAME_UP_TO) found.add(MIXED);
         return Collections.unmodifiableSet(found);
     }
 

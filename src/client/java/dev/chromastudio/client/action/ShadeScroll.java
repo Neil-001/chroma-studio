@@ -7,8 +7,7 @@ import dev.chromastudio.client.ShadeScrollMode;
 import dev.chromastudio.client.index.BlockIndex;
 import dev.chromastudio.client.index.Entry;
 import dev.chromastudio.client.index.Kind;
-import dev.chromastudio.client.index.Query;
-import dev.chromastudio.client.index.Quirk;
+import dev.chromastudio.client.ui.tabs.MatchState;
 import dev.chromastudio.core.color.Color;
 import dev.chromastudio.core.color.Scale;
 import dev.chromastudio.core.color.TextureStats;
@@ -41,7 +40,7 @@ public final class ShadeScroll {
 
     public record View(List<Rung> rungs, int at, @Nullable Component problem) {}
 
-    private record Source(int build, ShadeScrollMode mode, @Nullable Palette palette, int entries, int slot) {}
+    private record Source(int build, ShadeScrollMode mode, @Nullable Palette palette, int entries, int slot, List<Object> filters, int step) {}
 
     private static List<Rung> rungs = List.of();
     private static @Nullable Source source;
@@ -105,11 +104,12 @@ public final class ShadeScroll {
 
     private static void follow() {
         if (unsent) return;
+        MatchState.follow();
         LocalPlayer player = player();
         int slot = player.getInventory().getSelectedSlot();
         ShadeScrollMode mode = ModSettings.shadeScroll;
         Palette palette = mode == ShadeScrollMode.PALETTE ? PaletteStore.get().selected() : null;
-        Source now = new Source(BlockIndex.get().version(), mode, palette, palette == null ? 0 : palette.entries.hashCode(), slot);
+        Source now = new Source(BlockIndex.get().version(), mode, palette, palette == null ? 0 : palette.entries.hashCode(), slot, MatchState.filters().state(), ModSettings.shadeStep);
         Item inHand = player.getInventory().getItem(slot).getItem();
         int found = -1;
         for (int i = 0; i < rungs.size(); i++) if (rungs.get(i).item == inHand) found = i;
@@ -150,25 +150,19 @@ public final class ShadeScroll {
             problem = Component.translatable("shades.chromastudio.no_block");
             return;
         }
-        List<Entry> ladder = ladder(states.getFirst());
+        List<Entry> ladder = ladder(states.getFirst(), PaletteBlocks.scale());
         if (ladder.size() < 2) {
-            problem = Component.translatable("shades.chromastudio.none", states.getFirst().name());
+            problem = Component.translatable(SHAPELESS.contains(states.getFirst().kind()) ? "shades.chromastudio.none" : "shades.chromastudio.filtered", states.getFirst().name());
             return;
         }
         rungs = ladder.stream().map(e -> new Rung(e.block().asItem(), PaletteBlocks.stats(e).mean(Scale.T1).rgb())).toList();
         at = ladder.indexOf(states.getFirst());
     }
 
-    static List<Entry> ladder(Entry from) {
+    static List<Entry> ladder(Entry from, Scale scale) {
         if (SHAPELESS.contains(from.kind())) return List.of(from);
-        Query q = new Query().scale(Scale.T1).tint(PaletteBlocks.tint());
-        q.statesSeparately = false;
-        q.technical = false;
-        q.creativeOnly = Query.Tri.EXCLUDE;
-        q.kinds.add(from.kind());
-        q.quirksExcluded.addAll(from.kind() == Kind.FULL ? Set.of(Quirk.values()) : Set.of(Quirk.FALLS, Quirk.CHANGES));
-        List<Gradient.Candidate> others = BlockIndex.get().passing(q, PaletteBlocks.face()).stream().filter(e -> e.block().asItem() instanceof BlockItem).map(ShadeScroll::candidate).toList();
-        return ShadeLadder.of(candidate(from), others).stream().map(Entry.class::cast).toList();
+        List<Gradient.Candidate> others = MatchState.filters().shapedLike(from, BlockIndex.get(), PaletteBlocks.face(), scale, PaletteBlocks.tint()).stream().filter(e -> e.block().asItem() instanceof BlockItem).map(ShadeScroll::candidate).toList();
+        return ShadeLadder.of(candidate(from), others, ModSettings.shadeStep / 100.0).stream().map(Entry.class::cast).toList();
     }
 
     private static Gradient.Candidate candidate(Entry e) {

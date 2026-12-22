@@ -3,18 +3,26 @@ package dev.chromastudio.client.action;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.chromastudio.client.ModSettings;
 import dev.chromastudio.client.index.BlockIndex;
 import dev.chromastudio.client.index.Entry;
 import dev.chromastudio.client.index.Kind;
+import dev.chromastudio.client.index.Quirk;
 import dev.chromastudio.client.index.TestIndex;
+import dev.chromastudio.client.ui.tabs.MatchFilters;
+import dev.chromastudio.client.ui.tabs.MatchState;
 import dev.chromastudio.core.color.Scale;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class ShadeScrollTest {
@@ -33,7 +41,14 @@ class ShadeScrollTest {
         TestIndex.index(sprites);
     }
 
-    private static List<Entry> ladder(String path) { return ShadeScroll.ladder(BlockIndex.get().statesOf(TestIndex.block(path)).getFirst()); }
+    @BeforeEach
+    @AfterEach
+    void usualFilters() {
+        ModSettings.reset();
+        MatchState.resetFilters();
+    }
+
+    private static List<Entry> ladder(String path) { return ShadeScroll.ladder(BlockIndex.get().statesOf(TestIndex.block(path)).getFirst(), Scale.T8); }
 
     private static List<String> names(List<Entry> ladder) { return ladder.stream().map(e -> e.id().substring(10)).toList(); }
 
@@ -55,7 +70,39 @@ class ShadeScrollTest {
     void aShapeStaysItsShape() {
         assertEquals(List.of("spruce_stairs", "oak_stairs", "birch_stairs"), names(ladder("oak_stairs")));
         assertEquals(1, ladder("stone").stream().filter(e -> e.id().equals("minecraft:stone")).count());
-        assertTrue(ladder("stone").stream().allMatch(e -> e.quirks().isEmpty()), "nothing that falls, melts or reacts");
+        assertTrue(ladder("stone").stream().allMatch(e -> Collections.disjoint(e.quirks(), Set.of(Quirk.FALLS, Quirk.CHANGES, Quirk.REACTS))), "nothing that falls, melts or reacts");
+    }
+
+    @Test
+    void theLadderKeepsToMatchsFilters() {
+        MatchFilters filters = MatchState.filters();
+        filters.kind = Kind.STAIRS;
+        filters.fullCube = true;
+        assertTrue(ladder("stone").size() > 1, "the held block decides the shape");
+        assertEquals(3, ladder("oak_stairs").size());
+        filters.lightnessMax = 0.6;
+        List<Entry> dark = ladder("stone");
+        assertTrue(dark.stream().skip(1).allMatch(e -> e.id().equals("minecraft:stone") || lightness(e) < 0.62), names(dark) + " keeps to the lightness range");
+        filters.lightnessMax = 1;
+        filters.quirksOut.clear();
+        List<Entry> sands = ladder("sand");
+        assertTrue(BlockIndex.get().statesOf(TestIndex.block("sand")).getFirst().quirks().contains(Quirk.FALLS));
+        assertTrue(filters.shapedLike(sands.getFirst(), BlockIndex.get(), PaletteBlocks.face(), Scale.T8, PaletteBlocks.tint()).stream().anyMatch(e -> e.id().equals("minecraft:gravel")));
+    }
+
+    @Test
+    void aBiggerStepSpreadsTheShades() {
+        Map<Integer, Double> spread = new LinkedHashMap<>();
+        for (int step : List.of(2, 7, 20)) {
+            ModSettings.shadeStep = step;
+            for (String colour : List.of("red", "green", "blue", "gray", "brown")) {
+                List<Entry> ladder = ladder(colour + "_concrete");
+                assertTrue(ladder.size() > 1, colour + " has no shades " + step + " apart");
+                for (int i = 1; i < ladder.size(); i++) assertTrue(lightness(ladder.get(i)) > lightness(ladder.get(i - 1)), names(ladder) + " climbs");
+                spread.merge(step, (lightness(ladder.getLast()) - lightness(ladder.getFirst())) / (ladder.size() - 1), Double::sum);
+            }
+        }
+        assertTrue(spread.get(2) < spread.get(7) && spread.get(7) < spread.get(20), spread + " grows with the step");
     }
 
     @Test

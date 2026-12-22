@@ -9,7 +9,7 @@
 
 ## Models and states
 
-- `Quirk` marks blocks by class rather than by a list so modded blocks inherit the marks. `Quirk.SAME_UP_TO` keeps sandstone and marks logs, and `FILLED_FROM` keeps glass and marks chains. It asks copper for its own stage because NeoForge fills `WeatheringCopper.getNext` from data that loads after the index.
+- `Quirk` marks blocks by class rather than by a list so modded blocks inherit the marks. `Quirk.SAME_UP_TO` keeps sandstone and marks logs, and `FILLED_FROM` keeps glass and marks chains. Doors and panes skip the mixed sides check because only their thin edge differs, and shelves don't react because a player picks one to use it. It asks copper for its own stage because NeoForge fills `WeatheringCopper.getNext` from data that loads after the index.
 - `IndexBuilder.Look` groups states by face textures and tint indexes. Waterlogging leaves these unchanged, so indexing wet states would crowd out visible variants.
 - An `Entry` can cover states with distinct tints. Use the actual state for tinted queries.
 - `Entry.blockEntityRendered` includes bells because their model only draws the frame. Particle textures approximate block entity models.

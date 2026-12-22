@@ -69,6 +69,7 @@ import net.minecraft.world.item.ItemStack;
 
 public final class GradientTab extends PanelTab {
     private static final int MAX_STOPS = 8, CHIP = 17, CELL_MIN = 18, CELL_MAX = 56, IDEAL_H = 10, BLOCK_H = 7, BAR_MAX = 34, CELL_GAP = 4, LEGEND = 11;
+    private static final int KIND_LEAST = 48;
     static final double GOOD_UP_TO = 0.02, FAIR_UP_TO = 0.06;
     private static final String ALL_KINDS = "all";
     private static final int SWAP_OPTIONS = 20, SWAP_LINES_MIN = 2, SWAP_ROW = 18, SWAP_HEAD = 24, SWAP_W = 230, SWAP_GAP = 4;
@@ -239,7 +240,8 @@ public final class GradientTab extends PanelTab {
             solve();
         });
         x += 38 + GAP;
-        int w = named ? easingW : widest(easings);
+        int w = named ? easingW : widest(easings), kindRoom = right - x - w - widest(arcs) - widest(fits) - 4 * GAP - moreW;
+        if (!named) w -= Math.clamp(Math.min(kindW, KIND_LEAST) - kindRoom, 0, w / 2);
         widgets.cycler(x, y, w, named ? easingLabel : null, List.of(Easing.values()), easing, GradientTab::option, v -> { easing = v; solve(); }, tr("gradient.chromastudio.easing.tip"));
         x += w + GAP;
         w = named ? arcW : widest(arcs);
@@ -288,12 +290,13 @@ public final class GradientTab extends PanelTab {
             filters.kind = v.equals(ALL_KINDS) ? null : Kind.valueOf(v);
             MatchState.changed();
             solve();
+            if (filtersOpen) buildFilters();
         }, tr("match.chromastudio.filter.kind.tip"));
         widgets.add(new Chip(x + w + GAP, y, more, () -> filtersOpen || filters.besidesKind() > 0, () -> {
             filtersOpen = !filtersOpen;
             swapStep = -1;
             rebuild();
-        })).setTooltip(Tooltip.create(tr("gradient.chromastudio.filters.tip")));
+        })).setTooltip(Tooltip.create(FilterControls.moreTip(tr("gradient.chromastudio.filters.tip"))));
     }
 
     private Bounds filtersArea() { return new Bounds(stripArea.x(), stripArea.y(), stripArea.w(), badgeY + 10 - stripArea.y()); }
