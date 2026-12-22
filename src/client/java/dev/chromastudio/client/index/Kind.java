@@ -69,7 +69,7 @@ public enum Kind {
     @SuppressWarnings("deprecation")
     static int lightEmission(BlockState state) { return state.getLightEmission(); }
 
-    static boolean fullCube(BlockState state) {
+    public static boolean fullCube(BlockState state) {
         try {
             return state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
         } catch (RuntimeException ignored) {

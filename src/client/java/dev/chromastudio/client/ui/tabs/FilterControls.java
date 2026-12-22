@@ -2,6 +2,7 @@ package dev.chromastudio.client.ui.tabs;
 
 import dev.chromastudio.client.index.BlockIndex;
 import dev.chromastudio.client.index.Query.Tri;
+import dev.chromastudio.client.index.Quirk;
 import dev.chromastudio.client.ui.Bounds;
 import dev.chromastudio.client.ui.Theme;
 import dev.chromastudio.client.ui.Widgets;
@@ -15,6 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
 
 final class FilterControls {
@@ -28,6 +30,14 @@ final class FilterControls {
     private static Component lower(String prefix, Enum<?> value) {
         return Component.translatable(prefix + value.name().toLowerCase(Locale.ROOT));
     }
+
+    static Component moreTip(Component otherwise) {
+        MatchFilters f = MatchState.filters();
+        if (f.quirksOut.isEmpty()) return otherwise;
+        return tr("filter.more.leaves_out", ComponentUtils.formatList(f.quirksOut.stream().map(q -> lower("quirk.chromastudio.", q)).toList(), Component.literal(", ")));
+    }
+
+    static Component quirkTip(Quirk quirk) { return Component.translatable("quirk.chromastudio." + quirk.name().toLowerCase(Locale.ROOT) + ".tip"); }
 
     private static void filterLabel(Widgets w, int x, int y, int room, Component name) {
         String fitted = MatchTab.ellipsis(Minecraft.getInstance().font, name.getString(), room);
@@ -62,7 +72,8 @@ final class FilterControls {
         w.cycler(cx, y, cw, null, tris, f.creativeOnly, triName, v -> { f.creativeOnly = v; MatchState.changed(); });
         y += ROW;
         filterLabel(w, x, y, cx - x - 3, tr("filter.light"));
-        w.cycler(cx, y, cw, null, tris, f.lightSource, triName, v -> { f.lightSource = v; MatchState.changed(); });
+        AbstractWidget light = w.cycler(cx, y, cw, null, tris, f.mayGiveLight() ? f.lightSource : Tri.ANY, triName, v -> { f.lightSource = v; MatchState.changed(); });
+        if (!f.mayGiveLight()) Widgets.disable(light, tr("filter.light.full"));
         y += ROW;
         filterLabel(w, x, y, cx - x - 3, tr("filter.technical"));
         w.toggle(cx, y, cw, null, f.technical, v -> { f.technical = v; MatchState.changed(); }, tr("filter.technical.tip"));
@@ -98,6 +109,24 @@ final class FilterControls {
                 MatchState.changed();
             })).setTooltip(Tooltip.create(tr("filter.badge.tip")));
             bx += Chip.width(label) + GAP;
+        }
+        y += ROW;
+        Component without = tr("filter.quirks");
+        w.label(x, y + 4, without, Theme.TEXT);
+        int from = x + Widgets.tw(without) + 6, end = cx + cw;
+        int qx = from;
+        for (Quirk quirk : Quirk.values()) {
+            Component label = lower("quirk.chromastudio.", quirk);
+            int width = Chip.width(label);
+            if (qx > from && qx + width > end) {
+                qx = from;
+                y += ROW;
+            }
+            w.add(new Chip(qx, y, label, () -> f.quirksOut.contains(quirk), () -> {
+                if (!f.quirksOut.remove(quirk)) f.quirksOut.add(quirk);
+                MatchState.changed();
+            })).setTooltip(Tooltip.create(quirkTip(quirk)));
+            qx += width + GAP;
         }
         y += ROW;
         Component reset = tr("filter.reset");

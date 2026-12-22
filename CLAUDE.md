@@ -43,6 +43,13 @@ Use JDK 21 or newer and run `./gradlew build` after every change. The code compi
 - Tints come from `BlockColors.getColor(state, getter, pos, tintIndex)` through the mod's `TintSource`, with a `BlockAndTintGetter` whose `getBlockTint` returns `resolver.getColor(biome, x, z)`.
 - Signs and beds have no block models, only a particle texture, so the index treats them like chests, as blocks a block entity draws.
 - `BlockTags.DIRT` holds the blocks of 26.x's `SUBSTRATE_OVERWORLD`.
+- `Quirk` lists `SpreadingSnowyDirtBlock`, `main`'s `SpreadingSnowyBlock`. `IceBlock` covers frosted ice, since 1.21.11 has no `CrackingIceBlock`.
+- `SharedSuggestionProvider` suggests blocks for `/chroma`, as `main`'s `SuggestionContext` does.
+- Loom writes the intermediary names into `MouseHandlerMixin`'s annotations when it remaps the jar, so the mixin config needs no refmap.
+- NeoForge fires `MouseScrollingEvent` once the wheel has turned a whole step, but the event carries only the last movement, which can be a fraction. The shade scroll reads just its direction.
+- `CommandReplies` lists 1.21.11's one key for a replaced slot, `commands.item.entity.set.success.single`, where `main` has two.
+- `Pixels` holds the preview in `PaletteDialogs.Share`, where `main` has `ImageTexture`, and `Util.getPlatform().openPath` opens the pictures' folder, where `main` has `Blaze3D.openPath`.
+- `StructureTemplate.load` fills an instance in the tests, where `main`'s returns a new one.
 - The game runs on GLFW and ships tinyfd. `CursorType.createStandardCursor` makes shapes `CursorTypes` lacks, such as the diagonal arrows, from GLFW shapes.
 - Neither loader has a hook to submit lines after the world, so `Capture` draws its outline to the game's buffers after the entities. Water in front of the outline hides it.
 - The GUI render state is private. Fabric API's transitive access wideners open the field, and NeoForge has a method, so `ClientPlatform.submitPicture` draws a picture-in-picture in each loader's way.

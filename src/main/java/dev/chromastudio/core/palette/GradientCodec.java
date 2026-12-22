@@ -43,6 +43,7 @@ public final class GradientCodec {
         o.addProperty("easing", g.easing());
         o.addProperty("arc", g.arc());
         o.addProperty("spread", g.spread());
+        o.addProperty("fit", g.fit());
         o.addProperty("kind", g.kind());
         JsonArray blocks = new JsonArray();
         for (StoredGradient.Step s : g.blocks()) {
@@ -111,7 +112,7 @@ public final class GradientCodec {
         }
         int steps = o.get("steps") instanceof JsonPrimitive p && p.isNumber() ? (int) p.getAsDouble() : blocks.size();
         return new StoredGradient(name, stops, steps, string(o.get("easing"), ""), string(o.get("arc"), ""), bool(o.get("spread")),
-                string(o.get("kind"), ""), blocks);
+                string(o.get("kind"), ""), blocks, string(o.get("fit"), ""));
     }
 
     private static PaletteEntry block(JsonObject o) {

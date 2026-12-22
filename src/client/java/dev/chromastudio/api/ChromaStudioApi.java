@@ -101,7 +101,7 @@ public final class ChromaStudioApi {
      * The blocks closest to a colour, nearest first, each as the state whose best face comes closest. They are
      * matched as the Match tab does with nothing changed: in OKLab, on any face, at eight texels to a block, tinted
      * as where the player stands. Technical blocks follow the player's setting, and blocks a block entity draws,
-     * such as chests and banners, are left out.
+     * such as chests and banners, are left out. The Match tab's other filters don't apply here.
      *
      * @param limit the most to return. Nothing is returned for zero or less.
      */

@@ -7,6 +7,7 @@
 - Pinning skips `Tab.closed`, so `GradientTab` must also clear a held stop on reopening.
 - `MatchFilters` excludes invisible models because their item textures would count as block colours. Block entity models have a separate filter. The chroma slider's upper limit means unrestricted because some textures exceed its range.
 - `TargetModel` retains the last picker's values through gamut clipping and greys so its handle stays put. Keep hue below 360 at the right edge because `Oklch` wraps 360 to zero.
+- `MatchFilters` decides which blocks the tabs and the shade scroll may pick. Gradient, Generate, Image, Mixes and `ShadeScroll` must offer exactly what Match lists, so improve picks through its defaults in `ModSettings` and never with a rule of their own. `shapedLike` swaps in the held block's kind so scrolling keeps the shape.
 
 ## Layout and input
 
@@ -21,12 +22,13 @@
 - `PaletteDialogs.Hotbar` waits for the rebuilt dialog to draw before accepting Fill. A queued click could confirm an unseen change. `PaletteDialogs.Confirm` focuses Cancel so Enter can't delete or overwrite by accident.
 - `SavedGradients` captures the gradient when replace confirmation opens, since another tab can change it. Keep the typed name on cancellation and rename the loaded gradient only after a successful write.
 - Axiom's Import Schematic reads `.litematic` and rejects `.nbt`. `PaletteDialogs.WorldEdit` strips one slash because chat consumes the command slash and WorldEdit uses two.
-- `DioramaPanel` and the exporter share filtered entries, arrangement and seed so the default export matches the preview. Reroll changes only the export.
+- `DioramaPanel` and the exporter share filtered entries, arrangement and seed so the default export matches the preview. Reroll in the export dialog changes only the export.
 
 ## Drawing
 
 - `DioramaPip` submits its blocks to the game's `FeatureRenderDispatcher`, as the game's entity pictures do, because 1.21.11 hands a picture only a pose and deprecates drawing a block straight into the buffers. 1.21.11 draws with OpenGL, whose depth runs from -1 to 1, so the lens is built with `zZeroToOne` false.
-- `DioramaPip` swaps near and far for Minecraft's reversed depth. Keep the scale fixed while turning and allow room for perspective at the near end. Use `ITEMS_FLAT` because `ITEMS_3D` leaves the front dark. Both views need the flat texture for legend swatches.
+- `DioramaPip` looks from the north, where x runs right to left. `DioramaPanel` mirrors flat arrangements so both views match, but a house keeps its real order because its stairs and doors have a direction.
+- `DioramaPip` passes near and far in order, since 1.21.11 has no reversed depth. `main` swaps them. Keep the scale fixed while turning and allow room for perspective at the near end. Use `ITEMS_FLAT` because `ITEMS_3D` leaves the front dark. Both views need the flat texture for legend swatches.
 - `PaletteDialogs.Image` draws the thumbnail with fills because `Dialog` has no close hook to release a texture.
 - `ExploreTab` lets points slide off the left edge as hue wraps. Limit the margin to half the hidden arc so it can't pull a visible hue off the plot. Leave room beside the tooltip for the icon because Minecraft draws tooltips after the frame.
 - `Thumbnails.draw` displays pixels at or above the alpha cutoff at full opacity so glass on a dark list matches its ranked colour.

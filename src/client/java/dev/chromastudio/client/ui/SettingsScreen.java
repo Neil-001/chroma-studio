@@ -3,6 +3,7 @@ package dev.chromastudio.client.ui;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.chromastudio.client.Keys;
 import dev.chromastudio.client.ModSettings;
+import dev.chromastudio.client.ShadeScrollMode;
 import dev.chromastudio.client.ThemeChoice;
 import dev.chromastudio.client.axiom.AxiomBridge;
 import dev.chromastudio.client.index.BlockIndex;
@@ -411,6 +412,8 @@ public final class SettingsScreen extends Screen {
             toggles.add(toggle);
             return toggle;
         }
+        if (name.equals("shadeStep") && ModSettings.shadeScroll != ShadeScrollMode.SHADES)
+            return Widgets.disable(list.spin(x, y, CONTROL_W, ModSettings.shadeStep, 1, ModSettings.min(name), ModSettings.max(name), true, ignored -> { }), tr("shadeStep.off"));
         if (type == int.class || type == double.class) {
             boolean whole = type == int.class;
             return list.spin(x, y, CONTROL_W, ((Number) value).doubleValue(), whole ? 1 : 0.05, ModSettings.min(name), ModSettings.max(name),
@@ -421,13 +424,14 @@ public final class SettingsScreen extends Screen {
             return list.cycler(x, y, CONTROL_W, null, List.of((Object[]) type.getEnumConstants()), value,
                     v -> Component.translatable(prefix + ((Enum<?>) v).name().toLowerCase(Locale.ROOT)), v -> {
                         ModSettings.set(name, v);
-                        if (name.equals("theme")) stale = true;
+                        if (name.equals("theme") || name.equals("shadeScroll")) stale = true;
                     }, tip);
         }
         String text = (String) value;
+        String option = name.equals("filterKind") ? "kind.chromastudio." : "option.chromastudio." + name.toLowerCase(Locale.ROOT) + ".";
         if (ModSettings.names(name) != null)
             return list.cycler(x, y, CONTROL_W, null, ModSettings.names(name), text,
-                    v -> Component.translatable("option.chromastudio." + name.toLowerCase(Locale.ROOT) + "." + v.toLowerCase(Locale.ROOT)),
+                    v -> Component.translatable(option + v.toLowerCase(Locale.ROOT)),
                     v -> ModSettings.set(name, v), tip);
         if (name.equals("startTab")) {
             List<String> ids = new ArrayList<>(ChromaScreen.tabIds());

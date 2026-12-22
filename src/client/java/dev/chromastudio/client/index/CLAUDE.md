@@ -9,9 +9,11 @@
 
 ## Models and states
 
+- `Quirk` marks blocks by class rather than by a list so modded blocks inherit the marks. `Quirk.SAME_UP_TO` keeps sandstone and marks logs, and `FILLED_FROM` keeps glass and marks chains. Doors and panes skip the mixed sides check because only their thin edge differs, and shelves don't react because a player picks one to use it. It asks copper for its own stage because NeoForge fills `WeatheringCopper.getNext` from data that loads after the index.
 - `IndexBuilder.Look` groups states by face textures and tint indexes. Waterlogging leaves these unchanged, so indexing wet states would crowd out visible variants.
 - An `Entry` can cover states with distinct tints. Use the actual state for tinted queries.
 - `Entry.blockEntityRendered` includes bells because their model only draws the frame. Particle textures approximate block entity models.
+- `BlockIndex.looks` groups by the matched face, so sandstone stairs and slabs join sandstone on a side and part ways on top. `PLAINEST` picks the block to show.
 - Put subclasses before parents in `Kind.BY_CLASS` when they need their own kind. Copper grates share glass's class and need light and shape checks.
 - Put longer suffixes first in `MaterialSets.SUFFIXES` when one ends in another.
 - Modded shapes and tint sources can throw without a real world. `IndexBuilder.solid` assumes solidity, `Kind.fullCube` declines to count a full cube, and `Tints.colour` uses no tint in that case.
@@ -24,3 +26,4 @@
 - `Tints` compares biomes at one position because tints can vary by x and z. `FaceLayers` bounds its cache because walks can create many tint contexts.
 - Derive stats from `Textures.Frame` on cache hits and image reads. `Frame.stats` represents partial coverage as filled pixels because `TextureStats` discards low 8-bit alpha.
 - Raise `TextureCache.FORMAT` when frame calculation changes. Refresh bypasses the cache to see packs edited in place.
+- `BlockPainter` draws models on the CPU so a palette card has the same size on every screen. It turns blocks the way `DioramaPip` does.
