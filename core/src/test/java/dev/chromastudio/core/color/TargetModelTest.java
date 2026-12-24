@@ -1,13 +1,10 @@
-package dev.chromastudio.client.ui.tabs;
+package dev.chromastudio.core.color;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.chromastudio.client.ColourFormat;
-import dev.chromastudio.core.color.Color;
-import dev.chromastudio.core.color.Oklch;
 import org.junit.jupiter.api.Test;
 
 class TargetModelTest {

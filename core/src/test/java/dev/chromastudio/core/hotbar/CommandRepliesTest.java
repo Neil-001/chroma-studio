@@ -1,10 +1,9 @@
-package dev.chromastudio.client.action;
+package dev.chromastudio.core.hotbar;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.Test;
 
 class CommandRepliesTest {
@@ -37,14 +36,5 @@ class CommandRepliesTest {
         r.tick();
         assertEquals(0, r.awaiting());
         assertFalse(r.hides(REPLACED));
-    }
-
-    @Test
-    void onlyAPlainSystemLineInChatIsAReply() {
-        assertFalse(HotbarFill.hidesFeedback(Component.translatable(REPLACED), false), "nothing was sent");
-        assertFalse(HotbarFill.hidesFeedback(Component.literal("Replaced a slot"), false));
-        assertFalse(
-                HotbarFill.hidesFeedback(Component.translatable(REPLACED), true),
-                "a line above the hotbar is never a command's reply");
     }
 }

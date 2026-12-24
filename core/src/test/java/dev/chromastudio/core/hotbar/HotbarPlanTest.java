@@ -1,8 +1,7 @@
-package dev.chromastudio.client.action;
+package dev.chromastudio.core.hotbar;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import dev.chromastudio.client.OverflowMode;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 

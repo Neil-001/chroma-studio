@@ -1,4 +1,4 @@
-package dev.chromastudio.client.action;
+package dev.chromastudio.core.hotbar;
 
 import java.util.Set;
 

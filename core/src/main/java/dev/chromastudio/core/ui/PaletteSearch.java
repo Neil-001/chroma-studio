@@ -1,12 +1,12 @@
-package dev.chromastudio.client.ui.tabs;
+package dev.chromastudio.core.ui;
 
 import java.util.List;
 import java.util.Locale;
 
-final class PaletteSearch {
+public final class PaletteSearch {
     private PaletteSearch() {}
 
-    static boolean matches(String query, String name, List<String> tags) {
+    public static boolean matches(String query, String name, List<String> tags) {
         String in = name.toLowerCase(Locale.ROOT);
         List<String> labels = tags.stream().map(t -> t.toLowerCase(Locale.ROOT)).toList();
         for (String word : query.toLowerCase(Locale.ROOT).strip().split("\\s+")) {

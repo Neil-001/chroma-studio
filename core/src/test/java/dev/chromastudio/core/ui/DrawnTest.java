@@ -1,4 +1,4 @@
-package dev.chromastudio.client.axiom;
+package dev.chromastudio.core.ui;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;

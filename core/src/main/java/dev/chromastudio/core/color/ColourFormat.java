@@ -1,4 +1,4 @@
-package dev.chromastudio.client;
+package dev.chromastudio.core.color;
 
 public enum ColourFormat {
     OKLCH,

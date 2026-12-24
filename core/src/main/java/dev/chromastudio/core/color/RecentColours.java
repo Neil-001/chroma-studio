@@ -1,4 +1,4 @@
-package dev.chromastudio.client.ui.tabs;
+package dev.chromastudio.core.color;
 
 import java.util.ArrayList;
 import java.util.List;

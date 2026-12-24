@@ -1,4 +1,4 @@
-package dev.chromastudio.client.ui;
+package dev.chromastudio.core.ui;
 
 public final class Flow {
     private Flow() {}

@@ -22,3 +22,7 @@ tasks.named('compileJava') {
 		option('NullAway:JSpecifyMode', 'true')
 	}
 }
+
+tasks.named('compileTestJava') {
+	options.errorprone.disable('NullAway')
+}

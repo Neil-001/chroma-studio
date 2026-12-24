@@ -1,4 +1,4 @@
-package dev.chromastudio.client.index;
+package dev.chromastudio.core.text;
 
 import java.util.List;
 import java.util.Map;
@@ -39,7 +39,7 @@ public final class MaterialSets {
             Map.entry("moss_block", "moss"),
             Map.entry("snow_block", "snow"));
 
-    static int order(String path) {
+    public static int order(String path) {
         for (int i = 0; i < SUFFIXES.size(); i++) if (path.endsWith(SUFFIXES.get(i))) return i + 1;
         return 0;
     }
@@ -67,7 +67,7 @@ public final class MaterialSets {
 
     private static final List<String> VARIANTS = List.of("cracked_", "mossy_", "chiseled_", "infested_");
 
-    static String family(String id) {
+    public static String family(String id) {
         String base = base(id);
         int colon = base.indexOf(':');
         String namespace = base.substring(0, colon + 1), path = base.substring(colon + 1);
@@ -78,7 +78,7 @@ public final class MaterialSets {
         return base;
     }
 
-    static String name(String id) {
+    public static String name(String id) {
         String base = base(id);
         String words = base.substring(base.indexOf(':') + 1)
                 .replace('_', ' ')

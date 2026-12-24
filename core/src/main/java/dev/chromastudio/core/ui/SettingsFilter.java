@@ -1,4 +1,4 @@
-package dev.chromastudio.client.ui;
+package dev.chromastudio.core.ui;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -7,16 +7,16 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
 
-final class SettingsFilter {
+public final class SettingsFilter {
     private SettingsFilter() {}
 
-    static boolean matches(String search, String text) {
+    public static boolean matches(String search, String text) {
         String in = text.toLowerCase(Locale.ROOT);
         for (String word : search.toLowerCase(Locale.ROOT).trim().split("\\s+")) if (!in.contains(word)) return false;
         return true;
     }
 
-    static Map<String, List<String>> filter(
+    public static Map<String, List<String>> filter(
             Map<String, List<String>> groups, String search, Function<String, String> text) {
         Map<String, List<String>> shown = new LinkedHashMap<>();
         for (var group : groups.entrySet()) {

@@ -20,6 +20,7 @@ import dev.chromastudio.core.color.Color;
 import dev.chromastudio.core.color.Face;
 import dev.chromastudio.core.color.HueWindow;
 import dev.chromastudio.core.color.Oklch;
+import dev.chromastudio.core.color.TargetModel;
 import dev.chromastudio.core.palette.PaletteEntry;
 import java.util.ArrayList;
 import java.util.HashSet;

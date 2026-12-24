@@ -1,6 +1,5 @@
-package dev.chromastudio.client.action;
+package dev.chromastudio.core.hotbar;
 
-import dev.chromastudio.client.OverflowMode;
 import java.util.ArrayList;
 import java.util.List;
 

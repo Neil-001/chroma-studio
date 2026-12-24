@@ -1,9 +1,7 @@
-package dev.chromastudio.client.ui.tabs;
+package dev.chromastudio.core.color;
 
-import dev.chromastudio.client.ColourFormat;
-import dev.chromastudio.core.color.Color;
-import dev.chromastudio.core.color.Oklch;
 import java.util.Locale;
+import org.jspecify.annotations.Nullable;
 
 public final class TargetModel {
     public static final double CHROMA_MAX = 0.4;
@@ -160,7 +158,7 @@ public final class TargetModel {
         return v >= 0 && v <= max;
     }
 
-    private static double[] numbers(String text) {
+    private static double @Nullable [] numbers(String text) {
         String[] parts = text.trim().toLowerCase(Locale.ROOT).split("[\\s,;/]+");
         if (parts.length != 3) return null;
         double[] out = new double[3];

@@ -1,10 +1,10 @@
 ## Minecraft colours
 
 - Minecraft scales a texture before tinting it and applies tint and shading to stored channel values. `Color.tinted`, `Distribution.tinted`, `TextureStats.tinted` and `Shading` match that arithmetic. Average colours in linear light, as colours blend at a distance.
-- Keep the first six `Face` constants in Minecraft `Direction` order. Client code converts by ordinal.
 - `MapColors.BASE` comes from Minecraft 26.3's `MapColor` fields in id order. Id 0 is transparent on maps, so leave it out of matches.
 - `TextureStats` uses full-scale alpha for stats. A faint pixel can contribute even if its thumbnail alpha rounds to zero. Choose or combine the animation frames before calling `TextureStats.of`.
 - `Kmeans` uses a fixed seed so cached and rebuilt indexes agree. `FlatNearest` must match single-colour `Distribution.emd` in OKLab.
+- `TargetModel` retains the last picker's values through gamut clipping and greys so its handle stays put. Keep hue below 360 at the right edge because `Oklch` wraps 360 to zero.
 
 ## Transport
 

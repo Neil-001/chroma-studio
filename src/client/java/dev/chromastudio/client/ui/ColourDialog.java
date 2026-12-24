@@ -2,8 +2,8 @@ package dev.chromastudio.client.ui;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.chromastudio.client.ui.tabs.ColourPicker;
-import dev.chromastudio.client.ui.tabs.TargetModel;
 import dev.chromastudio.core.color.Color;
+import dev.chromastudio.core.color.TargetModel;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;

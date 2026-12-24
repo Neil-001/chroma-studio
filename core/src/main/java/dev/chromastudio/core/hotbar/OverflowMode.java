@@ -1,4 +1,4 @@
-package dev.chromastudio.client;
+package dev.chromastudio.core.hotbar;
 
 public enum OverflowMode {
     NEVER,

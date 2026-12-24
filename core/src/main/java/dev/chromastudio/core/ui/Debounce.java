@@ -1,4 +1,4 @@
-package dev.chromastudio.client.ui.tabs;
+package dev.chromastudio.core.ui;
 
 import java.util.concurrent.atomic.AtomicInteger;
 

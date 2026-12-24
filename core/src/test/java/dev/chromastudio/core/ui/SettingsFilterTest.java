@@ -1,4 +1,4 @@
-package dev.chromastudio.client.ui;
+package dev.chromastudio.core.ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
