@@ -1,3 +1,6 @@
+import java.time.Duration
+import net.fabricmc.loom.task.prod.ClientProductionRunTask
+
 plugins {
 	id 'net.fabricmc.fabric-loom' version '1.20.1'
 	id 'net.ltgt.errorprone'
@@ -79,6 +82,10 @@ sourceSets {
 		compileClasspath += sourceSets.client.output
 		runtimeClasspath += sourceSets.client.output
 	}
+	startup {
+		java.srcDir rootProject.file('src/startup/java')
+		compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output
+	}
 }
 
 dependencies {
@@ -106,12 +113,40 @@ dependencies {
 	compileOnly("com.github.Moulberry:AxiomClientAPI:${project.axiom_api_version}") { transitive = false }
 	compileOnly("com.github.moulberry.imgui-java:imgui-java-binding:${project.axiom_imgui_version}") { transitive = false }
 
+	productionRuntimeMods("net.fabricmc.fabric-api:fabric-api:${project.latest_fabric_version}") { transitive = false }
+
 	testImplementation("com.github.Moulberry:AxiomClientAPI:${project.axiom_api_version}") { transitive = false }
 	testImplementation "org.luaj:luaj-jse:3.0.1"
 }
 
 jar {
 	from project(':core').sourceSets.main.output
+}
+
+def startupJar = tasks.register('startupJar', Jar) {
+	from sourceSets.startup.output
+	archiveClassifier = 'startup'
+	destinationDirectory = layout.buildDirectory.dir('startup-mod')
+}
+
+def startupDir = layout.buildDirectory.dir('startup')
+def resetStartup = tasks.register('resetStartup', Delete) {
+	delete startupDir
+}
+
+tasks.register('startupTest', ClientProductionRunTask) {
+	dependsOn resetStartup
+	minecraftVersion = latest_minecraft_version
+	mods.from startupJar
+	runDir = startupDir
+	timeout = Duration.ofMinutes(5)
+	doLast {
+		if (!startupDir.get().file('passed').asFile.exists()) throw new GradleException('The game closed before the start-up test passed')
+	}
+}
+
+tasks.named('check') {
+	dependsOn 'startupClasses'
 }
 
 processResources {
