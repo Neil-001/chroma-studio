@@ -11,6 +11,7 @@ import com.google.gson.JsonPrimitive;
 import dev.chromastudio.core.color.Color;
 import java.util.ArrayList;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 public final class GradientCodec {
     public static final int FORMAT = 1;
@@ -36,7 +37,8 @@ public final class GradientCodec {
         for (StoredGradient.Stop s : g.stops()) {
             JsonObject stop = new JsonObject();
             stop.addProperty("colour", Color.ofRgb(s.rgb()).hex());
-            if (s.isBlock()) block(stop, s.block());
+            PaletteEntry block = s.block();
+            if (block != null) block(stop, block);
             stops.add(stop);
         }
         o.add("stops", stops);
@@ -89,7 +91,7 @@ public final class GradientCodec {
         return out;
     }
 
-    private static StoredGradient gradient(JsonObject o) {
+    private static @Nullable StoredGradient gradient(JsonObject o) {
         String name = string(o.get("name"), "");
         List<StoredGradient.Stop> stops = new ArrayList<>();
         if (o.get("stops") instanceof JsonArray array) {
@@ -125,12 +127,12 @@ public final class GradientCodec {
                 string(o.get("fit"), ""));
     }
 
-    private static PaletteEntry block(JsonObject o) {
+    private static @Nullable PaletteEntry block(JsonObject o) {
         String id = string(o.get("block"), "");
         return id.isBlank() ? null : new PaletteEntry(id, string(o.get("properties"), ""));
     }
 
-    private static Integer colour(JsonElement e) {
+    private static @Nullable Integer colour(@Nullable JsonElement e) {
         String hex = string(e, "");
         try {
             return hex.isEmpty() ? null : Color.fromHex(hex).rgb();
@@ -139,11 +141,11 @@ public final class GradientCodec {
         }
     }
 
-    private static boolean bool(JsonElement e) {
+    private static boolean bool(@Nullable JsonElement e) {
         return e != null && e.isJsonPrimitive() && e.getAsJsonPrimitive().isBoolean() && e.getAsBoolean();
     }
 
-    private static String string(JsonElement e, String fallback) {
+    private static String string(@Nullable JsonElement e, String fallback) {
         return e != null && e.isJsonPrimitive() && e.getAsJsonPrimitive().isString() ? e.getAsString() : fallback;
     }
 }

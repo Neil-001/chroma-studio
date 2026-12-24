@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 public final class Gradient {
     public static final int NEAREST = 16;
@@ -113,7 +114,7 @@ public final class Gradient {
         return List.copyOf(options.subList(0, Math.clamp(limit, 0, options.size())));
     }
 
-    private record Path(Path before, int column, double cost) {}
+    private record Path(@Nullable Path before, int column, double cost) {}
 
     private static int[] smooth(
             List<Oklch> ideal, List<Candidate> candidates, Metric metric, int[] pinned, int[] open, int left) {
@@ -165,8 +166,8 @@ public final class Gradient {
             paths = next.size() > BEAM ? new ArrayList<>(next.subList(0, BEAM)) : next;
         }
         int[] out = new int[n];
-        Path at = paths.getFirst();
-        for (int i = n - 1; i >= 0; i--, at = at.before) out[i] = at.column;
+        int step = n;
+        for (Path at = paths.getFirst(); at.before != null; at = at.before) out[--step] = at.column;
         return out;
     }
 

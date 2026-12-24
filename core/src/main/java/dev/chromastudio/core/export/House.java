@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 
 public final class House {
     private House() {}
@@ -68,7 +69,7 @@ public final class House {
     static final double BLENDS = 0.09, REROLL = 0.5;
     private static final double MOST_MIXED = 0.45;
 
-    public static Cell at(int x, int y, int z) {
+    public static @Nullable Cell at(int x, int y, int z) {
         if (x == CHIMNEY_X && z == CHIMNEY_Z && y >= slope(z)) return new Cell(Role.BASE, Shape.CUBE);
         if (y == slope(z))
             return new Cell(Role.ROOF, z == RIDGE ? Shape.RIDGE : z < RIDGE ? Shape.FRONT_SLOPE : Shape.BACK_SLOPE);

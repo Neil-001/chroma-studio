@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 public final class HotbarWrites {
     private HotbarWrites() {}
@@ -20,13 +21,13 @@ public final class HotbarWrites {
 
     public record Was<T>(int hotbar, int slot, T item) {}
 
-    public record Result<T>(List<Was<T>> undo, Throwable failure) {
+    public record Result<T>(List<Was<T>> undo, @Nullable Throwable failure) {
         public boolean worked() {
             return failure == null;
         }
     }
 
-    public record Restored<T>(List<Was<T>> left, Throwable failure) {
+    public record Restored<T>(List<Was<T>> left, @Nullable Throwable failure) {
         public Restored {
             left = List.copyOf(left);
         }
@@ -63,7 +64,7 @@ public final class HotbarWrites {
     }
 
     public static <T> Restored<T> restore(Hotbars<T> hotbars, List<Was<T>> was) {
-        Throwable failed = null;
+        @Nullable Throwable failed = null;
         for (int i = was.size() - 1; i >= 0; i--) {
             Was<T> w = was.get(i);
             try {
@@ -89,7 +90,7 @@ public final class HotbarWrites {
         return new Restored<>(left, failed);
     }
 
-    private static Throwable together(Throwable first, Throwable then) {
+    private static @Nullable Throwable together(@Nullable Throwable first, @Nullable Throwable then) {
         if (first == null) return then;
         if (then != null && then != first) first.addSuppressed(then);
         return first;

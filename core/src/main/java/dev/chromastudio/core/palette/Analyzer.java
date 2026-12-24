@@ -8,6 +8,7 @@ import dev.chromastudio.core.color.Tone;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
+import org.jspecify.annotations.Nullable;
 
 public final class Analyzer {
     public enum Severity {
@@ -16,7 +17,11 @@ public final class Analyzer {
     }
 
     public record Finding(
-            String key, Severity severity, Oklch suggestedTarget, String suggestedFilter, List<Integer> blocks) {}
+            String key,
+            Severity severity,
+            @Nullable Oklch suggestedTarget,
+            String suggestedFilter,
+            List<Integer> blocks) {}
 
     private static final String PREFIX = "chromastudio.analysis.";
     public static final String NARROW_RANGE = PREFIX + "narrow_range",

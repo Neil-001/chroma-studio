@@ -46,7 +46,7 @@ public final class TextureStats {
 
         int[][] pixels = new int[SCALES.length][];
         Distribution[] distributions = new Distribution[SCALES.length];
-        double[] fullAlpha = null;
+        double[] fullAlpha = {};
         for (Scale s : SCALES) {
             if (s != Scale.T16) grid = halved(grid, s.texels);
             double[] alpha = new double[grid.length];

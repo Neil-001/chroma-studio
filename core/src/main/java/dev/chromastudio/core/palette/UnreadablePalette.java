@@ -1,6 +1,7 @@
 package dev.chromastudio.core.palette;
 
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 public final class UnreadablePalette extends IllegalArgumentException {
     public enum Reason {
@@ -27,7 +28,7 @@ public final class UnreadablePalette extends IllegalArgumentException {
         this(reason, null, args);
     }
 
-    UnreadablePalette(Reason reason, Throwable cause, String... args) {
+    UnreadablePalette(Reason reason, @Nullable Throwable cause, String... args) {
         super(reason + " " + List.of(args), cause);
         this.reason = reason;
         this.args = args.clone();

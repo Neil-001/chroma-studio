@@ -1,6 +1,7 @@
 package dev.chromastudio.core.palette;
 
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 public record StoredGradient(
         String name,
@@ -14,7 +15,7 @@ public record StoredGradient(
         String fit) {
     public static final int MIN_STEPS = 2, MAX_STEPS = 32;
 
-    public record Stop(int rgb, PaletteEntry block) {
+    public record Stop(int rgb, @Nullable PaletteEntry block) {
         public Stop {
             rgb &= 0xFFFFFF;
         }

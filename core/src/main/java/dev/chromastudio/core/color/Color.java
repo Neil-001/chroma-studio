@@ -1,5 +1,7 @@
 package dev.chromastudio.core.color;
 
+import org.jspecify.annotations.Nullable;
+
 public final class Color {
     private static final double GAMUT_SLACK = 1e-4;
     private static final double[] LINEAR = new double[256];
@@ -14,8 +16,8 @@ public final class Color {
 
     private final int rgb;
     private final boolean inGamut;
-    private Oklab oklab;
-    private Lab lab;
+    private @Nullable Oklab oklab;
+    private @Nullable Lab lab;
 
     private Color(int rgb, boolean inGamut) {
         this.rgb = rgb & 0xFFFFFF;

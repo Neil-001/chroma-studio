@@ -7,6 +7,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 public final class BuildSample {
     public static final int MAX_WEIGHT = 999;
@@ -16,9 +17,9 @@ public final class BuildSample {
     private final Map<Long, String> at = new HashMap<>();
     private final Map<String, Integer> counts = new HashMap<>();
     private final Set<String> removed = new LinkedHashSet<>();
-    private List<Row> rows;
+    private @Nullable List<Row> rows;
 
-    public boolean add(int x, int y, int z, String id) {
+    public boolean add(int x, int y, int z, @Nullable String id) {
         long p = BuildSearch.pack(x, y, z);
         String was = id == null ? at.remove(p) : at.put(p, id);
         if (id != null && id.equals(was)) return false;
@@ -29,7 +30,7 @@ public final class BuildSample {
         return seen;
     }
 
-    private boolean counted(String id) {
+    private boolean counted(@Nullable String id) {
         return id != null && !removed.contains(id);
     }
 
@@ -61,15 +62,17 @@ public final class BuildSample {
     }
 
     public List<Row> rows() {
-        if (rows == null) {
+        List<Row> known = rows;
+        if (known == null) {
             List<Row> out = new ArrayList<>();
             counts.forEach((id, n) -> {
                 if (!removed.contains(id)) out.add(new Row(id, n));
             });
             out.sort(Comparator.comparingInt(Row::count).reversed().thenComparing(Row::id));
-            rows = List.copyOf(out);
+            known = List.copyOf(out);
+            rows = known;
         }
-        return rows;
+        return known;
     }
 
     public int total() {
@@ -78,7 +81,7 @@ public final class BuildSample {
         return n;
     }
 
-    public String kindAt(int x, int y, int z) {
+    public @Nullable String kindAt(int x, int y, int z) {
         return at.get(BuildSearch.pack(x, y, z));
     }
 

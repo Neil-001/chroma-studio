@@ -50,6 +50,19 @@ subprojects {
 			sourceCompatibility = JavaVersion.VERSION_25
 			targetCompatibility = JavaVersion.VERSION_25
 		}
+
+		dependencies {
+			testImplementation "org.junit.jupiter:junit-jupiter:${rootProject.junit_version}"
+			testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+		}
+
+		tasks.withType(Test).configureEach {
+			useJUnitPlatform()
+			testLogging {
+				events 'failed'
+				exceptionFormat = 'full'
+			}
+		}
 	}
 
 	plugins.withId('net.ltgt.errorprone') {

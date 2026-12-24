@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.IntPredicate;
+import org.jspecify.annotations.Nullable;
 
 public final class Recolour {
     public enum Mode {
@@ -19,8 +20,13 @@ public final class Recolour {
         CLOSEST
     }
 
-    public record Look(Color colour, boolean seeThrough, int weight, String family, String block) {
-        public Look(Color colour, boolean seeThrough, int weight, String family) {
+    public record Look(
+            Color colour,
+            boolean seeThrough,
+            int weight,
+            @Nullable String family,
+            @Nullable String block) {
+        public Look(Color colour, boolean seeThrough, int weight, @Nullable String family) {
             this(colour, seeThrough, weight, family, null);
         }
 
@@ -39,7 +45,7 @@ public final class Recolour {
     private final Oklab[] palette;
     private final boolean[] paletteClear;
     private final int[] weights;
-    private final String[] blocks;
+    private final @Nullable String[] blocks;
     private final int[] byLightness;
     private final Shades buildSolid, buildClear;
     private final Map<List<Object>, int[]> tables = new ConcurrentHashMap<>();
@@ -50,7 +56,7 @@ public final class Recolour {
         this.palette = new Oklab[n];
         this.paletteClear = new boolean[n];
         this.weights = new int[n];
-        this.blocks = new String[n];
+        this.blocks = new @Nullable String[n];
         for (int i = 0; i < n; i++) {
             this.palette[i] = palette.get(i).colour().oklab();
             this.paletteClear[i] = palette.get(i).seeThrough();
@@ -93,7 +99,7 @@ public final class Recolour {
         return table[build.of(c, block.family())];
     }
 
-    private int own(String block, boolean clear, IntPredicate allowed) {
+    private int own(@Nullable String block, boolean clear, IntPredicate allowed) {
         if (block == null) return -1;
         for (int i = 0; i < palette.length; i++)
             if (block.equals(blocks[i]) && paletteClear[i] == clear && allowed.test(i)) return i;
@@ -408,10 +414,10 @@ public final class Recolour {
     static final class Shades {
         private static final double VARIANT = 3;
 
-        private record Key(Oklab colour, String family) {}
+        private record Key(Oklab colour, @Nullable String family) {}
 
         private final List<Oklab> starts = new ArrayList<>();
-        private final List<String> families = new ArrayList<>();
+        private final List<@Nullable String> families = new ArrayList<>();
         private final List<Double> amounts = new ArrayList<>();
         private final List<Oklab> colours = new ArrayList<>();
         private final List<Integer> heaviest = new ArrayList<>();
@@ -509,7 +515,7 @@ public final class Recolour {
             return main;
         }
 
-        int of(Oklab c, String family) {
+        int of(Oklab c, @Nullable String family) {
             Integer known = shadeOf.get(new Key(c, family));
             if (known == null && family != null) known = shadeOf.get(new Key(c, null));
             if (known != null) return known;

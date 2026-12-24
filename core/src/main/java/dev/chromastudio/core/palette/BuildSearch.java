@@ -1,6 +1,7 @@
 package dev.chromastudio.core.palette;
 
 import java.util.Arrays;
+import org.jspecify.annotations.Nullable;
 
 public final class BuildSearch {
     @FunctionalInterface
@@ -51,7 +52,7 @@ public final class BuildSearch {
         private long[][] sections = new long[256][];
         private int size;
         private long lastKey;
-        private long[] last;
+        private long @Nullable [] last;
 
         boolean add(int x, int y, int z) {
             long key = pack(x >> 4, y >> 4, z >> 4);
