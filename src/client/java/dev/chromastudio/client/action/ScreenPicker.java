@@ -40,7 +40,9 @@ public final class ScreenPicker {
         session++;
     }
 
-    public static boolean armed() { return onPick != null; }
+    public static boolean armed() {
+        return onPick != null;
+    }
 
     public static void cancel() {
         onPick = null;
@@ -63,7 +65,8 @@ public final class ScreenPicker {
         double scale = (double) target.width / mc.getWindow().getGuiScaledWidth();
         int guiScale = mc.getWindow().getGuiScale();
         boolean fits = target.width >= LOUPE && target.height >= LOUPE;
-        if (frames >= SETTLE && (picking || fits && !touches(drawn, mouseX, mouseY, scale, target.width, target.height))) {
+        if (frames >= SETTLE
+                && (picking || fits && !touches(drawn, mouseX, mouseY, scale, target.width, target.height))) {
             int run = session;
             read(picking ? clickX : mouseX, picking ? clickY : mouseY, (pixels, at) -> {
                 if (run != session) return;
@@ -75,10 +78,14 @@ public final class ScreenPicker {
 
         drawn = List.of();
         if (picking) return;
-        Hud.banner(g, Component.translatable("picker.chromastudio.title"), Component.translatable("picker.chromastudio.hint"));
+        Hud.banner(
+                g,
+                Component.translatable("picker.chromastudio.title"),
+                Component.translatable("picker.chromastudio.hint"));
 
         List<int[]> overlays = new ArrayList<>();
-        for (int[] bar : fits ? reticle(mouseX, mouseY, scale, guiScale, target.width, target.height) : List.<int[]>of()) {
+        for (int[] bar :
+                fits ? reticle(mouseX, mouseY, scale, guiScale, target.width, target.height) : List.<int[]>of()) {
             g.fill(bar[0] - 1, bar[1] - 1, bar[2] + 1, bar[3] + 1, 0xFF000000);
             g.fill(bar[0], bar[1], bar[2], bar[3], 0xFFFFFFFF);
             overlays.add(physical(shadow(bar), guiScale));
@@ -112,8 +119,11 @@ public final class ScreenPicker {
         int near = (int) Math.ceil((LOUPE / 2 + guiScale - 1) / (double) guiScale) + 2, far = near + RETICLE;
         int lx = loupeStart(pick(x, scale, width), width), ly = loupeStart(pick(y, scale, height), height);
         List<int[]> bars = new ArrayList<>();
-        for (int[] bar : List.of(new int[] {x - far, y, x - near + 1, y + 2}, new int[] {x + near, y, x + far + 1, y + 2},
-                new int[] {x, y - far, x + 2, y - near + 1}, new int[] {x, y + near, x + 2, y + far + 1}))
+        for (int[] bar : List.of(
+                new int[] {x - far, y, x - near + 1, y + 2},
+                new int[] {x + near, y, x + far + 1, y + 2},
+                new int[] {x, y - far, x + 2, y - near + 1},
+                new int[] {x, y + near, x + 2, y + far + 1}))
             if (!overlaps(shadow(bar), guiScale, lx, ly)) bars.add(bar);
         return bars;
     }
@@ -129,14 +139,23 @@ public final class ScreenPicker {
     }
 
     static boolean overlaps(int[] gui, int guiScale, int lx, int ly) {
-        return gui[0] * guiScale < lx + LOUPE && gui[2] * guiScale > lx && gui[1] * guiScale < ly + LOUPE && gui[3] * guiScale > ly;
+        return gui[0] * guiScale < lx + LOUPE
+                && gui[2] * guiScale > lx
+                && gui[1] * guiScale < ly + LOUPE
+                && gui[3] * guiScale > ly;
     }
 
-    private static int[] shadow(int[] bar) { return new int[] {bar[0] - 1, bar[1] - 1, bar[2] + 1, bar[3] + 1}; }
+    private static int[] shadow(int[] bar) {
+        return new int[] {bar[0] - 1, bar[1] - 1, bar[2] + 1, bar[3] + 1};
+    }
 
-    static int pick(double gui, double scale, int size) { return Math.clamp((int) (gui * scale) - 1, 0, size - SIDE); }
+    static int pick(double gui, double scale, int size) {
+        return Math.clamp((int) (gui * scale) - 1, 0, size - SIDE);
+    }
 
-    static int loupeStart(int picked, int size) { return Math.clamp(picked - (LOUPE - SIDE) / 2, 0, size - LOUPE); }
+    static int loupeStart(int picked, int size) {
+        return Math.clamp(picked - (LOUPE - SIDE) / 2, 0, size - LOUPE);
+    }
 
     static int[] centre(int[] loupe, int at) {
         int[] out = new int[SIDE * SIDE];
@@ -177,22 +196,36 @@ public final class ScreenPicker {
         int at = pickX - px + (pickTop - fromTop) * LOUPE;
         int py = target.height - LOUPE - fromTop;
         try {
-            GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "Chroma Studio screen picker",
-                    GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_MAP_READ, (long) LOUPE * LOUPE * bytes);
-            RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(texture, buffer, 0L, () -> {
-                int[] out = new int[LOUPE * LOUPE];
-                try (GpuBufferSlice.MappedView view = buffer.map(true, false)) {
-                    ByteBuffer data = view.data();
-                    for (int row = 0; row < LOUPE; row++)
-                        for (int col = 0; col < LOUPE; col++) {
-                            int abgr = data.getInt((col + row * LOUPE) * bytes);
-                            int rgb = (abgr & 0xFF) << 16 | abgr & 0xFF00 | abgr >> 16 & 0xFF;
-                            out[col + (LOUPE - 1 - row) * LOUPE] = rgb;
-                        }
-                }
-                buffer.close();
-                then.accept(out, at);
-            }, 0, px, py, LOUPE, LOUPE);
+            GpuBuffer buffer = RenderSystem.getDevice()
+                    .createBuffer(
+                            () -> "Chroma Studio screen picker",
+                            GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_MAP_READ,
+                            (long) LOUPE * LOUPE * bytes);
+            RenderSystem.getDevice()
+                    .createCommandEncoder()
+                    .copyTextureToBuffer(
+                            texture,
+                            buffer,
+                            0L,
+                            () -> {
+                                int[] out = new int[LOUPE * LOUPE];
+                                try (GpuBufferSlice.MappedView view = buffer.map(true, false)) {
+                                    ByteBuffer data = view.data();
+                                    for (int row = 0; row < LOUPE; row++)
+                                        for (int col = 0; col < LOUPE; col++) {
+                                            int abgr = data.getInt((col + row * LOUPE) * bytes);
+                                            int rgb = (abgr & 0xFF) << 16 | abgr & 0xFF00 | abgr >> 16 & 0xFF;
+                                            out[col + (LOUPE - 1 - row) * LOUPE] = rgb;
+                                        }
+                                }
+                                buffer.close();
+                                then.accept(out, at);
+                            },
+                            0,
+                            px,
+                            py,
+                            LOUPE,
+                            LOUPE);
         } catch (RuntimeException e) {
             ChromaStudioClient.LOGGER.warn("Couldn't read the screen for the screen picker", e);
             cancel();

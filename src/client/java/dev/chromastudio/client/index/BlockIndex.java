@@ -5,7 +5,7 @@ import dev.chromastudio.client.ChromaStudioClient;
 import dev.chromastudio.core.color.Color;
 import dev.chromastudio.core.color.Distribution;
 import dev.chromastudio.core.color.Face;
-import dev.chromastudio.core.color.Scale;
+import dev.chromastudio.core.text.MaterialSets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -51,20 +51,33 @@ public final class BlockIndex {
     private static final BlockIndex INSTANCE = new BlockIndex();
     private static final Identifier OPERATOR_TAB = Identifier.withDefaultNamespace("op_blocks");
 
-    public static BlockIndex get() { return INSTANCE; }
+    public static BlockIndex get() {
+        return INSTANCE;
+    }
 
-    private record Built(List<List<Entry>> blocks, Map<Block, List<Entry>> byBlock, Map<BlockState, Entry> byState,
-                         Set<String> namespaces, Map<String, List<Entry>> materials, int version) {}
+    private record Built(
+            List<List<Entry>> blocks,
+            Map<Block, List<Entry>> byBlock,
+            Map<BlockState, Entry> byState,
+            Set<String> namespaces,
+            Map<String, List<Entry>> materials,
+            int version) {}
 
     public record Match(Entry entry, Face face, double distance) {}
 
     public record Look(List<Match> matches) {
-        public Match first() { return matches.getFirst(); }
+        public Match first() {
+            return matches.getFirst();
+        }
     }
 
-    private static final Comparator<Match> PLAINEST = Comparator.<Match>comparingInt(m -> m.entry.kind() == Kind.FULL ? 0 : 1)
-            .thenComparing(m -> m.entry.technical()).thenComparingInt(m -> m.entry.quirks().size())
-            .thenComparingInt(m -> MaterialSets.order(m.entry.id())).thenComparingInt(m -> m.entry.id().length()).thenComparing(m -> m.entry.id());
+    private static final Comparator<Match> PLAINEST = Comparator.<Match>comparingInt(
+                    m -> m.entry.kind() == Kind.FULL ? 0 : 1)
+            .thenComparing(m -> m.entry.technical())
+            .thenComparingInt(m -> m.entry.quirks().size())
+            .thenComparingInt(m -> MaterialSets.order(m.entry.id()))
+            .thenComparingInt(m -> m.entry.id().length())
+            .thenComparing(m -> m.entry.id());
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor(task -> {
         Thread t = new Thread(task, "Chroma Studio index");
@@ -95,13 +108,21 @@ public final class BlockIndex {
         return b == null ? 0 : b.version();
     }
 
-    public boolean ready() { return built != null; }
+    public boolean ready() {
+        return built != null;
+    }
 
-    public boolean building() { return building; }
+    public boolean building() {
+        return building;
+    }
 
-    public float progress() { return building ? progress : ready() ? 1 : 0; }
+    public float progress() {
+        return building ? progress : ready() ? 1 : 0;
+    }
 
-    public void rebuild() { start(false); }
+    public void rebuild() {
+        start(false);
+    }
 
     private void start(boolean useCache) {
         int number = asked.incrementAndGet();
@@ -122,13 +143,28 @@ public final class BlockIndex {
         long started = System.nanoTime();
         Minecraft mc = Minecraft.getInstance();
         IndexOptions options = IndexOptions.current();
-        record Scene(BlockStateModelSet models, FluidStateModelSet fluids, BlockColors colours, ResourceManager resources, List<String> packs) {}
-        Scene scene = mc.submit(() -> new Scene(mc.getModelManager().getBlockStateModelSet(), mc.getModelManager().getFluidStateModelSet(),
-                mc.getBlockColors(), mc.getResourceManager(), List.copyOf(mc.getResourcePackRepository().getSelectedIds()))).get(1, TimeUnit.MINUTES);
+        record Scene(
+                BlockStateModelSet models,
+                FluidStateModelSet fluids,
+                BlockColors colours,
+                ResourceManager resources,
+                List<String> packs) {}
+        Scene scene = mc.submit(() -> new Scene(
+                        mc.getModelManager().getBlockStateModelSet(),
+                        mc.getModelManager().getFluidStateModelSet(),
+                        mc.getBlockColors(),
+                        mc.getResourceManager(),
+                        List.copyOf(mc.getResourcePackRepository().getSelectedIds())))
+                .get(1, TimeUnit.MINUTES);
         long waited = System.nanoTime() - started;
         Path cache = TextureCache.file(TextureCache.folder(options), scene.packs, mods, options);
-        IndexBuilder builder = new IndexBuilder(scene.models, scene.fluids, scene.colours, scene.resources,
-                useCache ? TextureCache.load(cache) : new HashMap<>(), options);
+        IndexBuilder builder = new IndexBuilder(
+                scene.models,
+                scene.fluids,
+                scene.colours,
+                scene.resources,
+                useCache ? TextureCache.load(cache) : new HashMap<>(),
+                options);
         int cached = builder.frames.size();
 
         List<List<Entry>> blocks = new ArrayList<>();
@@ -142,7 +178,8 @@ public final class BlockIndex {
             try {
                 entries = builder.entries(block, technical(block, null), byState);
             } catch (RuntimeException e) {
-                ChromaStudioClient.LOGGER.warn("Left {} out of the block index", BuiltInRegistries.BLOCK.getKey(block), e);
+                ChromaStudioClient.LOGGER.warn(
+                        "Left {} out of the block index", BuiltInRegistries.BLOCK.getKey(block), e);
                 continue;
             }
             blocks.add(entries);
@@ -155,9 +192,17 @@ public final class BlockIndex {
 
         if (builder.imagesRead > 0) TextureCache.save(cache, builder.frames);
         TextureCache.prune(cache);
-        ChromaStudioClient.LOGGER.info("Indexed {} blocks as {} entries in {} ms, after {} ms waiting for the client thread: {} textures, {} from the cache and {} images read in {} ms, statistics in {} ms",
-                blocks.size(), entryCount, (System.nanoTime() - started - waited) / 1_000_000, waited / 1_000_000, builder.frames.size(), cached,
-                builder.imagesRead, builder.readNanos / 1_000_000, builder.statsNanos / 1_000_000);
+        ChromaStudioClient.LOGGER.info(
+                "Indexed {} blocks as {} entries in {} ms, after {} ms waiting for the client thread: {} textures, {} from the cache and {} images read in {} ms, statistics in {} ms",
+                blocks.size(),
+                entryCount,
+                (System.nanoTime() - started - waited) / 1_000_000,
+                waited / 1_000_000,
+                builder.frames.size(),
+                cached,
+                builder.imagesRead,
+                builder.readNanos / 1_000_000,
+                builder.statsNanos / 1_000_000);
     }
 
     void adopt(List<List<Entry>> blocks, Map<BlockState, Entry> byState) {
@@ -168,15 +213,25 @@ public final class BlockIndex {
             Entry first = entries.getFirst();
             byBlock.put(first.block(), entries);
             namespaces.add(first.id().substring(0, first.id().indexOf(':')));
-            materials.computeIfAbsent(MaterialSets.base(first.id()), _ -> new ArrayList<>()).add(first);
+            materials
+                    .computeIfAbsent(MaterialSets.base(first.id()), _ -> new ArrayList<>())
+                    .add(first);
         }
         Comparator<Entry> inSet = Comparator.comparingInt(e -> MaterialSets.order(e.id()));
         for (List<Entry> set : materials.values()) set.sort(inSet.thenComparing(Entry::id));
         Built was = built;
-        built = new Built(List.copyOf(blocks), byBlock, byState, Collections.unmodifiableSet(namespaces), materials, was == null ? 1 : was.version() + 1);
+        built = new Built(
+                List.copyOf(blocks),
+                byBlock,
+                byState,
+                Collections.unmodifiableSet(namespaces),
+                materials,
+                was == null ? 1 : was.version() + 1);
     }
 
-    public void worldJoined() { current(); }
+    public void worldJoined() {
+        current();
+    }
 
     private Built current() {
         Built b = built;
@@ -193,9 +248,13 @@ public final class BlockIndex {
             long started = System.nanoTime();
             Set<Block> listed = listedBlocks(tabRegistries);
             for (List<Entry> states : b.blocks) for (Entry e : states) e.technical(technical(e.block(), listed));
-            ChromaStudioClient.LOGGER.info("Read the creative tabs in {} ms: {} blocks are listed", (System.nanoTime() - started) / 1_000_000, listed.size());
+            ChromaStudioClient.LOGGER.info(
+                    "Read the creative tabs in {} ms: {} blocks are listed",
+                    (System.nanoTime() - started) / 1_000_000,
+                    listed.size());
         } catch (RuntimeException e) {
-            ChromaStudioClient.LOGGER.warn("Couldn't read the creative tabs, so every block with an item counts as listed", e);
+            ChromaStudioClient.LOGGER.warn(
+                    "Couldn't read the creative tabs, so every block with an item counts as listed", e);
         }
         return b;
     }
@@ -209,8 +268,10 @@ public final class BlockIndex {
         CreativeModeTabs.tryRebuildTabContents(FeatureFlags.REGISTRY.allFlags(), true, registries);
         Set<Block> listed = new HashSet<>();
         for (CreativeModeTab tab : CreativeModeTabs.allTabs()) {
-            if (tab.getType() != CreativeModeTab.Type.CATEGORY || OPERATOR_TAB.equals(BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab))) continue;
-            for (ItemStack stack : tab.getDisplayItems()) if (stack.getItem() instanceof BlockItem item) listed.add(item.getBlock());
+            if (tab.getType() != CreativeModeTab.Type.CATEGORY
+                    || OPERATOR_TAB.equals(BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab))) continue;
+            for (ItemStack stack : tab.getDisplayItems())
+                if (stack.getItem() instanceof BlockItem item) listed.add(item.getBlock());
         }
         return listed;
     }
@@ -241,8 +302,13 @@ public final class BlockIndex {
     public List<Look> looks(Target target, Query q) {
         record Seen(String textures, double distance) {}
         Map<Seen, List<Match>> looks = new LinkedHashMap<>();
-        for (Match m : ranked(target, q)) looks.computeIfAbsent(new Seen(m.entry.layers(m.face).key(), m.distance), _ -> new ArrayList<>()).add(m);
-        return looks.values().stream().limit(Math.max(0, q.limit)).map(same -> new Look(same.stream().sorted(PLAINEST).toList())).toList();
+        for (Match m : ranked(target, q))
+            looks.computeIfAbsent(new Seen(m.entry.layers(m.face).key(), m.distance), _ -> new ArrayList<>())
+                    .add(m);
+        return looks.values().stream()
+                .limit(Math.max(0, q.limit))
+                .map(same -> new Look(same.stream().sorted(PLAINEST).toList()))
+                .toList();
     }
 
     private List<Match> ranked(Target target, Query q) {
@@ -262,7 +328,9 @@ public final class BlockIndex {
             }
             if (best != null) matches.add(best);
         }
-        matches.sort(Comparator.comparingDouble(Match::distance).thenComparing(m -> m.entry.id()).thenComparing(m -> m.entry.properties()));
+        matches.sort(Comparator.comparingDouble(Match::distance)
+                .thenComparing(m -> m.entry.id())
+                .thenComparing(m -> m.entry.properties()));
         return matches;
     }
 
@@ -292,7 +360,8 @@ public final class BlockIndex {
                 return fresh;
             });
             int slot = q.shading ? f.ordinal() : 0;
-            if (Double.isNaN(byFace[slot])) byFace[slot] = wanted.emd(face.distribution(q.scale, q.shading ? f : null), q.metric);
+            if (Double.isNaN(byFace[slot]))
+                byFace[slot] = wanted.emd(face.distribution(q.scale, q.shading ? f : null), q.metric);
             if (best == null || byFace[slot] < best.distance) best = new Match(e, f, byFace[slot]);
         }
         return best;
@@ -307,12 +376,18 @@ public final class BlockIndex {
         Built b = current();
         if (b == null) return List.of();
         boolean technical = IndexOptions.current().technical();
-        return b.materials.getOrDefault(MaterialSets.base(e.id()), List.of()).stream().filter(m -> technical || !m.technical()).toList();
+        return b.materials.getOrDefault(MaterialSets.base(e.id()), List.of()).stream()
+                .filter(m -> technical || !m.technical())
+                .toList();
     }
 
-    public String family(Entry e) { return MaterialSets.family(e.id()); }
+    public String family(Entry e) {
+        return MaterialSets.family(e.id());
+    }
 
-    public String material(Entry e) { return MaterialSets.base(e.id()); }
+    public String material(Entry e) {
+        return MaterialSets.base(e.id());
+    }
 
     public String materialName(Entry e) {
         String name = MaterialSets.name(e.id());
@@ -323,7 +398,8 @@ public final class BlockIndex {
         Built b = current();
         if (b == null) return null;
         Entry e = b.byState.get(state);
-        if (e == null && state.getOptionalValue(BlockStateProperties.WATERLOGGED).orElse(false)) {
+        if (e == null
+                && state.getOptionalValue(BlockStateProperties.WATERLOGGED).orElse(false)) {
             e = b.byState.get(state.setValue(BlockStateProperties.WATERLOGGED, false));
         }
         if (e != null) return e;
@@ -337,6 +413,7 @@ public final class BlockIndex {
         if (face != Face.ANY) return Optional.of(e.mean(face, state, tint));
         List<Color> means = new ArrayList<>();
         for (Face f : Entry.SIDES) means.add(e.mean(f, state, tint));
-        return Optional.of(Distribution.of(means, Collections.nCopies(means.size(), 1.0)).mean());
+        return Optional.of(
+                Distribution.of(means, Collections.nCopies(means.size(), 1.0)).mean());
     }
 }

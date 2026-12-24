@@ -72,14 +72,20 @@ public final class BlockMatcher {
      * The blocks this matcher chooses among, in the order they were given, each once. A state the index doesn't know,
      * such as one of a block with no model, or every one before the index's first build, is left out.
      */
-    public List<BlockState> blocks() { return blocks; }
+    public List<BlockState> blocks() {
+        return blocks;
+    }
 
     /** Whether the matcher holds no blocks, so {@link #closest} always answers null. */
-    public boolean isEmpty() { return blocks.isEmpty(); }
+    public boolean isEmpty() {
+        return blocks.isEmpty();
+    }
 
     /**
      * The {@link ChromaStudioApi#indexVersion()} this matcher was made from. When that has moved on, as it does when
      * resource packs change, a new matcher gives answers for the textures the player sees now.
      */
-    public int indexVersion() { return indexVersion; }
+    public int indexVersion() {
+        return indexVersion;
+    }
 }

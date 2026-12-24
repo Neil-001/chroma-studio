@@ -45,8 +45,11 @@ public final class Tints {
 
     static TintContext biome(ResourceKey<Biome> key) {
         return (source, state) -> {
-            Optional<Holder.Reference<Biome>> biome = registries().lookupOrThrow(Registries.BIOME).get(key);
-            return biome.isEmpty() ? TintContext.NO_TINT : colour(source, state, new OneBiome(biome.get().value()), SPOT);
+            Optional<Holder.Reference<Biome>> biome =
+                    registries().lookupOrThrow(Registries.BIOME).get(key);
+            return biome.isEmpty()
+                    ? TintContext.NO_TINT
+                    : colour(source, state, new OneBiome(biome.get().value()), SPOT);
         };
     }
 
@@ -89,13 +92,44 @@ public final class Tints {
     }
 
     private record OneBiome(Biome biome) implements BlockAndTintGetter {
-        @Override public int getBlockTint(BlockPos pos, ColorResolver resolver) { return resolver.getColor(biome, pos.getX(), pos.getZ()); }
-        @Override public CardinalLighting cardinalLighting() { return EMPTY.cardinalLighting(); }
-        @Override public LevelLightEngine getLightEngine() { return EMPTY.getLightEngine(); }
-        @Override public BlockEntity getBlockEntity(BlockPos pos) { return EMPTY.getBlockEntity(pos); }
-        @Override public BlockState getBlockState(BlockPos pos) { return EMPTY.getBlockState(pos); }
-        @Override public FluidState getFluidState(BlockPos pos) { return EMPTY.getFluidState(pos); }
-        @Override public int getHeight() { return EMPTY.getHeight(); }
-        @Override public int getMinY() { return EMPTY.getMinY(); }
+        @Override
+        public int getBlockTint(BlockPos pos, ColorResolver resolver) {
+            return resolver.getColor(biome, pos.getX(), pos.getZ());
+        }
+
+        @Override
+        public CardinalLighting cardinalLighting() {
+            return EMPTY.cardinalLighting();
+        }
+
+        @Override
+        public LevelLightEngine getLightEngine() {
+            return EMPTY.getLightEngine();
+        }
+
+        @Override
+        public BlockEntity getBlockEntity(BlockPos pos) {
+            return EMPTY.getBlockEntity(pos);
+        }
+
+        @Override
+        public BlockState getBlockState(BlockPos pos) {
+            return EMPTY.getBlockState(pos);
+        }
+
+        @Override
+        public FluidState getFluidState(BlockPos pos) {
+            return EMPTY.getFluidState(pos);
+        }
+
+        @Override
+        public int getHeight() {
+            return EMPTY.getHeight();
+        }
+
+        @Override
+        public int getMinY() {
+            return EMPTY.getMinY();
+        }
     }
 }

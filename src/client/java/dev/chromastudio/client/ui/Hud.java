@@ -19,7 +19,9 @@ public final class Hud {
     private Hud() {}
 
     public enum Kind {
-        PROMPT(0xFFFFFFFF, ""), DONE(0xFF000000 | Theme.TIP_TINT, "\u2714 "), PROBLEM(Theme.FIELD_BAD, "\u2716 ");
+        PROMPT(0xFFFFFFFF, ""),
+        DONE(0xFF000000 | Theme.TIP_TINT, "\u2714 "),
+        PROBLEM(Theme.FIELD_BAD, "\u2716 ");
 
         final int accent;
         final String mark;
@@ -30,7 +32,11 @@ public final class Hud {
         }
 
         Component marked(Component title) {
-            return mark.isEmpty() ? title : Component.empty().append(Component.literal(mark).withColor(accent & 0xFFFFFF)).append(title);
+            return mark.isEmpty()
+                    ? title
+                    : Component.empty()
+                            .append(Component.literal(mark).withColor(accent & 0xFFFFFF))
+                            .append(title);
         }
     }
 
@@ -69,18 +75,29 @@ public final class Hud {
     }
 
     public static Component key(KeyMapping key) {
-        return Component.literal("[").append(key.getTranslatedKeyMessage()).append("]").withColor(0xFFFFFF);
+        return Component.literal("[")
+                .append(key.getTranslatedKeyMessage())
+                .append("]")
+                .withColor(0xFFFFFF);
     }
 
-    public static void strip(List<ItemStack> slots) { strip(slots, null); }
+    public static void strip(List<ItemStack> slots) {
+        strip(slots, null);
+    }
 
     public static void strip(List<ItemStack> slots, Component caption) {
         Hud.slots = List.copyOf(slots.subList(0, Math.min(9, slots.size())));
-        Hud.caption = caption != null && caption.getContents() instanceof TranslatableContents t && t.getKey().equals(OVERFLOW_MODE) ? null : caption;
+        Hud.caption = caption != null
+                        && caption.getContents() instanceof TranslatableContents t
+                        && t.getKey().equals(OVERFLOW_MODE)
+                ? null
+                : caption;
         stripUntil = Util.getMillis() + STRIP_MS;
     }
 
-    private static float fade(long until, long now) { return Math.clamp((until - now) / (float) FADE_MS, 0, 1); }
+    private static float fade(long until, long now) {
+        return Math.clamp((until - now) / (float) FADE_MS, 0, 1);
+    }
 
     public static void render(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
@@ -105,15 +122,28 @@ public final class Hud {
         if (strip > 0.05f && !slots.isEmpty()) {
             int filled = 0;
             for (ItemStack slot : slots) if (!slot.isEmpty()) filled++;
-            panel(g, font, y, low, Kind.DONE, ItemStack.EMPTY, -1, Component.translatable("hud.chromastudio.filled", filled), caption, strip);
+            panel(
+                    g,
+                    font,
+                    y,
+                    low,
+                    Kind.DONE,
+                    ItemStack.EMPTY,
+                    -1,
+                    Component.translatable("hud.chromastudio.filled", filled),
+                    caption,
+                    strip);
         }
     }
 
     private static void shades(GuiGraphicsExtractor g, Font font, ShadeScroll.View view) {
         int bottom = g.guiHeight() - ABOVE_HOTBAR;
         if (view.problem() != null) {
-            List<FormattedCharSequence> lines = font.split(Kind.PROBLEM.marked(view.problem()), g.guiWidth() - 2 * (MARGIN + PAD));
-            int w = lines.stream().mapToInt(font::width).max().orElse(0), x = (g.guiWidth() - w) / 2, y = bottom - PAD - lines.size() * font.lineHeight;
+            List<FormattedCharSequence> lines =
+                    font.split(Kind.PROBLEM.marked(view.problem()), g.guiWidth() - 2 * (MARGIN + PAD));
+            int w = lines.stream().mapToInt(font::width).max().orElse(0),
+                    x = (g.guiWidth() - w) / 2,
+                    y = bottom - PAD - lines.size() * font.lineHeight;
             g.fill(x - PAD, y - PAD, x + w + PAD, bottom, BACK);
             for (FormattedCharSequence line : lines) {
                 g.text(font, line, (g.guiWidth() - font.width(line)) / 2, y, 0xFFFFFFFF, true);
@@ -121,7 +151,8 @@ public final class Hud {
             }
             return;
         }
-        int n = Math.clamp((g.guiWidth() - 2 * MARGIN) / SHADE, 1, view.rungs().size()), from = Math.clamp(view.at() - n / 2, 0, view.rungs().size() - n);
+        int n = Math.clamp((g.guiWidth() - 2 * MARGIN) / SHADE, 1, view.rungs().size()),
+                from = Math.clamp(view.at() - n / 2, 0, view.rungs().size() - n);
         int x = (g.guiWidth() - n * SHADE) / 2, y = bottom - SHADE - SHADE_BAR;
         g.fill(x - 2, y - 2, x + n * SHADE + 2, bottom + 2, BACK);
         for (int i = 0; i < n; i++) {
@@ -130,22 +161,35 @@ public final class Hud {
             g.fill(left, y + SHADE, left + SHADE, bottom, 0xFF000000 | rung.rgb());
             Widgets.blockIcon(g, new ItemStack(rung.item()), left + (SHADE - ICON) / 2, y + (SHADE - ICON) / 2);
         }
-        if (view.at() >= 0) g.outline(x + (view.at() - from) * SHADE - 1, y - 1, SHADE + 2, SHADE + SHADE_BAR + 2, 0xFFFFFFFF);
+        if (view.at() >= 0)
+            g.outline(x + (view.at() - from) * SHADE - 1, y - 1, SHADE + 2, SHADE + SHADE_BAR + 2, 0xFFFFFFFF);
     }
 
     public static void banner(GuiGraphicsExtractor g, Component line1, Component line2) {
         panel(g, Minecraft.getInstance().font, MARGIN, false, Kind.PROMPT, ItemStack.EMPTY, -1, line1, line2, 1);
     }
 
-    private static int bannerHeight(Font font) { return 2 * font.lineHeight + 1 + 2 * PAD; }
+    private static int bannerHeight(Font font) {
+        return 2 * font.lineHeight + 1 + 2 * PAD;
+    }
 
-    private static int panel(GuiGraphicsExtractor g, Font font, int y, boolean upward, Kind kind, ItemStack icon, int swatch,
-            Component line1, Component line2, float alpha) {
+    private static int panel(
+            GuiGraphicsExtractor g,
+            Font font,
+            int y,
+            boolean upward,
+            Kind kind,
+            ItemStack icon,
+            int swatch,
+            Component line1,
+            Component line2,
+            float alpha) {
         boolean hasIcon = !icon.isEmpty(), hasSwatch = swatch >= 0;
         int lead = (hasIcon ? ICON + 2 : 0) + (hasSwatch ? ICON + 2 : 0);
         if (lead > 0) lead += 2;
         int room = Math.max(40, g.guiWidth() - 2 * MARGIN - 2 * PAD - ACCENT - lead);
-        List<FormattedCharSequence> first = font.split(kind.marked(line1), room), second = line2 == null ? List.of() : font.split(line2, room);
+        List<FormattedCharSequence> first = font.split(kind.marked(line1), room),
+                second = line2 == null ? List.of() : font.split(line2, room);
         int textW = 0;
         for (FormattedCharSequence line : first) textW = Math.max(textW, font.width(line));
         for (FormattedCharSequence line : second) textW = Math.max(textW, font.width(line));

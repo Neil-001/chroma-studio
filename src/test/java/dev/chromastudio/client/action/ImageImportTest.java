@@ -11,7 +11,8 @@ class ImageImportTest {
     @Test
     void thumbnailKeepsTheShapeAndFitsTheBox() {
         BufferedImage image = new BufferedImage(600, 200, BufferedImage.TYPE_INT_ARGB);
-        for (int y = 0; y < 200; y++) for (int x = 0; x < 600; x++) image.setRGB(x, y, x < 300 ? 0xFFFF0000 : 0xFF0000FF);
+        for (int y = 0; y < 200; y++)
+            for (int x = 0; x < 600; x++) image.setRGB(x, y, x < 300 ? 0xFFFF0000 : 0xFF0000FF);
         ImageImport.Sample s = ImageImport.sample(image, 64, 48);
         assertEquals(600, s.width());
         assertEquals(200, s.height());

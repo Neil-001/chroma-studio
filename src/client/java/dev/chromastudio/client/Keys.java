@@ -9,9 +9,10 @@ import net.minecraft.resources.Identifier;
 public final class Keys {
     private Keys() {}
 
-    public static final KeyMapping.Category CATEGORY = new KeyMapping.Category(Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "main"));
+    public static final KeyMapping.Category CATEGORY =
+            new KeyMapping.Category(Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "main"));
     public static KeyMapping OPEN, EYEDROPPER, PIN, FULLSCREEN, CAPTURE, RECIPE, SHADE_SCROLL;
-    public static Runnable onEyedropper = () -> { }, onCapture = () -> { };
+    public static Runnable onEyedropper = () -> {}, onCapture = () -> {};
     public static final List<KeyMapping> ALL = new ArrayList<>();
 
     private static KeyMapping key(String name, int code) {

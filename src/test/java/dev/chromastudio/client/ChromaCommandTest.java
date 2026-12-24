@@ -19,7 +19,8 @@ import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.Test;
 
 class ChromaCommandTest {
-    private static final Predicate<String> BLOCKS = Set.of("minecraft:oak_planks", "minecraft:stone", "create:andesite_casing", "odd:facade")::contains;
+    private static final Predicate<String> BLOCKS =
+            Set.of("minecraft:oak_planks", "minecraft:stone", "create:andesite_casing", "odd:facade")::contains;
 
     @Test
     void aColourIsSixOrThreeHexDigits() {
@@ -62,7 +63,8 @@ class ChromaCommandTest {
             ChromaCommand.SUBCOMMANDS.add(new ChromaCommand.Subcommand() {
                 @Override
                 public <S> void attach(LiteralArgumentBuilder<S> root) {
-                    for (String name : List.of("debug", "capture", "axiom")) root.then(LiteralArgumentBuilder.<S>literal(name).executes(_ -> 7));
+                    for (String name : List.of("debug", "capture", "axiom"))
+                        root.then(LiteralArgumentBuilder.<S>literal(name).executes(_ -> 7));
                 }
             });
             CommandDispatcher<Object> dispatcher = new CommandDispatcher<>();
@@ -77,7 +79,9 @@ class ChromaCommandTest {
     @Test
     void noInputFitsBothATargetAndASubcommand() {
         List<String> clashes = new ArrayList<>();
-        everyCommand().findAmbiguities((_, child, sibling, inputs) -> clashes.add(child.getName() + " and " + sibling.getName() + " take " + inputs));
+        everyCommand()
+                .findAmbiguities((_, child, sibling, inputs) ->
+                        clashes.add(child.getName() + " and " + sibling.getName() + " take " + inputs));
         assertEquals(List.of(), clashes);
     }
 
@@ -85,12 +89,17 @@ class ChromaCommandTest {
     void aWrongTargetIsRefusedWhereItIsTyped() throws Exception {
         CommandDispatcher<Object> dispatcher = everyCommand();
         assertEquals(7, dispatcher.execute("chroma debug", this));
-        CommandSyntaxException refused = assertThrows(CommandSyntaxException.class, () -> dispatcher.execute("chroma no_such_block", this));
+        CommandSyntaxException refused =
+                assertThrows(CommandSyntaxException.class, () -> dispatcher.execute("chroma no_such_block", this));
         assertEquals(7, refused.getCursor());
-        assertTrue(refused.getRawMessage().getString().contains("no_such_block") || refused.getRawMessage().getString().contains("unknown_block"));
+        assertTrue(refused.getRawMessage().getString().contains("no_such_block")
+                || refused.getRawMessage().getString().contains("unknown_block"));
         assertThrows(CommandSyntaxException.class, () -> dispatcher.execute("chroma oak_planks stone", this));
         assertTrue(dispatcher.parse("chroma #f80", this).getExceptions().isEmpty());
-        List<String> offered = dispatcher.getCompletionSuggestions(dispatcher.parse("chroma warped_pl", this)).get().getList().stream().map(Suggestion::getText).toList();
+        List<String> offered =
+                dispatcher.getCompletionSuggestions(dispatcher.parse("chroma warped_pl", this)).get().getList().stream()
+                        .map(Suggestion::getText)
+                        .toList();
         assertEquals(List.of("minecraft:warped_planks"), offered);
     }
 }

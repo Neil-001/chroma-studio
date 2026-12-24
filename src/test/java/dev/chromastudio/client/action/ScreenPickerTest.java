@@ -31,7 +31,9 @@ class ScreenPickerTest {
     void theReticleNeverDrawsWhereTheLoupeReadsEvenAtTheEdges() {
         for (int guiScale = 1; guiScale <= 4; guiScale++) {
             for (int width : new int[] {854 * guiScale / 2, 1366}) {
-                int height = width * 9 / 16, guiW = (width + guiScale - 1) / guiScale, guiH = (height + guiScale - 1) / guiScale;
+                int height = width * 9 / 16,
+                        guiW = (width + guiScale - 1) / guiScale,
+                        guiH = (height + guiScale - 1) / guiScale;
                 double scale = (double) width / guiW;
                 for (int x = 0; x < guiW; x++)
                     for (int y = 0; y < guiH; y += x % 7 == 0 ? 1 : 37) {
@@ -40,12 +42,18 @@ class ScreenPickerTest {
                         List<int[]> bars = ScreenPicker.reticle(x, y, scale, guiScale, width, height);
                         for (int[] bar : bars) {
                             int[] shadow = {bar[0] - 1, bar[1] - 1, bar[2] + 1, bar[3] + 1};
-                            boolean apart = shadow[2] * guiScale <= lx || shadow[0] * guiScale >= lx + LOUPE
-                                    || shadow[3] * guiScale <= ly || shadow[1] * guiScale >= ly + LOUPE;
-                            assertTrue(apart, "scale " + guiScale + ", width " + width + ", pointer at " + x + ", " + y);
+                            boolean apart = shadow[2] * guiScale <= lx
+                                    || shadow[0] * guiScale >= lx + LOUPE
+                                    || shadow[3] * guiScale <= ly
+                                    || shadow[1] * guiScale >= ly + LOUPE;
+                            assertTrue(
+                                    apart, "scale " + guiScale + ", width " + width + ", pointer at " + x + ", " + y);
                         }
                         if (x > 20 && x < guiW - 20 && y > 20 && y < guiH - 20)
-                            assertEquals(4, bars.size(), "all arms show away from the edges at scale " + guiScale + ", width " + width);
+                            assertEquals(
+                                    4,
+                                    bars.size(),
+                                    "all arms show away from the edges at scale " + guiScale + ", width " + width);
                     }
             }
         }
@@ -55,15 +63,21 @@ class ScreenPickerTest {
     void aPreviewThatWouldReadLastFramesReticleIsSkipped() {
         int width = 854, height = 480;
         List<int[]> drawn = ScreenPicker.reticle(200, 100, 1, 1, width, height).stream()
-                .map(b -> ScreenPicker.physical(new int[] {b[0] - 1, b[1] - 1, b[2] + 1, b[3] + 1}, 1)).toList();
+                .map(b -> ScreenPicker.physical(new int[] {b[0] - 1, b[1] - 1, b[2] + 1, b[3] + 1}, 1))
+                .toList();
         assertTrue(ScreenPicker.touches(drawn, 209, 100, 1, width, height), "the pointer moved onto the old right arm");
-        assertFalse(ScreenPicker.touches(drawn, 200, 100, 1, width, height), "a still pointer reads clear of its own reticle");
+        assertFalse(
+                ScreenPicker.touches(drawn, 200, 100, 1, width, height),
+                "a still pointer reads clear of its own reticle");
     }
 
     @Test
     void aGuiScaleChangeStillSkipsTheOldReticle() {
         List<int[]> drawn = ScreenPicker.reticle(200, 100, 3, 3, 960, 720).stream()
-                .map(b -> ScreenPicker.physical(new int[] {b[0] - 1, b[1] - 1, b[2] + 1, b[3] + 1}, 3)).toList();
-        assertTrue(ScreenPicker.touches(drawn, 304, 150, 2, 940, 720), "the same framebuffer point, now at GUI scale 2, reads the old right arm");
+                .map(b -> ScreenPicker.physical(new int[] {b[0] - 1, b[1] - 1, b[2] + 1, b[3] + 1}, 3))
+                .toList();
+        assertTrue(
+                ScreenPicker.touches(drawn, 304, 150, 2, 940, 720),
+                "the same framebuffer point, now at GUI scale 2, reads the old right arm");
     }
 }
