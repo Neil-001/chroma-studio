@@ -13,15 +13,21 @@ public final class DeferredTooltips {
 
     private static Consumer<GuiGraphics> pending;
 
-    public static void text(Font font, List<? extends FormattedCharSequence> lines, int x, int y) { pending = g -> g.renderTooltip(font, lines, x, y); }
+    public static void text(Font font, List<? extends FormattedCharSequence> lines, int x, int y) {
+        pending = g -> g.renderTooltip(font, lines, x, y);
+    }
 
-    public static void text(Font font, Component text, int x, int y) { pending = g -> g.renderTooltip(font, text, x, y); }
+    public static void text(Font font, Component text, int x, int y) {
+        pending = g -> g.renderTooltip(font, text, x, y);
+    }
 
     public static void text(Font font, List<FormattedCharSequence> lines, ClientTooltipPositioner place, int x, int y) {
         pending = g -> g.renderTooltip(font, lines, place, x, y);
     }
 
-    public static void components(Font font, List<Component> lines, int x, int y) { pending = g -> g.renderComponentTooltip(font, lines, x, y); }
+    public static void components(Font font, List<Component> lines, int x, int y) {
+        pending = g -> g.renderComponentTooltip(font, lines, x, y);
+    }
 
     public static void draw(GuiGraphics g) {
         Consumer<GuiGraphics> tooltip = pending;

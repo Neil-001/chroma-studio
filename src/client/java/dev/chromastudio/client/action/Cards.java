@@ -55,27 +55,62 @@ public final class Cards {
             Color colour = look == null ? PaletteBlocks.shownColour(p, e) : look.mean(Scale.T1);
             int[] face = look == null ? new int[PaletteCard.TEXELS * PaletteCard.TEXELS] : look.pixels(Scale.T16);
             if (look == null) Arrays.fill(face, colour == null ? UNKNOWN : 0xFF000000 | colour.rgb());
-            blocks.add(new PaletteCard.Block(face, colour == null ? UNKNOWN & 0xFFFFFF : colour.rgb(), PaletteBlocks.name(e).getString(), shares[i]));
+            blocks.add(new PaletteCard.Block(
+                    face,
+                    colour == null ? UNKNOWN & 0xFFFFFF : colour.rgb(),
+                    PaletteBlocks.name(e).getString(),
+                    shares[i]));
         }
         blocks.sort((a, b) -> Integer.compare(b.share(), a.share()));
-        return PaletteCard.draw(p, new PaletteCard.Content(PaletteStore.get().shownName(p), tr("palettes.chromastudio.count", p.entries.size()),
-                tr("palettes.chromastudio.card.more", PaletteCard.hidden(p.entries.size())), tr("palettes.chromastudio.card.hint"), picture(p), blocks));
+        return PaletteCard.draw(
+                p,
+                new PaletteCard.Content(
+                        PaletteStore.get().shownName(p),
+                        tr("palettes.chromastudio.count", p.entries.size()),
+                        tr("palettes.chromastudio.card.more", PaletteCard.hidden(p.entries.size())),
+                        tr("palettes.chromastudio.card.hint"),
+                        picture(p),
+                        blocks));
     }
 
     private static int[] picture(Palette p) {
         HouseBuild house = new HouseBuild(p, 0);
-        if (!house.empty()) return BlockPainter.paint(house.cells(), House.WIDTH, House.DEPTH, YAW, PITCH, PaletteCard.PICTURE_W, PaletteCard.PICTURE_H, PaletteBlocks.tint());
-        List<PaletteEntry> kept = p.entries.stream().filter(e -> PaletteBlocks.state(e) != null).toList();
+        if (!house.empty())
+            return BlockPainter.paint(
+                    house.cells(),
+                    House.WIDTH,
+                    House.DEPTH,
+                    YAW,
+                    PITCH,
+                    PaletteCard.PICTURE_W,
+                    PaletteCard.PICTURE_H,
+                    PaletteBlocks.tint());
+        List<PaletteEntry> kept =
+                p.entries.stream().filter(e -> PaletteBlocks.state(e) != null).toList();
         if (kept.isEmpty()) return new int[PaletteCard.PICTURE_W * PaletteCard.PICTURE_H];
-        Arrangement a = Arrangement.of(kept.stream().map(PaletteEntry::weight).toList(), LayoutOptions.of(Layout.NOISE_CLUSTERS));
+        Arrangement a = Arrangement.of(
+                kept.stream().map(PaletteEntry::weight).toList(), LayoutOptions.of(Layout.NOISE_CLUSTERS));
         BlockState[] cells = new BlockState[a.sizeX() * a.sizeY()];
-        for (int i = 0; i < cells.length; i++) cells[i] = PaletteBlocks.state(kept.get(a.at(i % a.sizeX(), i / a.sizeX(), 0)));
-        return BlockPainter.paint(cells, a.sizeX(), 1, WALL_YAW, WALL_PITCH, PaletteCard.PICTURE_W, PaletteCard.PICTURE_H, PaletteBlocks.tint());
+        for (int i = 0; i < cells.length; i++)
+            cells[i] = PaletteBlocks.state(kept.get(a.at(i % a.sizeX(), i / a.sizeX(), 0)));
+        return BlockPainter.paint(
+                cells,
+                a.sizeX(),
+                1,
+                WALL_YAW,
+                WALL_PITCH,
+                PaletteCard.PICTURE_W,
+                PaletteCard.PICTURE_H,
+                PaletteBlocks.tint());
     }
 
-    public static Path folder() { return ChromaStudioClient.platform.gameDir().resolve("screenshots"); }
+    public static Path folder() {
+        return ChromaStudioClient.platform.gameDir().resolve("screenshots");
+    }
 
-    public static Path save(BufferedImage card, Palette p) throws IOException { return save(card, folder(), SchematicExporter.fileBase(p) + "-palette"); }
+    public static Path save(BufferedImage card, Palette p) throws IOException {
+        return save(card, folder(), SchematicExporter.fileBase(p) + "-palette");
+    }
 
     static Path save(BufferedImage card, Path folder, String base) throws IOException {
         Files.createDirectories(folder);
@@ -98,7 +133,12 @@ public final class Cards {
 
     public static boolean isPicture(String path) {
         String lower = path.toLowerCase(Locale.ROOT);
-        return lower.endsWith(".png") || lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".webp") || lower.endsWith(".gif") || lower.endsWith(".bmp");
+        return lower.endsWith(".png")
+                || lower.endsWith(".jpg")
+                || lower.endsWith(".jpeg")
+                || lower.endsWith(".webp")
+                || lower.endsWith(".gif")
+                || lower.endsWith(".bmp");
     }
 
     public static @Nullable Palette read(Path file) throws IOException {
@@ -116,5 +156,7 @@ public final class Cards {
         }
     }
 
-    private static String tr(String key, Object... args) { return Component.translatable(key, args).getString(); }
+    private static String tr(String key, Object... args) {
+        return Component.translatable(key, args).getString();
+    }
 }

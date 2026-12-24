@@ -37,10 +37,15 @@ class WorldEditPatternTest {
 
     @Test
     void namespacesAndPropertiesAreWrittenAsWorldEditReadsThem() {
-        assertEquals("75%oak_log[axis=y],25%create:andesite_casing", WorldEditPattern.of(palette(
-                new PaletteEntry("minecraft:oak_log", "axis=y", 3), new PaletteEntry("create:andesite_casing", "", 1))));
-        assertEquals("oak_stairs[facing=north,half=top],stone", WorldEditPattern.of(palette(
-                new PaletteEntry("minecraft:oak_stairs", "facing=north,half=top"), block("stone", 1))));
+        assertEquals(
+                "75%oak_log[axis=y],25%create:andesite_casing",
+                WorldEditPattern.of(palette(
+                        new PaletteEntry("minecraft:oak_log", "axis=y", 3),
+                        new PaletteEntry("create:andesite_casing", "", 1))));
+        assertEquals(
+                "oak_stairs[facing=north,half=top],stone",
+                WorldEditPattern.of(
+                        palette(new PaletteEntry("minecraft:oak_stairs", "facing=north,half=top"), block("stone", 1))));
     }
 
     @Test
@@ -67,7 +72,9 @@ class WorldEditPatternTest {
     @Test
     void everyCommand() {
         assertEquals("//set 70%stone,30%andesite", WorldEditPattern.command("set", WEIGHTED, null));
-        assertEquals("//replace dirt,grass_block 70%stone,30%andesite", WorldEditPattern.command("replace", WEIGHTED, " dirt,grass_block "));
+        assertEquals(
+                "//replace dirt,grass_block 70%stone,30%andesite",
+                WorldEditPattern.command("replace", WEIGHTED, " dirt,grass_block "));
         assertEquals("//walls 70%stone,30%andesite", WorldEditPattern.command("walls", WEIGHTED, ""));
         assertEquals("//outline 70%stone,30%andesite", WorldEditPattern.command("outline", WEIGHTED, "ignored"));
         assertEquals("//overlay 70%stone,30%andesite", WorldEditPattern.command("overlay", WEIGHTED, null));
@@ -76,25 +83,44 @@ class WorldEditPatternTest {
 
     @Test
     void piecesMarkEachPartOfTheCommand() {
-        List<WorldEditPattern.Piece> pieces = WorldEditPattern.pieces("replace", palette(
-                new PaletteEntry("minecraft:oak_stairs", "facing=north,half=top", 3), block("stone", 1)), " dirt ");
-        assertEquals(List.of(
-                new WorldEditPattern.Piece(WorldEditPattern.Kind.COMMAND, "//replace"),
-                new WorldEditPattern.Piece(WorldEditPattern.Kind.SEPARATOR, " "),
-                new WorldEditPattern.Piece(WorldEditPattern.Kind.FROM, "dirt"),
-                new WorldEditPattern.Piece(WorldEditPattern.Kind.SEPARATOR, " "),
-                new WorldEditPattern.Piece(WorldEditPattern.Kind.SHARE, "75%"),
-                new WorldEditPattern.Piece(WorldEditPattern.Kind.BLOCK, "oak_stairs[facing=north,half=top]"),
-                new WorldEditPattern.Piece(WorldEditPattern.Kind.SEPARATOR, ","),
-                new WorldEditPattern.Piece(WorldEditPattern.Kind.SHARE, "25%"),
-                new WorldEditPattern.Piece(WorldEditPattern.Kind.BLOCK, "stone")), pieces);
-        assertEquals(List.of(WorldEditPattern.Kind.COMMAND, WorldEditPattern.Kind.SEPARATOR, WorldEditPattern.Kind.BLOCK),
-                WorldEditPattern.pieces("set", palette(block("stone", 1)), null).stream().map(WorldEditPattern.Piece::kind).toList());
-        List<WorldEditPattern.Piece> listed = WorldEditPattern.pieces("replace", palette(block("stone", 1)), "dirt,,grass_block");
-        assertEquals(List.of(WorldEditPattern.Kind.COMMAND, WorldEditPattern.Kind.SEPARATOR, WorldEditPattern.Kind.FROM, WorldEditPattern.Kind.SEPARATOR,
-                WorldEditPattern.Kind.SEPARATOR, WorldEditPattern.Kind.FROM, WorldEditPattern.Kind.SEPARATOR, WorldEditPattern.Kind.BLOCK),
+        List<WorldEditPattern.Piece> pieces = WorldEditPattern.pieces(
+                "replace",
+                palette(new PaletteEntry("minecraft:oak_stairs", "facing=north,half=top", 3), block("stone", 1)),
+                " dirt ");
+        assertEquals(
+                List.of(
+                        new WorldEditPattern.Piece(WorldEditPattern.Kind.COMMAND, "//replace"),
+                        new WorldEditPattern.Piece(WorldEditPattern.Kind.SEPARATOR, " "),
+                        new WorldEditPattern.Piece(WorldEditPattern.Kind.FROM, "dirt"),
+                        new WorldEditPattern.Piece(WorldEditPattern.Kind.SEPARATOR, " "),
+                        new WorldEditPattern.Piece(WorldEditPattern.Kind.SHARE, "75%"),
+                        new WorldEditPattern.Piece(WorldEditPattern.Kind.BLOCK, "oak_stairs[facing=north,half=top]"),
+                        new WorldEditPattern.Piece(WorldEditPattern.Kind.SEPARATOR, ","),
+                        new WorldEditPattern.Piece(WorldEditPattern.Kind.SHARE, "25%"),
+                        new WorldEditPattern.Piece(WorldEditPattern.Kind.BLOCK, "stone")),
+                pieces);
+        assertEquals(
+                List.of(WorldEditPattern.Kind.COMMAND, WorldEditPattern.Kind.SEPARATOR, WorldEditPattern.Kind.BLOCK),
+                WorldEditPattern.pieces("set", palette(block("stone", 1)), null).stream()
+                        .map(WorldEditPattern.Piece::kind)
+                        .toList());
+        List<WorldEditPattern.Piece> listed =
+                WorldEditPattern.pieces("replace", palette(block("stone", 1)), "dirt,,grass_block");
+        assertEquals(
+                List.of(
+                        WorldEditPattern.Kind.COMMAND,
+                        WorldEditPattern.Kind.SEPARATOR,
+                        WorldEditPattern.Kind.FROM,
+                        WorldEditPattern.Kind.SEPARATOR,
+                        WorldEditPattern.Kind.SEPARATOR,
+                        WorldEditPattern.Kind.FROM,
+                        WorldEditPattern.Kind.SEPARATOR,
+                        WorldEditPattern.Kind.BLOCK),
                 listed.stream().map(WorldEditPattern.Piece::kind).toList());
-        assertEquals("//replace dirt,,grass_block stone", String.join("", listed.stream().map(WorldEditPattern.Piece::text).toList()));
+        assertEquals(
+                "//replace dirt,,grass_block stone",
+                String.join(
+                        "", listed.stream().map(WorldEditPattern.Piece::text).toList()));
     }
 
     @Test

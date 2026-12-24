@@ -24,24 +24,31 @@ public final class AxiomBridge {
     private static final String MOD_ID = "axiom";
 
     public static boolean isPresent() {
-        return ChromaStudioClient.platform != null && ChromaStudioClient.platform.isFabric() && ChromaStudioClient.platform.isModLoaded(MOD_ID);
+        return ChromaStudioClient.platform != null
+                && ChromaStudioClient.platform.isFabric()
+                && ChromaStudioClient.platform.isModLoaded(MOD_ID);
     }
 
     private static @Nullable Component broken;
     private static boolean version;
     private static boolean told;
 
-    public static MutableComponent named(String key) { return AxiomNames.text(key); }
+    public static MutableComponent named(String key) {
+        return AxiomNames.text(key);
+    }
 
     public static Optional<Component> whyNot() {
         if (!isPresent()) {
             boolean fabric = ChromaStudioClient.platform == null || ChromaStudioClient.platform.isFabric();
-            return Optional.of(Component.translatable(fabric ? "axiom.chromastudio.missing" : "axiom.chromastudio.missing.fabric_only"));
+            return Optional.of(Component.translatable(
+                    fabric ? "axiom.chromastudio.missing" : "axiom.chromastudio.missing.fabric_only"));
         }
         return Optional.ofNullable(broken);
     }
 
-    private static boolean usable() { return whyNot().isEmpty(); }
+    private static boolean usable() {
+        return whyNot().isEmpty();
+    }
 
     private static void live() {
         whyNot().ifPresent(why -> {
@@ -64,7 +71,9 @@ public final class AxiomBridge {
         told = false;
     }
 
-    static void fail(Throwable t) { fail(t, t instanceof LinkageError); }
+    static void fail(Throwable t) {
+        fail(t, t instanceof LinkageError);
+    }
 
     private static void fail(Throwable t, boolean unsupported) {
         if (broken != null) return;
@@ -75,8 +84,13 @@ public final class AxiomBridge {
         } catch (Throwable e) {
             suppress(t, e);
         }
-        if (unsupported) ChromaStudioClient.LOGGER.warn("Chroma Studio's tools don't work with this version of Axiom, so its Axiom features are off", t);
-        else ChromaStudioClient.LOGGER.error("Chroma Studio's Axiom tools stopped after an error, so its Axiom features are off until the game restarts", t);
+        if (unsupported)
+            ChromaStudioClient.LOGGER.warn(
+                    "Chroma Studio's tools don't work with this version of Axiom, so its Axiom features are off", t);
+        else
+            ChromaStudioClient.LOGGER.error(
+                    "Chroma Studio's Axiom tools stopped after an error, so its Axiom features are off until the game restarts",
+                    t);
     }
 
     static void suppress(Throwable into, Throwable e) {
@@ -87,7 +101,9 @@ public final class AxiomBridge {
         if (usable()) AxiomEditor.leaveForWindow();
     }
 
-    public static boolean editorOpen() { return usable() && AxiomEditor.active(); }
+    public static boolean editorOpen() {
+        return usable() && AxiomEditor.active();
+    }
 
     public static void tick(Minecraft mc) {
         if (!isPresent()) return;
@@ -95,7 +111,10 @@ public final class AxiomBridge {
             if (!told && mc.player != null) {
                 told = true;
                 String notice = version ? "axiom.chromastudio.incompatible" : "axiom.chromastudio.stopped";
-                Hud.readout(Component.translatable(notice + ".title"), Component.translatable(notice + ".how"), ModSettings.readoutSeconds);
+                Hud.readout(
+                        Component.translatable(notice + ".title"),
+                        Component.translatable(notice + ".how"),
+                        ModSettings.readoutSeconds);
             }
             return;
         }
@@ -107,7 +126,9 @@ public final class AxiomBridge {
         }
     }
 
-    public static @Nullable BlockHitResult blockUnderMouse() { return editorOpen() ? AxiomBlock.underMouse() : null; }
+    public static @Nullable BlockHitResult blockUnderMouse() {
+        return editorOpen() ? AxiomBlock.underMouse() : null;
+    }
 
     public record Taken(boolean taken, Component message) {}
 
@@ -116,7 +137,9 @@ public final class AxiomBridge {
         return why.isPresent() ? why : AxiomBlock.unavailable();
     }
 
-    public static Component activeBlockTip() { return AxiomBlock.tip(); }
+    public static Component activeBlockTip() {
+        return AxiomBlock.tip();
+    }
 
     public static Taken takeActiveBlock() {
         Optional<Component> why = activeBlockUnavailable();
@@ -138,7 +161,9 @@ public final class AxiomBridge {
         return why.isPresent() ? why : AxiomHotbars.unreachable();
     }
 
-    public static void hotbarsFailed(Throwable t) { AxiomHotbars.failed(t); }
+    public static void hotbarsFailed(Throwable t) {
+        AxiomHotbars.failed(t);
+    }
 
     public static int activeHotbar() throws Throwable {
         return AxiomHotbars.active();
@@ -154,9 +179,17 @@ public final class AxiomBridge {
         AxiomHotbars.set(hotbar, slot, stack);
     }
 
-    public static Component hotbarKey() { return AxiomHotbars.switchKey(); }
+    public static Component hotbarKey() {
+        return AxiomHotbars.switchKey();
+    }
 
-    public record Script(String text, Component scope, Component size, @Nullable Component warning, @Nullable Component nextStep, List<Component> details) {}
+    public record Script(
+            String text,
+            Component scope,
+            Component size,
+            @Nullable Component warning,
+            @Nullable Component nextStep,
+            List<Component> details) {}
 
     public static final class Refused extends Exception {
         private static final long serialVersionUID = 1L;
@@ -167,16 +200,21 @@ public final class AxiomBridge {
             this.reason = reason;
         }
 
-        public Component reason() { return reason; }
+        public Component reason() {
+            return reason;
+        }
     }
 
     public static Script recolourScript(Palette to, @Nullable Palette from, Recolour.Mode mode) throws Refused {
         return AxiomScripts.recolour(to, from, mode);
     }
 
-    public static Script scatterScript(Palette p) throws Refused { return AxiomScripts.scatter(p); }
+    public static Script scatterScript(Palette p) throws Refused {
+        return AxiomScripts.scatter(p);
+    }
 
-    public static Script gradientScript(String name, List<PaletteEntry> steps, AxiomScript.Axis axis, BlockPos at) throws Refused {
+    public static Script gradientScript(String name, List<PaletteEntry> steps, AxiomScript.Axis axis, BlockPos at)
+            throws Refused {
         return AxiomScripts.gradient(name, steps, axis, at);
     }
 
@@ -184,10 +222,14 @@ public final class AxiomBridge {
         String name = PaletteStore.get().shownName(p);
         if (!p.preset) return name;
         for (Palette own : PaletteStore.get().own()) {
-            if (own.name.strip().equalsIgnoreCase(name.strip())) return Component.translatable("axiom.chromastudio.from.preset", name).getString();
+            if (own.name.strip().equalsIgnoreCase(name.strip()))
+                return Component.translatable("axiom.chromastudio.from.preset", name)
+                        .getString();
         }
         return name;
     }
 
-    public static void copy(Script script) { AxiomScripts.copy(script); }
+    public static void copy(Script script) {
+        AxiomScripts.copy(script);
+    }
 }

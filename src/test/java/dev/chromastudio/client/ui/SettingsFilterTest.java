@@ -22,7 +22,9 @@ class SettingsFilterTest {
         GROUPS.put("matching", List.of("resultCount", "shading"));
     }
 
-    private static Map<String, List<String>> filter(String search) { return SettingsFilter.filter(GROUPS, search, TEXT::get); }
+    private static Map<String, List<String>> filter(String search) {
+        return SettingsFilter.filter(GROUPS, search, TEXT::get);
+    }
 
     @Test
     void anEmptySearchShowsEverything() {
@@ -46,7 +48,9 @@ class SettingsFilterTest {
     }
 
     @Test
-    void nothingMatchingLeavesNothing() { assertTrue(filter("litematica").isEmpty()); }
+    void nothingMatchingLeavesNothing() {
+        assertTrue(filter("litematica").isEmpty());
+    }
 
     @Test
     void everyWordHasToBeThereInAnyOrder() {

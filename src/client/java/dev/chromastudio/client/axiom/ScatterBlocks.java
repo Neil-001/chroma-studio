@@ -16,8 +16,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CandleCakeBlock;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.Fallable;
+import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.jetbrains.annotations.Nullable;
@@ -26,7 +26,8 @@ record ScatterBlocks(List<Placed> blocks, List<PaletteEntry> leftOut) {
     record Placed(BlockState state, int weight) {}
 
     private static final Set<Kind> WHOLE = Set.of(Kind.FULL, Kind.GLASS, Kind.LEAVES, Kind.LIGHT);
-    private static final Set<Kind> SHAPES = Set.of(Kind.SLAB, Kind.STAIRS, Kind.WALL, Kind.FENCE, Kind.FENCE_GATE, Kind.TRAPDOOR, Kind.DOOR);
+    private static final Set<Kind> SHAPES =
+            Set.of(Kind.SLAB, Kind.STAIRS, Kind.WALL, Kind.FENCE, Kind.FENCE_GATE, Kind.TRAPDOOR, Kind.DOOR);
 
     static ScatterBlocks of(Palette p) {
         BlockIndex index = BlockIndex.get();
@@ -55,12 +56,19 @@ record ScatterBlocks(List<Placed> blocks, List<PaletteEntry> leftOut) {
 
     static boolean paintsOver(BlockState now) {
         Block b = now.getBlock();
-        return !(b instanceof EntityBlock || b instanceof FlowerPotBlock || b instanceof CandleCakeBlock || b instanceof AbstractCauldronBlock
-                || b instanceof ComposterBlock) && !now.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
-                && !(now.hasProperty(BlockStateProperties.WATERLOGGED) && now.getValue(BlockStateProperties.WATERLOGGED));
+        return !(b instanceof EntityBlock
+                        || b instanceof FlowerPotBlock
+                        || b instanceof CandleCakeBlock
+                        || b instanceof AbstractCauldronBlock
+                        || b instanceof ComposterBlock)
+                && !now.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
+                && !(now.hasProperty(BlockStateProperties.WATERLOGGED)
+                        && now.getValue(BlockStateProperties.WATERLOGGED));
     }
 
     static BlockState persistent(BlockState state) {
-        return state.hasProperty(BlockStateProperties.PERSISTENT) ? state.setValue(BlockStateProperties.PERSISTENT, true) : state;
+        return state.hasProperty(BlockStateProperties.PERSISTENT)
+                ? state.setValue(BlockStateProperties.PERSISTENT, true)
+                : state;
     }
 }

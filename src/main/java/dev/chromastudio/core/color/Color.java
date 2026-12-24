@@ -65,12 +65,36 @@ public final class Color {
         float x = c * (1 - Math.abs(sector % 2 - 1));
         float r, g, b;
         switch ((int) sector) {
-            case 0 -> { r = c; g = x; b = 0; }
-            case 1 -> { r = x; g = c; b = 0; }
-            case 2 -> { r = 0; g = c; b = x; }
-            case 3 -> { r = 0; g = x; b = c; }
-            case 4 -> { r = x; g = 0; b = c; }
-            default -> { r = c; g = 0; b = x; }
+            case 0 -> {
+                r = c;
+                g = x;
+                b = 0;
+            }
+            case 1 -> {
+                r = x;
+                g = c;
+                b = 0;
+            }
+            case 2 -> {
+                r = 0;
+                g = c;
+                b = x;
+            }
+            case 3 -> {
+                r = 0;
+                g = x;
+                b = c;
+            }
+            case 4 -> {
+                r = x;
+                g = 0;
+                b = c;
+            }
+            default -> {
+                r = c;
+                g = 0;
+                b = x;
+            }
         }
         return ofRgb(channel(r + m) << 16 | channel(g + m) << 8 | channel(b + m));
     }
@@ -79,13 +103,21 @@ public final class Color {
         return (int) Math.round(Math.clamp(encoded, 0.0, 1.0) * 255);
     }
 
-    public int rgb() { return rgb; }
+    public int rgb() {
+        return rgb;
+    }
 
-    public int red() { return rgb >> 16; }
+    public int red() {
+        return rgb >> 16;
+    }
 
-    public int green() { return rgb >> 8 & 0xFF; }
+    public int green() {
+        return rgb >> 8 & 0xFF;
+    }
 
-    public int blue() { return rgb & 0xFF; }
+    public int blue() {
+        return rgb & 0xFF;
+    }
 
     public Oklab oklab() {
         Oklab o = oklab;
@@ -146,7 +178,9 @@ public final class Color {
         return String.format("#%06X", rgb);
     }
 
-    public boolean inGamut() { return inGamut; }
+    public boolean inGamut() {
+        return inGamut;
+    }
 
     public Color tinted(int tint) {
         return ofRgb(tint(rgb, tint));
@@ -185,8 +219,12 @@ public final class Color {
     }
 
     @Override
-    public int hashCode() { return rgb; }
+    public int hashCode() {
+        return rgb;
+    }
 
     @Override
-    public String toString() { return hex(); }
+    public String toString() {
+        return hex();
+    }
 }

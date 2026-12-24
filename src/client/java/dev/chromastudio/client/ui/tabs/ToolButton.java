@@ -22,21 +22,33 @@ final class ToolButton extends AbstractButton {
         this.action = action;
     }
 
-    static int labelledWidth(Component label) { return ICON + 2 + PanelTab.font().width(label) + 4; }
+    static int labelledWidth(Component label) {
+        return ICON + 2 + PanelTab.font().width(label) + 4;
+    }
 
     @Override
-    public void onPress() { action.run(); }
+    public void onPress() {
+        action.run();
+    }
 
     @Override
     protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float delta) {
         int x = getX(), y = getY();
-        g.fill(x, y, x + width, y + height, !active ? Theme.TOOL_OFF : isHovered() ? Theme.CONTROL_HOVER : lit ? Theme.TOOL_LIT : Theme.TOOL);
+        g.fill(
+                x,
+                y,
+                x + width,
+                y + height,
+                !active ? Theme.TOOL_OFF : isHovered() ? Theme.CONTROL_HOVER : lit ? Theme.TOOL_LIT : Theme.TOOL);
         if (lit) g.fill(x, y + height - 1, x + width, y + height, Theme.ACCENT);
         g.renderFakeItem(icon, x, y);
         if (!active) g.fill(x, y, x + ICON, y + height, Theme.TOOL_OFF & 0xB0FFFFFF);
-        if (labelled) g.drawString(PanelTab.font(), getMessage(), x + ICON + 2, y + 4, active ? Theme.TEXT : Theme.DIM, false);
+        if (labelled)
+            g.drawString(PanelTab.font(), getMessage(), x + ICON + 2, y + 4, active ? Theme.TEXT : Theme.DIM, false);
     }
 
     @Override
-    protected void updateWidgetNarration(NarrationElementOutput builder) { defaultButtonNarrationText(builder); }
+    protected void updateWidgetNarration(NarrationElementOutput builder) {
+        defaultButtonNarrationText(builder);
+    }
 }

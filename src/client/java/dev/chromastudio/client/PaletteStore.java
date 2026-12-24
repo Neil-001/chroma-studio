@@ -23,14 +23,27 @@ import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
 public final class PaletteStore implements PaletteSink {
-    public static final List<String> PRESETS = List.of("medieval", "gothic", "rustic_wood", "modern_clean", "desert", "nether", "end",
-            "ocean", "cherry", "industrial");
+    public static final List<String> PRESETS = List.of(
+            "medieval",
+            "gothic",
+            "rustic_wood",
+            "modern_clean",
+            "desert",
+            "nether",
+            "end",
+            "ocean",
+            "cherry",
+            "industrial");
     private static final int MAX_FILE_NAME = 60;
 
     private static PaletteStore instance;
 
     public static PaletteStore get() {
-        if (instance == null) instance = new PaletteStore(ChromaStudioClient.platform.configDir().resolve("chromastudio").resolve("palettes"));
+        if (instance == null)
+            instance = new PaletteStore(ChromaStudioClient.platform
+                    .configDir()
+                    .resolve("chromastudio")
+                    .resolve("palettes"));
         return instance;
     }
 
@@ -41,9 +54,13 @@ public final class PaletteStore implements PaletteSink {
     private Palette selected;
     private boolean loaded;
 
-    public PaletteStore(Path dir) { this.dir = dir; }
+    public PaletteStore(Path dir) {
+        this.dir = dir;
+    }
 
-    public Path dir() { return dir; }
+    public Path dir() {
+        return dir;
+    }
 
     private void load() {
         if (!loaded) reload();
@@ -59,7 +76,9 @@ public final class PaletteStore implements PaletteSink {
         presetIds.clear();
         if (Files.isDirectory(dir)) {
             try (Stream<Path> listed = Files.list(dir)) {
-                for (Path file : listed.filter(f -> f.getFileName().toString().endsWith(".json")).sorted().toList()) {
+                for (Path file : listed.filter(f -> f.getFileName().toString().endsWith(".json"))
+                        .sorted()
+                        .toList()) {
                     try {
                         Palette p = PaletteCodec.fromJson(Files.readString(file));
                         if (p.name == null || p.name.isBlank()) p.name = baseName(file);
@@ -75,7 +94,8 @@ public final class PaletteStore implements PaletteSink {
         }
         sort();
         for (String id : PRESETS) {
-            try (InputStream in = PaletteStore.class.getResourceAsStream("/assets/chromastudio/presets/" + id + ".json")) {
+            try (InputStream in =
+                    PaletteStore.class.getResourceAsStream("/assets/chromastudio/presets/" + id + ".json")) {
                 if (in == null) throw new IOException("It's missing from the jar");
                 Palette p = PaletteCodec.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8));
                 p.preset = true;
@@ -89,7 +109,9 @@ public final class PaletteStore implements PaletteSink {
         if (was != null) for (Palette p : wasPreset ? presets : own) if (p.name.equals(was)) selected = p;
     }
 
-    private void sort() { own.sort((a, b) -> a.name.compareToIgnoreCase(b.name)); }
+    private void sort() {
+        own.sort((a, b) -> a.name.compareToIgnoreCase(b.name));
+    }
 
     public List<Palette> own() {
         load();
@@ -113,13 +135,20 @@ public final class PaletteStore implements PaletteSink {
         return file == null ? null : file.getFileName().toString();
     }
 
-    public boolean saved(Palette p) { return files.containsKey(p); }
+    public boolean saved(Palette p) {
+        return files.containsKey(p);
+    }
 
-    public String presetId(Palette p) { return presetIds.get(p); }
+    public String presetId(Palette p) {
+        return presetIds.get(p);
+    }
 
     public String shownName(Palette p) {
         String preset = presetId(p);
-        return preset == null ? p.name : Component.translatableWithFallback("preset.chromastudio." + preset, p.name).getString();
+        return preset == null
+                ? p.name
+                : Component.translatableWithFallback("preset.chromastudio." + preset, p.name)
+                        .getString();
     }
 
     public Palette selected() {
@@ -181,7 +210,9 @@ public final class PaletteStore implements PaletteSink {
         return adopt(p);
     }
 
-    public Palette importJson(String json) { return importRead(PaletteCodec.fromJson(json)); }
+    public Palette importJson(String json) {
+        return importRead(PaletteCodec.fromJson(json));
+    }
 
     public Palette importRead(Palette p) {
         p.preset = false;
@@ -190,7 +221,9 @@ public final class PaletteStore implements PaletteSink {
     }
 
     public static Component why(UnreadablePalette e) {
-        return Component.translatable("palettes.chromastudio.unreadable." + e.reason().name().toLowerCase(Locale.ROOT), e.args().toArray());
+        return Component.translatable(
+                "palettes.chromastudio.unreadable." + e.reason().name().toLowerCase(Locale.ROOT),
+                e.args().toArray());
     }
 
     private Palette adopt(Palette p) {

@@ -21,7 +21,8 @@ class WidgetsTest {
     @Test
     void aCyclerStepsOnFromTheValueItOpensWith() {
         List<String> chosen = new ArrayList<>();
-        CycleButton<String> cycler = new Widgets().cycler(0, 0, 60, null, List.of("list", "grid", "mixes"), "grid", Component::literal, chosen::add);
+        CycleButton<String> cycler = new Widgets()
+                .cycler(0, 0, 60, null, List.of("list", "grid", "mixes"), "grid", Component::literal, chosen::add);
         cycler.mouseScrolled(0, 0, 0, -1);
         assertEquals("mixes", cycler.getValue());
         assertEquals(List.of("mixes"), chosen);

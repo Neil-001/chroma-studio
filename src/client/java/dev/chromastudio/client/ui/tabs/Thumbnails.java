@@ -21,7 +21,16 @@ final class Thumbnails {
     private static final Map<Key, Pixels> CACHE = new LinkedHashMap<>(64, 0.75f, true);
     private static int builtFor = -1;
 
-    static void draw(GuiGraphics g, Entry entry, Face face, Scale scale, TintContext tint, int x, int y, int size, float opacity) {
+    static void draw(
+            GuiGraphics g,
+            Entry entry,
+            Face face,
+            Scale scale,
+            TintContext tint,
+            int x,
+            int y,
+            int size,
+            float opacity) {
         int version = BlockIndex.get().version();
         if (version != builtFor) {
             clear();
@@ -32,7 +41,8 @@ final class Thumbnails {
         if (pixels == null) {
             pixels = new Pixels(scale.texels, scale.texels);
             int[] argb = entry.face(face, tint).pixels(scale);
-            for (int i = 0; i < argb.length; i++) argb[i] = argb[i] >>> 24 < TextureStats.ALPHA_CUTOFF ? 0 : argb[i] | 0xFF000000;
+            for (int i = 0; i < argb.length; i++)
+                argb[i] = argb[i] >>> 24 < TextureStats.ALPHA_CUTOFF ? 0 : argb[i] | 0xFF000000;
             pixels.set(argb);
             CACHE.put(key, pixels);
             Iterator<Pixels> oldest = CACHE.values().iterator();

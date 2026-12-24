@@ -1,3 +1,7 @@
 package dev.chromastudio.client;
 
-public enum ShadeScrollMode { SHADES, PALETTE, OFF }
+public enum ShadeScrollMode {
+    SHADES,
+    PALETTE,
+    OFF
+}

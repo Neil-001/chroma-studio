@@ -66,7 +66,9 @@ public final class ChromaStudioApi {
      *
      * @since 1.2.0
      */
-    public static int apiVersion() { return 2; }
+    public static int apiVersion() {
+        return 2;
+    }
 
     /**
      * Whether the block index has finished its first build. Until then every colour method answers as if no block were
@@ -74,7 +76,9 @@ public final class ChromaStudioApi {
      *
      * @since 1.2.0
      */
-    public static boolean indexReady() { return BlockIndex.get().ready(); }
+    public static boolean indexReady() {
+        return BlockIndex.get().ready();
+    }
 
     /**
      * A number that changes each time the block index finishes a build, as it does when resource packs change. Keep
@@ -82,7 +86,9 @@ public final class ChromaStudioApi {
      *
      * @since 1.2.0
      */
-    public static int indexVersion() { return BlockIndex.get().version(); }
+    public static int indexVersion() {
+        return BlockIndex.get().version();
+    }
 
     /**
      * The average colour of one face of a block state, as its textures show it without the game's shading.
@@ -93,7 +99,9 @@ public final class ChromaStudioApi {
      */
     public static Optional<Integer> colourOf(BlockState state, Direction face, @Nullable ResourceKey<Biome> biome) {
         Face side = Face.values()[face.ordinal()];
-        return BlockIndex.get().colourOf(state, side, biome == null ? TintContext.HERE : TintContext.biome(biome)).map(Color::rgb);
+        return BlockIndex.get()
+                .colourOf(state, side, biome == null ? TintContext.HERE : TintContext.biome(biome))
+                .map(Color::rgb);
     }
 
     /**
@@ -110,7 +118,8 @@ public final class ChromaStudioApi {
         Query query = new Query().limit(limit);
         query.statesSeparately = false;
         List<BlockState> out = new ArrayList<>();
-        for (BlockIndex.Match m : BlockIndex.get().closest(Target.of(Color.ofRgb(rgb & 0xFFFFFF)), query)) out.add(m.entry().state());
+        for (BlockIndex.Match m : BlockIndex.get().closest(Target.of(Color.ofRgb(rgb & 0xFFFFFF)), query))
+            out.add(m.entry().state());
         return List.copyOf(out);
     }
 
@@ -130,7 +139,8 @@ public final class ChromaStudioApi {
      *                the player stands, and outside a world there is none.
      * @since 1.2.0
      */
-    public static BlockMatcher matcher(Collection<BlockState> allowed, Direction face, @Nullable ResourceKey<Biome> biome) {
+    public static BlockMatcher matcher(
+            Collection<BlockState> allowed, Direction face, @Nullable ResourceKey<Biome> biome) {
         Face side = Face.values()[face.ordinal()];
         TintContext tint = biome == null ? TintContext.HERE : TintContext.biome(biome);
         List<BlockState> blocks = new ArrayList<>();
@@ -152,7 +162,9 @@ public final class ChromaStudioApi {
      * nothing in the mod. An entry's weight says how often its block turns up beside the others: a block of weight 3
      * takes three times the share of one of weight 1. Use {@link #blockState} for an entry's block.
      */
-    public static List<Palette> palettes() { return copies(PaletteStore.get()); }
+    public static List<Palette> palettes() {
+        return copies(PaletteStore.get());
+    }
 
     /**
      * A palette entry's block state, or null when this game has no such block or state, such as one from a mod since
@@ -160,7 +172,9 @@ public final class ChromaStudioApi {
      *
      * @since 1.2.0
      */
-    public static @Nullable BlockState blockState(PaletteEntry entry) { return PaletteBlocks.state(entry); }
+    public static @Nullable BlockState blockState(PaletteEntry entry) {
+        return PaletteBlocks.state(entry);
+    }
 
     /**
      * The gradients the player saved in the Gradient tab, by name, as they are now. Each is a copy: see
@@ -178,11 +192,15 @@ public final class ChromaStudioApi {
     static SavedGradient copy(StoredGradient g) {
         List<SavedGradient.Stop> stops = new ArrayList<>();
         for (StoredGradient.Stop s : g.stops()) {
-            stops.add(new SavedGradient.Stop(s.rgb(), s.isBlock() ? PaletteBlocks.state(s.block()) : null, s.isBlock() ? s.block().idWithProperties() : null));
+            stops.add(new SavedGradient.Stop(
+                    s.rgb(),
+                    s.isBlock() ? PaletteBlocks.state(s.block()) : null,
+                    s.isBlock() ? s.block().idWithProperties() : null));
         }
         List<SavedGradient.Step> steps = new ArrayList<>();
         for (StoredGradient.Step s : g.blocks()) {
-            steps.add(new SavedGradient.Step(s.ideal(), PaletteBlocks.state(s.block()), s.block().idWithProperties(), s.byHand()));
+            steps.add(new SavedGradient.Step(
+                    s.ideal(), PaletteBlocks.state(s.block()), s.block().idWithProperties(), s.byHand()));
         }
         return new SavedGradient(g.name(), stops, g.steps(), steps);
     }

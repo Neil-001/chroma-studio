@@ -9,7 +9,9 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class RampTest {
-    private static final Oklch RED = new Oklch(0.6, 0.2, 30), BLUE = new Oklch(0.4, 0.1, 250), GREEN = new Oklch(0.8, 0.15, 140);
+    private static final Oklch RED = new Oklch(0.6, 0.2, 30),
+            BLUE = new Oklch(0.4, 0.1, 250),
+            GREEN = new Oklch(0.8, 0.15, 140);
 
     private static void assertColour(double l, double c, double h, Oklch actual) {
         assertEquals(l, actual.l(), 1e-9, "lightness of " + actual);
@@ -62,7 +64,8 @@ class RampTest {
 
     @Test
     void aLinearRampGoesInEvenSteps() {
-        List<Oklch> ramp = Ramp.of(List.of(new Oklch(0.2, 0.1, 100), new Oklch(0.6, 0.2, 140)), 5, Easing.LINEAR, HueArc.SHORTEST);
+        List<Oklch> ramp =
+                Ramp.of(List.of(new Oklch(0.2, 0.1, 100), new Oklch(0.6, 0.2, 140)), 5, Easing.LINEAR, HueArc.SHORTEST);
         assertColour(0.2, 0.1, 100, ramp.get(0));
         assertColour(0.3, 0.125, 110, ramp.get(1));
         assertColour(0.4, 0.15, 120, ramp.get(2));
@@ -92,7 +95,8 @@ class RampTest {
 
     @Test
     void theShortestArcCrossesTheSeam() {
-        List<Oklch> ramp = Ramp.of(List.of(new Oklch(0.5, 0.1, 350), new Oklch(0.5, 0.1, 30)), 5, Easing.LINEAR, HueArc.SHORTEST);
+        List<Oklch> ramp =
+                Ramp.of(List.of(new Oklch(0.5, 0.1, 350), new Oklch(0.5, 0.1, 30)), 5, Easing.LINEAR, HueArc.SHORTEST);
         double[] hues = {350, 0, 10, 20, 30};
         for (int i = 0; i < 5; i++) assertEquals(hues[i], ramp.get(i).h(), 1e-9);
 
@@ -102,7 +106,8 @@ class RampTest {
 
     @Test
     void theLongestArcGoesTheOtherWayRound() {
-        List<Oklch> ramp = Ramp.of(List.of(new Oklch(0.5, 0.1, 350), new Oklch(0.5, 0.1, 30)), 5, Easing.LINEAR, HueArc.LONGEST);
+        List<Oklch> ramp =
+                Ramp.of(List.of(new Oklch(0.5, 0.1, 350), new Oklch(0.5, 0.1, 30)), 5, Easing.LINEAR, HueArc.LONGEST);
         double[] hues = {350, 270, 190, 110, 30};
         for (int i = 0; i < 5; i++) assertEquals(hues[i], ramp.get(i).h(), 1e-9);
 
@@ -142,7 +147,9 @@ class RampTest {
     @Test
     void tooFewStopsOrStepsAreRefused() {
         assertThrows(IllegalArgumentException.class, () -> Ramp.of(List.of(RED), 4, Easing.LINEAR, HueArc.SHORTEST));
-        assertThrows(IllegalArgumentException.class, () -> Ramp.of(List.of(RED, BLUE), 1, Easing.LINEAR, HueArc.SHORTEST));
-        assertTrue(Ramp.of(List.of(RED, BLUE), 2, Easing.LINEAR, HueArc.SHORTEST).size() == 2);
+        assertThrows(
+                IllegalArgumentException.class, () -> Ramp.of(List.of(RED, BLUE), 1, Easing.LINEAR, HueArc.SHORTEST));
+        assertTrue(
+                Ramp.of(List.of(RED, BLUE), 2, Easing.LINEAR, HueArc.SHORTEST).size() == 2);
     }
 }

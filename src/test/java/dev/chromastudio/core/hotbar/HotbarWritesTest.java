@@ -28,7 +28,9 @@ class HotbarWritesTest {
             return this;
         }
 
-        String at(int hotbar, int slot) { return slots.getOrDefault(hotbar * 9 + slot, ""); }
+        String at(int hotbar, int slot) {
+            return slots.getOrDefault(hotbar * 9 + slot, "");
+        }
 
         @Override
         public String get(int hotbar, int slot) {
@@ -44,7 +46,9 @@ class HotbarWritesTest {
         }
 
         @Override
-        public boolean same(String a, String b) { return Objects.equals(a, b); }
+        public boolean same(String a, String b) {
+            return Objects.equals(a, b);
+        }
     }
 
     private static final List<Slot> SLOTS = List.of(new Slot(0, 0), new Slot(0, 1), new Slot(1, 0), new Slot(1, 1));
@@ -56,7 +60,9 @@ class HotbarWritesTest {
         HotbarWrites.Result<String> r = HotbarWrites.write(f, SLOTS, ITEMS);
         assertTrue(r.worked());
         assertEquals(List.of("stone", "dirt", "sand", "clay"), List.of(f.at(0, 0), f.at(0, 1), f.at(1, 0), f.at(1, 1)));
-        assertEquals(List.of(new Was<>(0, 0, "torch"), new Was<>(0, 1, ""), new Was<>(1, 0, ""), new Was<>(1, 1, "diamond")), r.undo());
+        assertEquals(
+                List.of(new Was<>(0, 0, "torch"), new Was<>(0, 1, ""), new Was<>(1, 0, ""), new Was<>(1, 1, "diamond")),
+                r.undo());
         assertTrue(HotbarWrites.restore(f, r.undo()).done());
         assertEquals(Map.of(0, "torch", 10, "diamond"), withoutEmpty(f.slots));
     }
@@ -124,7 +130,8 @@ class HotbarWritesTest {
     void aSlotThatCantBeReadBackCountsAsStillChanged() {
         Fake f = new Fake().with(0, 0, "torch");
         f.failGetAt = 0;
-        HotbarWrites.Restored<String> r = HotbarWrites.restore(f, List.of(new Was<>(0, 0, "torch"), new Was<>(0, 1, "")));
+        HotbarWrites.Restored<String> r =
+                HotbarWrites.restore(f, List.of(new Was<>(0, 0, "torch"), new Was<>(0, 1, "")));
         assertEquals(List.of(new Was<>(0, 0, "torch")), r.left());
     }
 
@@ -151,11 +158,13 @@ class HotbarWritesTest {
     @Test
     void restoreGoesLastFirstSoASlotNamedTwiceEndsAsItBegan() {
         Fake f = new Fake().with(0, 0, "torch");
-        HotbarWrites.Result<String> r = HotbarWrites.write(f, List.of(new Slot(0, 0), new Slot(0, 0)), List.of("stone", "stone"));
+        HotbarWrites.Result<String> r =
+                HotbarWrites.write(f, List.of(new Slot(0, 0), new Slot(0, 0)), List.of("stone", "stone"));
         assertTrue(r.worked());
         assertEquals(List.of(new Was<>(0, 0, "torch"), new Was<>(0, 0, "torch")), r.undo());
         f.slots.put(0, "stone");
-        assertTrue(HotbarWrites.restore(f, List.of(new Was<>(0, 0, "torch"), new Was<>(0, 0, "stone"))).done());
+        assertTrue(HotbarWrites.restore(f, List.of(new Was<>(0, 0, "torch"), new Was<>(0, 0, "stone")))
+                .done());
         assertEquals("torch", f.at(0, 0));
     }
 
@@ -163,7 +172,8 @@ class HotbarWritesTest {
     void restoreTriesEverySlotAndSaysWhatFailed() {
         Fake f = new Fake();
         f.failSets = Set.of(0);
-        HotbarWrites.Restored<String> r = HotbarWrites.restore(f, List.of(new Was<>(0, 0, "torch"), new Was<>(1, 0, "dirt")));
+        HotbarWrites.Restored<String> r =
+                HotbarWrites.restore(f, List.of(new Was<>(0, 0, "torch"), new Was<>(1, 0, "dirt")));
         assertEquals("set failed", r.failure().getMessage());
         assertEquals(List.of(new Was<>(1, 0, "dirt")), r.left());
         assertEquals("torch", f.at(0, 0), "the slot after the failed one was still put back");
@@ -182,7 +192,9 @@ class HotbarWritesTest {
         boolean[] broken = {false};
         HotbarWrites.Hotbars<String> hotbars = new HotbarWrites.Hotbars<>() {
             @Override
-            public String get(int hotbar, int slot) { return held[slot]; }
+            public String get(int hotbar, int slot) {
+                return held[slot];
+            }
 
             @Override
             public void set(int hotbar, int slot, String item) {
@@ -194,9 +206,12 @@ class HotbarWritesTest {
             }
 
             @Override
-            public boolean same(String a, String b) { return a.equals(b); }
+            public boolean same(String a, String b) {
+                return a.equals(b);
+            }
         };
-        HotbarWrites.Result<String> r = HotbarWrites.write(hotbars, List.of(new Slot(0, 0), new Slot(0, 1)), List.of("new0", "new1"));
+        HotbarWrites.Result<String> r =
+                HotbarWrites.write(hotbars, List.of(new Slot(0, 0), new Slot(0, 1)), List.of("new0", "new1"));
         assertEquals(List.of("0=new0", "1=new1", "1=old1", "0=old0"), writes);
         assertFalse(r.worked());
         assertEquals(List.of(new Was<>(0, 0, "old0")), r.undo(), "the slot left changed is named for Undo");

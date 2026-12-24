@@ -12,7 +12,9 @@ public final class BuildSearch {
 
     private BuildSearch() {}
 
-    public static Found from(int x, int y, int z, Member member, int cap) { return from(new long[] {pack(x, y, z)}, member, cap); }
+    public static Found from(int x, int y, int z, Member member, int cap) {
+        return from(new long[] {pack(x, y, z)}, member, cap);
+    }
 
     public static Found from(long[] starts, Member member, int cap) {
         if (cap <= 0) return new Found(new long[0], false);
@@ -92,16 +94,24 @@ public final class BuildSearch {
             }
         }
 
-        private static int slot(long key, int mask) { return (int) ((key * 0x9E3779B97F4A7C15L) >>> 40) & mask; }
+        private static int slot(long key, int mask) {
+            return (int) ((key * 0x9E3779B97F4A7C15L) >>> 40) & mask;
+        }
     }
 
     public static long pack(int x, int y, int z) {
         return ((long) x & 0x3FFFFFF) << 38 | ((long) z & 0x3FFFFFF) << 12 | (long) y & 0xFFF;
     }
 
-    public static int x(long p) { return (int) (p >> 38); }
+    public static int x(long p) {
+        return (int) (p >> 38);
+    }
 
-    public static int y(long p) { return (int) (p << 52 >> 52); }
+    public static int y(long p) {
+        return (int) (p << 52 >> 52);
+    }
 
-    public static int z(long p) { return (int) (p << 26 >> 38); }
+    public static int z(long p) {
+        return (int) (p << 26 >> 38);
+    }
 }

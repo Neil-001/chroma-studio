@@ -38,8 +38,11 @@ class ShadingTest {
             for (int rgb = 0; rgb <= 0xFFFFFF; rgb += 0x010307) {
                 Color c = Color.ofRgb(rgb);
                 Color back = Shading.remove(Shading.apply(c, f), f);
-                assertTrue(Math.abs(back.red() - c.red()) <= 1 && Math.abs(back.green() - c.green()) <= 1
-                        && Math.abs(back.blue() - c.blue()) <= 1, f + " " + c.hex() + " came back " + back.hex());
+                assertTrue(
+                        Math.abs(back.red() - c.red()) <= 1
+                                && Math.abs(back.green() - c.green()) <= 1
+                                && Math.abs(back.blue() - c.blue()) <= 1,
+                        f + " " + c.hex() + " came back " + back.hex());
             }
         }
     }

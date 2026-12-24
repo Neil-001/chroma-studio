@@ -1,3 +1,6 @@
 package dev.chromastudio.client;
 
-public enum PlacementChoice { LOOKING_AT, PLAYER }
+public enum PlacementChoice {
+    LOOKING_AT,
+    PLAYER
+}

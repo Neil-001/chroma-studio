@@ -20,7 +20,8 @@ class BuildSearchTest {
 
     private static BuildSearch.Found build(GradientLine line, int x, int y, int z, int reach, int cap) {
         int first = world(x, y, z);
-        return BuildSearch.from(x, y, z, (bx, by, bz) -> world(bx, by, bz) == first && line.reaches(bx, by, bz, reach), cap);
+        return BuildSearch.from(
+                x, y, z, (bx, by, bz) -> world(bx, by, bz) == first && line.reaches(bx, by, bz, reach), cap);
     }
 
     private static Set<Integer> blocksIn(BuildSearch.Found found) {
@@ -77,13 +78,19 @@ class BuildSearchTest {
 
     @Test
     void aFirstBlockOutsideTheBuildFindsNothing() {
-        assertEquals(0, BuildSearch.from(0, 50, 0, (x, y, z) -> world(x, y, z) == STONE, 100).blocks().length);
+        assertEquals(
+                0,
+                BuildSearch.from(0, 50, 0, (x, y, z) -> world(x, y, z) == STONE, 100)
+                        .blocks()
+                        .length);
     }
 
     @Test
     void aSearchFromSeveralStartsFindsEachBlockOnceWithinOneCap() {
         BuildSearch.Member row = (x, y, z) -> y == 0 && z == 0 && x >= 0 && x < 10 && x != 5;
-        long[] starts = {BuildSearch.pack(0, 0, 0), BuildSearch.pack(2, 0, 0), BuildSearch.pack(5, 0, 0), BuildSearch.pack(9, 0, 0)};
+        long[] starts = {
+            BuildSearch.pack(0, 0, 0), BuildSearch.pack(2, 0, 0), BuildSearch.pack(5, 0, 0), BuildSearch.pack(9, 0, 0)
+        };
         BuildSearch.Found found = BuildSearch.from(starts, row, 100);
         assertEquals(9, found.blocks().length);
         assertEquals(9, java.util.Arrays.stream(found.blocks()).distinct().count());

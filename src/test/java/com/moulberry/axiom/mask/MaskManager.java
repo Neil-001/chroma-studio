@@ -12,7 +12,8 @@ public final class MaskManager {
     public static String luaScript;
 
     public static MaskElement getDestMask() {
-        if (mode[0] == 1 || !EditorWindowType.TOOL_MASKS.isOpen() || useLuaScript && luaScript == null) return ignored -> true;
+        if (mode[0] == 1 || !EditorWindowType.TOOL_MASKS.isOpen() || useLuaScript && luaScript == null)
+            return ignored -> true;
         return mask;
     }
 }

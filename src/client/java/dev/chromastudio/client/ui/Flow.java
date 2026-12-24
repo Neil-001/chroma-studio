@@ -19,5 +19,7 @@ public final class Flow {
         return spots;
     }
 
-    public static int rows(Spot[] spots) { return spots.length == 0 ? 1 : spots[spots.length - 1].row() + 1; }
+    public static int rows(Spot[] spots) {
+        return spots.length == 0 ? 1 : spots[spots.length - 1].row() + 1;
+    }
 }

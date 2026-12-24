@@ -32,7 +32,9 @@ public final class FlatNearest {
         }
     }
 
-    public int size() { return size; }
+    public int size() {
+        return size;
+    }
 
     public int nearest(Color c) {
         Oklab lab = c.oklab();
@@ -48,7 +50,9 @@ public final class FlatNearest {
         return best;
     }
 
-    public double distance(Color c, int texture) { return distance(c.oklab(), texture, Double.POSITIVE_INFINITY); }
+    public double distance(Color c, int texture) {
+        return distance(c.oklab(), texture, Double.POSITIVE_INFINITY);
+    }
 
     private double distance(Oklab lab, int texture, double limit) {
         double l = lab.l(), a = lab.a(), b = lab.b(), sum = 0;

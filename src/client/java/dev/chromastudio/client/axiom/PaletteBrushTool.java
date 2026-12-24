@@ -46,7 +46,10 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
     private static final String FROM_BUILD = "build", FROM_ANY = "any";
     private static final int MAX_SHOWN = 32;
 
-    private enum Mode { SCATTER, RECOLOUR }
+    private enum Mode {
+        SCATTER,
+        RECOLOUR
+    }
 
     private static final class Edits {
         private Palette palette;
@@ -108,7 +111,9 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
     }
 
     @Override
-    public String name() { return tr("axiom.chromastudio.brush"); }
+    public String name() {
+        return tr("axiom.chromastudio.brush");
+    }
 
     @Override
     public void reset() {
@@ -165,7 +170,9 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
             return true;
         }
         BlockHitResult hit = AxiomTools.tools.raycastBlock();
-        BlockPos at = hit == null || hit.getType() != HitResult.Type.BLOCK ? null : hit.getBlockPos().immutable();
+        BlockPos at = hit == null || hit.getType() != HitResult.Type.BLOCK
+                ? null
+                : hit.getBlockPos().immutable();
         if (mode == Mode.RECOLOUR && fromKey.equals(FROM_BUILD) && at == null) {
             said = Component.translatable("axiom.chromastudio.not_build");
             return false;
@@ -184,13 +191,21 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
         }
     }
 
-    private static BrushStroke.Painter recolour(Level level, RecolourPlan plan, @Nullable Set<Long> inBuild) throws Refused {
+    private static BrushStroke.Painter recolour(Level level, RecolourPlan plan, @Nullable Set<Long> inBuild)
+            throws Refused {
         if (plan.size() == 0) throw new Refused(Component.translatable("axiom.chromastudio.nothing_to_change"));
-        return (x, y, z, ignored, admit, put) -> plan.change(level, x, y, z,
-                (ax, ay, az) -> admit.test(ax, ay, az) && (inBuild == null || inBuild.contains(BuildSearch.pack(ax, ay, az))), put);
+        return (x, y, z, ignored, admit, put) -> plan.change(
+                level,
+                x,
+                y,
+                z,
+                (ax, ay, az) ->
+                        admit.test(ax, ay, az) && (inBuild == null || inBuild.contains(BuildSearch.pack(ax, ay, az))),
+                put);
     }
 
-    private BrushStroke.@Nullable Painter painterNow(Level lvl, @Nullable BlockPos at, long seed, int size) throws Refused {
+    private BrushStroke.@Nullable Painter painterNow(Level lvl, @Nullable BlockPos at, long seed, int size)
+            throws Refused {
         Palette to = current();
         if (to == null || wholeBuild() || AxiomPanel.radius(radius) != size) return null;
         if (mode == Mode.SCATTER) {
@@ -198,7 +213,8 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
             if (blocks.isEmpty()) return null;
             WeightedPick<ScatterBlocks.Placed> scatter = new WeightedPick<>(blocks, ScatterBlocks.Placed::weight);
             return (x, y, z, now, ignored, put) -> {
-                if (ScatterBlocks.paintsOver(now)) put.put(x, y, z, scatter.at(seed, x, y, z).state());
+                if (ScatterBlocks.paintsOver(now))
+                    put.put(x, y, z, scatter.at(seed, x, y, z).state());
             };
         }
         if (fromKey.equals(FROM_BUILD)) {
@@ -221,7 +237,9 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
     }
 
     @Override
-    public boolean callConfirm() { return !AxiomTools.off() && wholeBuild() && apply(); }
+    public boolean callConfirm() {
+        return !AxiomTools.off() && wholeBuild() && apply();
+    }
 
     @Override
     public boolean callDelete() {
@@ -237,7 +255,9 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
         from();
     }
 
-    private boolean wholeBuild() { return mode == Mode.RECOLOUR && wholeBuild; }
+    private boolean wholeBuild() {
+        return mode == Mode.RECOLOUR && wholeBuild;
+    }
 
     @Override
     public void render(WorldRender rc) {
@@ -268,8 +288,16 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
         if (picked != null && pickedIn != level) reset();
         Palette to = current();
         Palette from = from();
-        Object key = picked == null || to == null ? null : Arrays.asList(picked, to, toEdits.of(to), fromKey,
-                from == null ? 0 : fromEdits.of(from), match, BlockIndex.get().version());
+        Object key = picked == null || to == null
+                ? null
+                : Arrays.asList(
+                        picked,
+                        to,
+                        toEdits.of(to),
+                        fromKey,
+                        from == null ? 0 : fromEdits.of(from),
+                        match,
+                        BlockIndex.get().version());
         if (refused == null && !Objects.equals(key, previewFor)) {
             makePreview(level);
             previewFor = key;
@@ -286,7 +314,9 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
                 rc.draw(one, Vec3.atLowerCornerOf(at), Effects.BLUE | Effects.OUTLINE);
                 return;
             }
-            if (hoveredIn != level || hoveredVisit != AxiomTools.visit() || !hovered.contains(at.getX(), at.getY(), at.getZ())) hover(level, at);
+            if (hoveredIn != level
+                    || hoveredVisit != AxiomTools.visit()
+                    || !hovered.contains(at.getX(), at.getY(), at.getZ())) hover(level, at);
             rc.draw(hovered, Vec3.ZERO, Effects.OUTLINE);
         } else {
             preview.render(rc);
@@ -297,7 +327,8 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
         hovered.clear();
         hoveredIn = level;
         hoveredVisit = AxiomTools.visit();
-        for (long p : FoundBuild.blocks(level, at).blocks()) hovered.add(BuildSearch.x(p), BuildSearch.y(p), BuildSearch.z(p));
+        for (long p : FoundBuild.blocks(level, at).blocks())
+            hovered.add(BuildSearch.x(p), BuildSearch.y(p), BuildSearch.z(p));
     }
 
     void makePreview(ClientLevel level) {
@@ -338,10 +369,12 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
         if (!shown) said = Component.translatable("axiom.chromastudio.preview.busy");
     }
 
-    private WholeBuild wholeBuildNow(Level level, QueuedChanges.Mask mask, QueuedChanges<BlockState> into) throws Refused {
+    private WholeBuild wholeBuildNow(Level level, QueuedChanges.Mask mask, QueuedChanges<BlockState> into)
+            throws Refused {
         Palette to = current();
         boolean fromBuild = fromKey.equals(FROM_BUILD);
-        if (picked == null || to == null || !wholeBuild()) throw new Refused(Component.translatable("axiom.chromastudio.not_build"));
+        if (picked == null || to == null || !wholeBuild())
+            throw new Refused(Component.translatable("axiom.chromastudio.not_build"));
         if (fromGone()) throw new Refused(Component.translatable("axiom.chromastudio.brush.from_gone"));
         return wholeBuild(level, picked, to, fromBuild ? null : from(), fromBuild, match, mask, into);
     }
@@ -357,14 +390,23 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
         }
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int n = 0;
-        for (long p : build.blocks()) if (plan.keeps(level.getBlockState(pos.set(BuildSearch.x(p), BuildSearch.y(p), BuildSearch.z(p))))) n++;
+        for (long p : build.blocks())
+            if (plan.keeps(level.getBlockState(pos.set(BuildSearch.x(p), BuildSearch.y(p), BuildSearch.z(p))))) n++;
         return n;
     }
 
     record WholeBuild(FoundBuild build, long[] outlined, int masked, int kindsBefore, int kindsAfter) {}
 
-    static WholeBuild wholeBuild(Level level, BlockPos at, Palette to, @Nullable Palette from, boolean fromBuild, Recolour.Mode match,
-                                 QueuedChanges.Mask mask, QueuedChanges<BlockState> into) throws Refused {
+    static WholeBuild wholeBuild(
+            Level level,
+            BlockPos at,
+            Palette to,
+            @Nullable Palette from,
+            boolean fromBuild,
+            Recolour.Mode match,
+            QueuedChanges.Mask mask,
+            QueuedChanges<BlockState> into)
+            throws Refused {
         FoundBuild build = FoundBuild.from(level, at);
         if (build == null) throw new Refused(Component.translatable("axiom.chromastudio.not_build"));
         RecolourPlan whole = RecolourPlan.of(to, fromBuild ? build.kinds() : from, match);
@@ -413,7 +455,9 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
     }
 
     @Override
-    public void displayImguiOptions() { layout.draw(this::options, this::bottom); }
+    public void displayImguiOptions() {
+        layout.draw(this::options, this::bottom);
+    }
 
     private void options() {
         List<Palette> all = palettes();
@@ -438,21 +482,42 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
         }
 
         AxiomPanel.heading(tr("axiom.chromastudio.heading.brush"));
-        if (AxiomPanel.radio(tr("axiom.chromastudio.brush.scatter"), mode == Mode.SCATTER, ready,
-                tr(ready ? "axiom.chromastudio.brush.scatter.tip" : "axiom.chromastudio.not_ready"))) layout.later(() -> setMode(Mode.SCATTER));
+        if (AxiomPanel.radio(
+                tr("axiom.chromastudio.brush.scatter"),
+                mode == Mode.SCATTER,
+                ready,
+                tr(ready ? "axiom.chromastudio.brush.scatter.tip" : "axiom.chromastudio.not_ready")))
+            layout.later(() -> setMode(Mode.SCATTER));
         AxiomPanel.besideChoice(tr("axiom.chromastudio.brush.recolour"));
-        if (AxiomPanel.radio(tr("axiom.chromastudio.brush.recolour"), recolour, ready,
-                tr(ready ? "axiom.chromastudio.brush.recolour.tip" : "axiom.chromastudio.not_ready"))) layout.later(() -> setMode(Mode.RECOLOUR));
-        if (AxiomPanel.radius(radius, !wholeBuild(), wholeBuild() ? tr("axiom.chromastudio.radius.whole") : "")) remember();
-        if (mode == Mode.SCATTER && anyInGame && scattered != null && !scattered.leftOut().isEmpty()) {
-            String names = scattered.leftOut().stream().map(e -> PaletteBlocks.name(e).getString()).collect(Collectors.joining(", "));
-            String line = tr("axiom.chromastudio.brush.left_out", names), fitted = AxiomPanel.fit(line, ImGui.getContentRegionAvailX());
+        if (AxiomPanel.radio(
+                tr("axiom.chromastudio.brush.recolour"),
+                recolour,
+                ready,
+                tr(ready ? "axiom.chromastudio.brush.recolour.tip" : "axiom.chromastudio.not_ready")))
+            layout.later(() -> setMode(Mode.RECOLOUR));
+        if (AxiomPanel.radius(radius, !wholeBuild(), wholeBuild() ? tr("axiom.chromastudio.radius.whole") : ""))
+            remember();
+        if (mode == Mode.SCATTER
+                && anyInGame
+                && scattered != null
+                && !scattered.leftOut().isEmpty()) {
+            String names = scattered.leftOut().stream()
+                    .map(e -> PaletteBlocks.name(e).getString())
+                    .collect(Collectors.joining(", "));
+            String line = tr("axiom.chromastudio.brush.left_out", names),
+                    fitted = AxiomPanel.fit(line, ImGui.getContentRegionAvailX());
             AxiomPanel.note(fitted);
-            AxiomPanel.tip(fitted.equals(line) ? tr("axiom.chromastudio.brush.left_out.tip") : line + "\n" + tr("axiom.chromastudio.brush.left_out.tip"));
+            AxiomPanel.tip(
+                    fitted.equals(line)
+                            ? tr("axiom.chromastudio.brush.left_out.tip")
+                            : line + "\n" + tr("axiom.chromastudio.brush.left_out.tip"));
         }
 
         AxiomPanel.heading(tr("axiom.chromastudio.brush.recolour"));
-        if (AxiomPanel.checkbox(tr("axiom.chromastudio.whole_build"), wholeBuild, recolour,
+        if (AxiomPanel.checkbox(
+                tr("axiom.chromastudio.whole_build"),
+                wholeBuild,
+                recolour,
                 tr(recolour ? "axiom.chromastudio.brush.whole.tip" : "axiom.chromastudio.from.na"))) {
             layout.later(() -> {
                 wholeBuild = !wholeBuild;
@@ -466,7 +531,8 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
         recolourOptions(all, recolour);
         if (recolour && fromKey.equals(FROM_BUILD) && found != null) {
             String label = wholeBuild() && picked != null && said == null && refused == null
-                    ? tr("axiom.chromastudio.brush.materials.kinds", kindsBefore, kindsAfter) : tr("axiom.chromastudio.brush.materials");
+                    ? tr("axiom.chromastudio.brush.materials.kinds", kindsBefore, kindsAfter)
+                    : tr("axiom.chromastudio.brush.materials");
             if (AxiomPanel.disclosure(label, "materials")) AxiomPanel.swatches("found", foundSwatches);
             AxiomPanel.tip(tr("axiom.chromastudio.brush.materials.tip"));
         }
@@ -476,8 +542,15 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
         AxiomPanel.Status status = status();
         AxiomPanel.status(status);
         if (!wholeBuild()) return;
-        AxiomPanel.applyCancel(!preview.isEmpty(), status != null && preview.isEmpty() && !status.receipt() ? status.text() : tr("axiom.chromastudio.brush.apply.none"),
-                picked != null, this::apply, () -> layout.later(this::cancel), null);
+        AxiomPanel.applyCancel(
+                !preview.isEmpty(),
+                status != null && preview.isEmpty() && !status.receipt()
+                        ? status.text()
+                        : tr("axiom.chromastudio.brush.apply.none"),
+                picked != null,
+                this::apply,
+                () -> layout.later(this::cancel),
+                null);
     }
 
     private AxiomPanel.@Nullable Status status() {
@@ -487,15 +560,21 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
         Palette to = current();
         if (to == null) return AxiomPanel.Status.of(tr("axiom.chromastudio.brush.choose"));
         readSwatches(to);
-        if (!anyInGame) return AxiomPanel.Status.of(tr(to.entries.isEmpty() ? "axiom.chromastudio.brush.no_entries" : "axiom.chromastudio.brush.empty"));
-        if (mode == Mode.SCATTER && scattered != null && scattered.blocks().isEmpty()) return AxiomPanel.Status.of(tr("axiom.chromastudio.brush.scatter_none"));
+        if (!anyInGame)
+            return AxiomPanel.Status.of(tr(
+                    to.entries.isEmpty() ? "axiom.chromastudio.brush.no_entries" : "axiom.chromastudio.brush.empty"));
+        if (mode == Mode.SCATTER && scattered != null && scattered.blocks().isEmpty())
+            return AxiomPanel.Status.of(tr("axiom.chromastudio.brush.scatter_none"));
         if (mode == Mode.RECOLOUR && fromGone()) return AxiomPanel.Status.of(tr("axiom.chromastudio.brush.from_gone"));
         Component why = wholeBuild() ? refused : stroke.refused();
         if (why == null && dropped && !wholeBuild()) why = AxiomChanges.refusal(QueuedChanges.Refusal.EDITOR);
-        if (why != null) return AxiomPanel.refusal(why, wholeBuild() ? "axiom.chromastudio.again.build" : "axiom.chromastudio.again.brush");
+        if (why != null)
+            return AxiomPanel.refusal(
+                    why, wholeBuild() ? "axiom.chromastudio.again.build" : "axiom.chromastudio.again.brush");
         if (said != null) return AxiomPanel.Status.of(said);
         int sent = wholeBuild() ? receipt : stroke.sent();
-        if (sent > 0 && (!wholeBuild() || picked == null)) return AxiomPanel.Status.receipt(AxiomTools.count("axiom.chromastudio.changed", sent, sent));
+        if (sent > 0 && (!wholeBuild() || picked == null))
+            return AxiomPanel.Status.receipt(AxiomTools.count("axiom.chromastudio.changed", sent, sent));
         if (!wholeBuild()) return null;
         if (picked == null) return AxiomPanel.Status.of(tr("axiom.chromastudio.brush.pick"));
         if (found == null) return null;
@@ -527,19 +606,27 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
     private void recolourOptions(List<Palette> all, boolean recolour) {
         ImGui.beginDisabled(!recolour);
         Palette chosen = from();
-        String shown = fromKey.equals(FROM_BUILD) ? tr("axiom.chromastudio.from.build") : fromKey.equals(FROM_ANY) ? tr("axiom.chromastudio.from.any")
-                : chosen == null ? tr("axiom.chromastudio.brush.from_choose") : fromLabels.get(all.indexOf(chosen));
+        String shown = fromKey.equals(FROM_BUILD)
+                ? tr("axiom.chromastudio.from.build")
+                : fromKey.equals(FROM_ANY)
+                        ? tr("axiom.chromastudio.from.any")
+                        : chosen == null
+                                ? tr("axiom.chromastudio.brush.from_choose")
+                                : fromLabels.get(all.indexOf(chosen));
         String fitted = AxiomPanel.fit(shown, AxiomPanel.comboWidth());
         if (ImGui.beginCombo(tr("axiom.chromastudio.from") + "##from", fitted)) {
-            if (ImGui.selectable(tr("axiom.chromastudio.from.build") + "##build", fromKey.equals(FROM_BUILD))) layout.later(() -> setFrom(FROM_BUILD));
-            if (ImGui.selectable(tr("axiom.chromastudio.from.any") + "##any", fromKey.equals(FROM_ANY))) layout.later(() -> setFrom(FROM_ANY));
+            if (ImGui.selectable(tr("axiom.chromastudio.from.build") + "##build", fromKey.equals(FROM_BUILD)))
+                layout.later(() -> setFrom(FROM_BUILD));
+            if (ImGui.selectable(tr("axiom.chromastudio.from.any") + "##any", fromKey.equals(FROM_ANY)))
+                layout.later(() -> setFrom(FROM_ANY));
             for (int i = 0; i < all.size(); i++) {
                 Palette p = all.get(i);
                 String key = keys.get(i);
-                if (ImGui.selectable(fromLabels.get(i) + "##from" + i, p == chosen)) layout.later(() -> {
-                    fromBound.choose(p, key);
-                    setFrom(key);
-                });
+                if (ImGui.selectable(fromLabels.get(i) + "##from" + i, p == chosen))
+                    layout.later(() -> {
+                        fromBound.choose(p, key);
+                        setFrom(key);
+                    });
             }
             ImGui.endCombo();
         }
@@ -549,7 +636,10 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
         for (Recolour.Mode m : Recolour.Mode.values()) {
             String label = tr("axiom.chromastudio.match." + m.name().toLowerCase(Locale.ROOT));
             if (m.ordinal() > 0) AxiomPanel.besideChoice(label);
-            if (AxiomPanel.radio(label, match == m, recolour,
+            if (AxiomPanel.radio(
+                    label,
+                    match == m,
+                    recolour,
                     tr(recolour ? "axiom.chromastudio.match.tip" : "axiom.chromastudio.from.na"))) {
                 layout.later(() -> {
                     match = m;
@@ -600,7 +690,8 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
             Color c = PaletteBlocks.colour(e);
             if (c == null) continue;
             String name = PaletteBlocks.name(e).getString();
-            out.add(new AxiomPanel.Swatch(c, e.weight() > 1 ? tr("axiom.chromastudio.brush.weight", name, e.weight()) : name));
+            out.add(new AxiomPanel.Swatch(
+                    c, e.weight() > 1 ? tr("axiom.chromastudio.brush.weight", name, e.weight()) : name));
         }
         swatches = out;
         scattered = version < 0 ? null : ScatterBlocks.of(p);
@@ -620,7 +711,9 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
         return selected != null ? selected : all.isEmpty() ? null : all.getFirst();
     }
 
-    private boolean fromGone() { return !fromKey.equals(FROM_BUILD) && !fromKey.equals(FROM_ANY) && from() == null; }
+    private boolean fromGone() {
+        return !fromKey.equals(FROM_BUILD) && !fromKey.equals(FROM_ANY) && from() == null;
+    }
 
     private @Nullable Palette from() {
         Palette bound = fromBound.find(fromKey, palettes(), keys);
@@ -635,7 +728,8 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
         private @Nullable String key;
         private @Nullable Palette palette;
 
-        @Nullable Palette find(String wanted, List<Palette> all, List<String> keys) {
+        @Nullable
+        Palette find(String wanted, List<Palette> all, List<String> keys) {
             if (!wanted.equals(key)) {
                 key = wanted;
                 int i = keys.indexOf(wanted);
@@ -656,14 +750,20 @@ final class PaletteBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
             palette = p;
         }
 
-        String key() { return Objects.requireNonNull(key); }
+        String key() {
+            return Objects.requireNonNull(key);
+        }
     }
 
     private static List<String> keys(List<Palette> all) {
         List<String> out = new ArrayList<>();
         for (Palette p : all) {
-            String preset = PaletteStore.get().presetId(p), file = PaletteStore.get().fileName(p);
-            out.add(preset != null ? "preset:" + preset : file != null ? "file:" + file + ":" + p.name : "own:" + p.name);
+            String preset = PaletteStore.get().presetId(p),
+                    file = PaletteStore.get().fileName(p);
+            out.add(
+                    preset != null
+                            ? "preset:" + preset
+                            : file != null ? "file:" + file + ":" + p.name : "own:" + p.name);
         }
         return out;
     }

@@ -13,7 +13,10 @@ public final class Arrangement {
     private final int[] cells;
 
     private Arrangement(int sizeX, int sizeY, int placed) {
-        this.sizeX = sizeX; this.sizeY = sizeY; this.sizeZ = 1; this.placed = placed;
+        this.sizeX = sizeX;
+        this.sizeY = sizeY;
+        this.sizeZ = 1;
+        this.placed = placed;
         cells = new int[sizeX * sizeY];
         Arrays.fill(cells, AIR);
     }
@@ -53,16 +56,25 @@ public final class Arrangement {
         }
     }
 
-    public int sizeX() { return sizeX; }
+    public int sizeX() {
+        return sizeX;
+    }
 
-    public int sizeY() { return sizeY; }
+    public int sizeY() {
+        return sizeY;
+    }
 
-    public int sizeZ() { return sizeZ; }
+    public int sizeZ() {
+        return sizeZ;
+    }
 
-    public int placed() { return placed; }
+    public int placed() {
+        return placed;
+    }
 
     public int at(int x, int y, int z) {
-        if (x < 0 || x >= sizeX || y < 0 || y >= sizeY || z != 0) throw new IndexOutOfBoundsException("(" + x + ", " + y + ", " + z + ")");
+        if (x < 0 || x >= sizeX || y < 0 || y >= sizeY || z != 0)
+            throw new IndexOutOfBoundsException("(" + x + ", " + y + ", " + z + ")");
         return cells[y * sizeX + x];
     }
 
@@ -112,7 +124,9 @@ public final class Arrangement {
         return ends.length - 1;
     }
 
-    private static int clamp(int size) { return Math.max(1, Math.min(MAX_SIZE, size)); }
+    private static int clamp(int size) {
+        return Math.max(1, Math.min(MAX_SIZE, size));
+    }
 
     private static double valueNoise(double x, double y, long seed) {
         long x0 = (long) Math.floor(x), y0 = (long) Math.floor(y);
@@ -122,9 +136,13 @@ public final class Arrangement {
         return lerp(bottom, top, fy);
     }
 
-    private static double smooth(double t) { return t * t * (3 - 2 * t); }
+    private static double smooth(double t) {
+        return t * t * (3 - 2 * t);
+    }
 
-    private static double lerp(double a, double b, double t) { return a + (b - a) * t; }
+    private static double lerp(double a, double b, double t) {
+        return a + (b - a) * t;
+    }
 
     private static double unit(long seed, long x, long y) {
         long z = seed + x * 0x9E3779B97F4A7C15L + y * 0xC2B2AE3D27D4EB4FL;

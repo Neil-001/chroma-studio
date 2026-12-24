@@ -7,9 +7,25 @@ public final class MaterialSets {
     private MaterialSets() {}
 
     private static final List<String> SUFFIXES = List.of(
-            "_planks", "_stripped_log", "_log", "_wood", "_stem", "_hyphae",
-            "_slab", "_stairs", "_wall_hanging_sign", "_hanging_sign", "_wall_sign", "_sign", "_wall",
-            "_fence_gate", "_fence", "_trapdoor", "_door", "_button", "_pressure_plate");
+            "_planks",
+            "_stripped_log",
+            "_log",
+            "_wood",
+            "_stem",
+            "_hyphae",
+            "_slab",
+            "_stairs",
+            "_wall_hanging_sign",
+            "_hanging_sign",
+            "_wall_sign",
+            "_sign",
+            "_wall",
+            "_fence_gate",
+            "_fence",
+            "_trapdoor",
+            "_door",
+            "_button",
+            "_pressure_plate");
 
     private static final Map<String, String> IRREGULAR = Map.ofEntries(
             Map.entry("quartz_block", "quartz"),
@@ -56,14 +72,18 @@ public final class MaterialSets {
         int colon = base.indexOf(':');
         String namespace = base.substring(0, colon + 1), path = base.substring(colon + 1);
         for (String variant : VARIANTS) {
-            if (path.startsWith(variant) && path.length() > variant.length()) return base(namespace + path.substring(variant.length()));
+            if (path.startsWith(variant) && path.length() > variant.length())
+                return base(namespace + path.substring(variant.length()));
         }
         return base;
     }
 
     static String name(String id) {
         String base = base(id);
-        String words = base.substring(base.indexOf(':') + 1).replace('_', ' ').replace('/', ' ').strip();
+        String words = base.substring(base.indexOf(':') + 1)
+                .replace('_', ' ')
+                .replace('/', ' ')
+                .strip();
         return words.isEmpty() ? words : Character.toUpperCase(words.charAt(0)) + words.substring(1);
     }
 }

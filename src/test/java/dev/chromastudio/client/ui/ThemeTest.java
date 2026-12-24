@@ -25,16 +25,30 @@ class ThemeTest {
 
     private static Map<String, Integer> surfaces() {
         Map<String, Integer> m = new LinkedHashMap<>();
-        m.put("WINDOW", Theme.WINDOW); m.put("WELL", Theme.WELL); m.put("PANEL", Theme.PANEL); m.put("BAR", Theme.BAR);
-        m.put("HOVER", Theme.HOVER); m.put("SELECTED", Theme.SELECTED); m.put("CHIP", Theme.CHIP); m.put("TOOL", Theme.TOOL);
-        m.put("TOOL_LIT", Theme.TOOL_LIT); m.put("CONTROL", Theme.CONTROL); m.put("CONTROL_HOVER", Theme.CONTROL_HOVER); m.put("DANGER", Theme.DANGER);
+        m.put("WINDOW", Theme.WINDOW);
+        m.put("WELL", Theme.WELL);
+        m.put("PANEL", Theme.PANEL);
+        m.put("BAR", Theme.BAR);
+        m.put("HOVER", Theme.HOVER);
+        m.put("SELECTED", Theme.SELECTED);
+        m.put("CHIP", Theme.CHIP);
+        m.put("TOOL", Theme.TOOL);
+        m.put("TOOL_LIT", Theme.TOOL_LIT);
+        m.put("CONTROL", Theme.CONTROL);
+        m.put("CONTROL_HOVER", Theme.CONTROL_HOVER);
+        m.put("DANGER", Theme.DANGER);
         return m;
     }
 
     private static Map<String, Integer> marks() {
         Map<String, Integer> m = new LinkedHashMap<>();
-        m.put("SOFT", Theme.SOFT); m.put("DIM", Theme.DIM); m.put("ACCENT", Theme.ACCENT); m.put("HIGHLIGHT", Theme.HIGHLIGHT);
-        m.put("GOOD", Theme.GOOD); m.put("FAIR", Theme.FAIR); m.put("BAD", Theme.BAD);
+        m.put("SOFT", Theme.SOFT);
+        m.put("DIM", Theme.DIM);
+        m.put("ACCENT", Theme.ACCENT);
+        m.put("HIGHLIGHT", Theme.HIGHLIGHT);
+        m.put("GOOD", Theme.GOOD);
+        m.put("FAIR", Theme.FAIR);
+        m.put("BAD", Theme.BAD);
         m.put("INFO", Theme.INFO);
         return m;
     }
@@ -42,8 +56,14 @@ class ThemeTest {
     private static Map<String, Integer> all() {
         Map<String, Integer> m = surfaces();
         m.putAll(marks());
-        m.put("TEXT", Theme.TEXT); m.put("STRONG", Theme.STRONG); m.put("BORDER", Theme.BORDER); m.put("GREYED", Theme.GREYED);
-        m.put("CHIP_GREYED", Theme.CHIP_GREYED); m.put("CHIP_OFF", Theme.CHIP_OFF); m.put("TOOL_OFF", Theme.TOOL_OFF); m.put("CONTROL_OFF", Theme.CONTROL_OFF);
+        m.put("TEXT", Theme.TEXT);
+        m.put("STRONG", Theme.STRONG);
+        m.put("BORDER", Theme.BORDER);
+        m.put("GREYED", Theme.GREYED);
+        m.put("CHIP_GREYED", Theme.CHIP_GREYED);
+        m.put("CHIP_OFF", Theme.CHIP_OFF);
+        m.put("TOOL_OFF", Theme.TOOL_OFF);
+        m.put("CONTROL_OFF", Theme.CONTROL_OFF);
         return m;
     }
 
@@ -72,7 +92,9 @@ class ThemeTest {
         Map<String, Integer> written = all();
         Theme.derive(Theme.DEFAULT_BASE, -1, false);
         all().forEach((name, worked) -> {
-            double step = Color.ofRgb(worked & 0xFFFFFF).oklab().distance(Color.ofRgb(written.get(name) & 0xFFFFFF).oklab());
+            double step = Color.ofRgb(worked & 0xFFFFFF)
+                    .oklab()
+                    .distance(Color.ofRgb(written.get(name) & 0xFFFFFF).oklab());
             assertTrue(step < 0.02, name + " is " + step + " from the written colour");
         });
     }
@@ -92,10 +114,27 @@ class ThemeTest {
     }
 
     private static void assertFaintTextReads(String theme) {
-        Map<String, Integer> soft = Map.of("WINDOW", Theme.WINDOW, "PANEL", Theme.PANEL, "CHIP", Theme.CHIP, "CONTROL", Theme.CONTROL);
-        soft.forEach((name, c) -> assertTrue(Theme.contrast(Theme.SOFT, c) >= Theme.MARK_CONTRAST, theme + " SOFT on " + name + ": " + Theme.contrast(Theme.SOFT, c)));
-        Map<String, Integer> dim = Map.of("WINDOW", Theme.WINDOW, "WELL", Theme.WELL, "PANEL", Theme.PANEL, "BAR", Theme.BAR, "HOVER", Theme.HOVER, "SELECTED", Theme.SELECTED);
-        dim.forEach((name, c) -> assertTrue(Theme.contrast(Theme.DIM, c) >= Theme.MARK_CONTRAST, theme + " DIM on " + name + ": " + Theme.contrast(Theme.DIM, c)));
+        Map<String, Integer> soft =
+                Map.of("WINDOW", Theme.WINDOW, "PANEL", Theme.PANEL, "CHIP", Theme.CHIP, "CONTROL", Theme.CONTROL);
+        soft.forEach((name, c) -> assertTrue(
+                Theme.contrast(Theme.SOFT, c) >= Theme.MARK_CONTRAST,
+                theme + " SOFT on " + name + ": " + Theme.contrast(Theme.SOFT, c)));
+        Map<String, Integer> dim = Map.of(
+                "WINDOW",
+                Theme.WINDOW,
+                "WELL",
+                Theme.WELL,
+                "PANEL",
+                Theme.PANEL,
+                "BAR",
+                Theme.BAR,
+                "HOVER",
+                Theme.HOVER,
+                "SELECTED",
+                Theme.SELECTED);
+        dim.forEach((name, c) -> assertTrue(
+                Theme.contrast(Theme.DIM, c) >= Theme.MARK_CONTRAST,
+                theme + " DIM on " + name + ": " + Theme.contrast(Theme.DIM, c)));
     }
 
     @Test
@@ -103,14 +142,21 @@ class ThemeTest {
         for (ThemeChoice theme : ThemeChoice.values()) {
             use(theme);
             assertTrue(Theme.contrast(Theme.TEXT, Theme.WINDOW) >= Theme.TEXT_CONTRAST, theme + " text on the window");
-            surfaces().forEach((name, c) -> assertTrue(Theme.contrast(Theme.TEXT, c) >= Theme.MARK_CONTRAST,
-                    theme + " text on " + name + ": " + Theme.contrast(Theme.TEXT, c)));
-            marks().forEach((name, c) -> assertTrue(Theme.contrast(c, Theme.WINDOW) >= Theme.MARK_CONTRAST,
+            surfaces()
+                    .forEach((name, c) -> assertTrue(
+                            Theme.contrast(Theme.TEXT, c) >= Theme.MARK_CONTRAST,
+                            theme + " text on " + name + ": " + Theme.contrast(Theme.TEXT, c)));
+            marks().forEach((name, c) -> assertTrue(
+                    Theme.contrast(c, Theme.WINDOW) >= Theme.MARK_CONTRAST,
                     theme + " " + name + " on the window: " + Theme.contrast(c, Theme.WINDOW)));
             assertFaintTextReads(theme.toString());
             assertTrue(Theme.contrast(Theme.ON_LIT, Theme.LIT_HOVER) >= Theme.MARK_CONTRAST);
-            assertTrue(Theme.contrast(Theme.GREYED, Theme.WINDOW) >= 1.8, theme + " greyed text: " + Theme.contrast(Theme.GREYED, Theme.WINDOW));
-            assertTrue(Theme.contrast(Theme.BORDER, Theme.WINDOW) >= 1.5, theme + " border: " + Theme.contrast(Theme.BORDER, Theme.WINDOW));
+            assertTrue(
+                    Theme.contrast(Theme.GREYED, Theme.WINDOW) >= 1.8,
+                    theme + " greyed text: " + Theme.contrast(Theme.GREYED, Theme.WINDOW));
+            assertTrue(
+                    Theme.contrast(Theme.BORDER, Theme.WINDOW) >= 1.5,
+                    theme + " border: " + Theme.contrast(Theme.BORDER, Theme.WINDOW));
         }
     }
 
@@ -126,9 +172,14 @@ class ThemeTest {
             double text = Theme.contrast(Theme.TEXT, Theme.WINDOW);
             worst = Math.min(worst, text);
             assertTrue(text >= Theme.MARK_CONTRAST, "text" + on + ": " + text);
-            surfaces().forEach((name, c) -> assertTrue(Theme.contrast(Theme.TEXT, c) >= Theme.MARK_CONTRAST, "text on " + name + on + ": " + Theme.contrast(Theme.TEXT, c)));
+            surfaces()
+                    .forEach((name, c) -> assertTrue(
+                            Theme.contrast(Theme.TEXT, c) >= Theme.MARK_CONTRAST,
+                            "text on " + name + on + ": " + Theme.contrast(Theme.TEXT, c)));
             assertFaintTextReads(ModSettings.customColour);
-            marks().forEach((name, c) -> assertTrue(Theme.contrast(c, Theme.WINDOW) >= Theme.MARK_CONTRAST, name + on + ": " + Theme.contrast(c, Theme.WINDOW)));
+            marks().forEach((name, c) -> assertTrue(
+                    Theme.contrast(c, Theme.WINDOW) >= Theme.MARK_CONTRAST,
+                    name + on + ": " + Theme.contrast(c, Theme.WINDOW)));
         }
         assertTrue(worst < 5, "the sweep reaches the middling colours");
     }

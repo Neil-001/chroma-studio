@@ -53,7 +53,11 @@ public final class ModSettings {
     public static int viewingDistance = 24;
     public static boolean filterFullCube = false, filterSolid = false, filterOpaque = false, filterSurvival = false;
     public static String filterKind = "FULL";
-    public static boolean leaveFalls = true, leaveChanges = true, leaveReacts = true, leaveGaps = false, leaveMixed = false;
+    public static boolean leaveFalls = true,
+            leaveChanges = true,
+            leaveReacts = true,
+            leaveGaps = false,
+            leaveMixed = false;
     public static boolean showDeltaE = true;
 
     public static boolean technicalBlocks = false;
@@ -81,7 +85,11 @@ public final class ModSettings {
     public static boolean exportGap = false;
 
     public static TooltipMode tooltipMode = TooltipMode.SHIFT;
-    public static boolean tooltipSwatch = true, tooltipHex = true, tooltipKind = true, tooltipBadge = true, tooltipDeltaE = true;
+    public static boolean tooltipSwatch = true,
+            tooltipHex = true,
+            tooltipKind = true,
+            tooltipBadge = true,
+            tooltipDeltaE = true;
     public static int readoutSeconds = 4;
     public static ShadeScrollMode shadeScroll = ShadeScrollMode.SHADES;
     public static int shadeStep = 7;
@@ -93,8 +101,18 @@ public final class ModSettings {
     public static boolean brushWholeBuild = false;
 
     public static final Map<String, List<String>> GROUPS = new LinkedHashMap<>();
-    public static final List<String> MEMORY = List.of("windowX", "windowY", "windowW", "windowH", "fullscreen",
-            "brushPalette", "brushMode", "brushFrom", "brushMatch", "brushRadius", "brushWholeBuild");
+    public static final List<String> MEMORY = List.of(
+            "windowX",
+            "windowY",
+            "windowW",
+            "windowH",
+            "fullscreen",
+            "brushPalette",
+            "brushMode",
+            "brushFrom",
+            "brushMatch",
+            "brushRadius",
+            "brushWholeBuild");
 
     private static final Map<String, Field> FIELDS = new LinkedHashMap<>();
     private static final Map<String, Object> DEFAULTS = new HashMap<>();
@@ -103,18 +121,86 @@ public final class ModSettings {
     private static final Map<String, Pattern> SHAPES = new HashMap<>();
 
     static {
-        GROUPS.put("window", List.of("windowX", "windowY", "windowW", "windowH", "fullscreen", "rememberWindow", "startTab", "pinOpacity",
-                "titleButtons", "gearPlace", "theme", "customColour", "colourFormat"));
-        GROUPS.put("matching", List.of("defaultFace", "shading", "metric", "resultCount", "viewingDistance",
-                "filterKind", "filterFullCube", "filterSolid", "filterOpaque", "filterSurvival",
-                "leaveFalls", "leaveChanges", "leaveReacts", "leaveGaps", "leaveMixed", "showDeltaE"));
-        GROUPS.put("index", List.of("technicalBlocks", "statesSeparately", "statesCap", "animatedAveraging", "cacheFolder", "rebuildOnReload"));
+        GROUPS.put(
+                "window",
+                List.of(
+                        "windowX",
+                        "windowY",
+                        "windowW",
+                        "windowH",
+                        "fullscreen",
+                        "rememberWindow",
+                        "startTab",
+                        "pinOpacity",
+                        "titleButtons",
+                        "gearPlace",
+                        "theme",
+                        "customColour",
+                        "colourFormat"));
+        GROUPS.put(
+                "matching",
+                List.of(
+                        "defaultFace",
+                        "shading",
+                        "metric",
+                        "resultCount",
+                        "viewingDistance",
+                        "filterKind",
+                        "filterFullCube",
+                        "filterSolid",
+                        "filterOpaque",
+                        "filterSurvival",
+                        "leaveFalls",
+                        "leaveChanges",
+                        "leaveReacts",
+                        "leaveGaps",
+                        "leaveMixed",
+                        "showDeltaE"));
+        GROUPS.put(
+                "index",
+                List.of(
+                        "technicalBlocks",
+                        "statesSeparately",
+                        "statesCap",
+                        "animatedAveraging",
+                        "cacheFolder",
+                        "rebuildOnReload"));
         GROUPS.put("biome", List.of("biomeMode", "biome"));
         GROUPS.put("gradient", List.of("gradientSteps", "easing", "hueArc", "gradientFit"));
-        GROUPS.put("palettes", List.of("generateCount", "captureCount", "hotbarOverflowMode", "dioramaPerspective", "exportFolder", "defaultLayout", "patchSize", "exportGap"));
-        GROUPS.put("tooltips", List.of("tooltipMode", "tooltipSwatch", "tooltipHex", "tooltipKind", "tooltipBadge", "tooltipDeltaE", "readoutSeconds", "shadeScroll", "shadeStep"));
-        GROUPS.put("integrations", List.of("litematicaPlacement", "hotbarAxiom", "brushPalette", "brushMode", "brushFrom", "brushMatch",
-                "brushRadius", "brushWholeBuild"));
+        GROUPS.put(
+                "palettes",
+                List.of(
+                        "generateCount",
+                        "captureCount",
+                        "hotbarOverflowMode",
+                        "dioramaPerspective",
+                        "exportFolder",
+                        "defaultLayout",
+                        "patchSize",
+                        "exportGap"));
+        GROUPS.put(
+                "tooltips",
+                List.of(
+                        "tooltipMode",
+                        "tooltipSwatch",
+                        "tooltipHex",
+                        "tooltipKind",
+                        "tooltipBadge",
+                        "tooltipDeltaE",
+                        "readoutSeconds",
+                        "shadeScroll",
+                        "shadeStep"));
+        GROUPS.put(
+                "integrations",
+                List.of(
+                        "litematicaPlacement",
+                        "hotbarAxiom",
+                        "brushPalette",
+                        "brushMode",
+                        "brushFrom",
+                        "brushMatch",
+                        "brushRadius",
+                        "brushWholeBuild"));
 
         limit("windowX", CENTRED, WINDOW_MAX);
         limit("windowY", CENTRED, WINDOW_MAX);
@@ -132,7 +218,10 @@ public final class ModSettings {
         limit("shadeStep", 2, 20);
         limit("brushRadius", 0, BRUSH_MAX_RADIUS);
 
-        NAMES.put("filterKind", Stream.concat(Stream.of(ALL_KINDS), Arrays.stream(Kind.values()).map(Kind::name)).toList());
+        NAMES.put(
+                "filterKind",
+                Stream.concat(Stream.of(ALL_KINDS), Arrays.stream(Kind.values()).map(Kind::name))
+                        .toList());
         NAMES.put("metric", List.of("OKLAB", "CIEDE2000", "CIE76", "SRGB", "MAP_COLOR"));
         NAMES.put("easing", List.of("LINEAR", "SMOOTH", "EASE_IN", "EASE_OUT"));
         NAMES.put("hueArc", List.of("SHORTEST", "LONGEST"));
@@ -155,12 +244,15 @@ public final class ModSettings {
                 FIELDS.put(name, f);
                 DEFAULTS.put(name, get(name));
                 boolean number = f.getType() == int.class || f.getType() == double.class;
-                if (number != LIMITS.containsKey(name)) throw new IllegalStateException(name + (number ? " has no limits" : " isn't a number"));
+                if (number != LIMITS.containsKey(name))
+                    throw new IllegalStateException(name + (number ? " has no limits" : " isn't a number"));
             }
         if (!declared.isEmpty()) throw new IllegalStateException("Settings in no group: " + declared.keySet());
     }
 
-    private static void limit(String name, double min, double max) { LIMITS.put(name, new double[] {min, max}); }
+    private static void limit(String name, double min, double max) {
+        LIMITS.put(name, new double[] {min, max});
+    }
 
     private static Field field(String name) {
         Field f = FIELDS.get(name);
@@ -199,10 +291,21 @@ public final class ModSettings {
         return true;
     }
 
-    public static Class<?> type(String name) { return field(name).getType(); }
-    public static double min(String name) { return LIMITS.get(name)[0]; }
-    public static double max(String name) { return LIMITS.get(name)[1]; }
-    public static List<String> names(String name) { return NAMES.get(name); }
+    public static Class<?> type(String name) {
+        return field(name).getType();
+    }
+
+    public static double min(String name) {
+        return LIMITS.get(name)[0];
+    }
+
+    public static double max(String name) {
+        return LIMITS.get(name)[1];
+    }
+
+    public static List<String> names(String name) {
+        return NAMES.get(name);
+    }
 
     public static boolean allows(String name, String text) {
         if (text.length() > TEXT_MAX) return false;
@@ -212,11 +315,17 @@ public final class ModSettings {
         return shape == null || shape.matcher(text).matches();
     }
 
-    public static void reset() { FIELDS.keySet().forEach(ModSettings::resetOne); }
+    public static void reset() {
+        FIELDS.keySet().forEach(ModSettings::resetOne);
+    }
 
-    public static void reset(String group) { GROUPS.get(group).forEach(ModSettings::resetOne); }
+    public static void reset(String group) {
+        GROUPS.get(group).forEach(ModSettings::resetOne);
+    }
 
-    private static void resetOne(String name) { put(name, DEFAULTS.get(name)); }
+    private static void resetOne(String name) {
+        put(name, DEFAULTS.get(name));
+    }
 
     private static void put(String name, Object value) {
         try {
@@ -232,33 +341,51 @@ public final class ModSettings {
         return values;
     }
 
-    public static boolean isDefault(String name) { return get(name).equals(DEFAULTS.get(name)); }
+    public static boolean isDefault(String name) {
+        return get(name).equals(DEFAULTS.get(name));
+    }
 
-    public static void restore(Map<String, Object> snapshot) { FIELDS.keySet().forEach(name -> put(name, snapshot.get(name))); }
+    public static void restore(Map<String, Object> snapshot) {
+        FIELDS.keySet().forEach(name -> put(name, snapshot.get(name)));
+    }
 
-    public static void restore(String group, Map<String, Object> snapshot) { GROUPS.get(group).forEach(name -> put(name, snapshot.get(name))); }
+    public static void restore(String group, Map<String, Object> snapshot) {
+        GROUPS.get(group).forEach(name -> put(name, snapshot.get(name)));
+    }
 
-    public static boolean changedSince(Map<String, Object> snapshot) { return FIELDS.keySet().stream().anyMatch(name -> !get(name).equals(snapshot.get(name))); }
+    public static boolean changedSince(Map<String, Object> snapshot) {
+        return FIELDS.keySet().stream().anyMatch(name -> !get(name).equals(snapshot.get(name)));
+    }
 
     public static boolean changedSince(String group, Map<String, Object> snapshot) {
         return GROUPS.get(group).stream().anyMatch(name -> !get(name).equals(snapshot.get(name)));
     }
 
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+    private static final Gson GSON =
+            new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
-    private static Path file() { return ChromaStudioClient.platform.configDir().resolve("chromastudio").resolve("settings.json"); }
+    private static Path file() {
+        return ChromaStudioClient.platform.configDir().resolve("chromastudio").resolve("settings.json");
+    }
 
-    public static void load() { load(file()); }
-    public static void save() { save(file()); }
+    public static void load() {
+        load(file());
+    }
+
+    public static void save() {
+        save(file());
+    }
 
     public static void load(Path file) {
         reset();
         if (!Files.isRegularFile(file)) return;
         try {
             if (!read(Files.readString(file)))
-                ChromaStudioClient.LOGGER.warn("Couldn't understand {}, so the settings are back to their defaults", file.getFileName());
+                ChromaStudioClient.LOGGER.warn(
+                        "Couldn't understand {}, so the settings are back to their defaults", file.getFileName());
         } catch (IOException e) {
-            ChromaStudioClient.LOGGER.warn("Couldn't read {}, so the settings are back to their defaults", file.getFileName(), e);
+            ChromaStudioClient.LOGGER.warn(
+                    "Couldn't read {}, so the settings are back to their defaults", file.getFileName(), e);
         }
     }
 
@@ -297,16 +424,25 @@ public final class ModSettings {
             } else if (type == int.class || type == double.class) {
                 if (!p.isNumber()) continue;
                 double v;
-                try { v = p.getAsDouble(); } catch (NumberFormatException ignored) { continue; }
+                try {
+                    v = p.getAsDouble();
+                } catch (NumberFormatException ignored) {
+                    continue;
+                }
                 if (v >= min(name) && v <= max(name) && (type == double.class || v == Math.rint(v))) set(name, v);
             } else if (p.isString()) {
                 if (type == String.class) set(name, p.getAsString());
-                else for (Object c : type.getEnumConstants()) if (((Enum<?>) c).name().equals(p.getAsString())) set(name, c);
+                else
+                    for (Object c : type.getEnumConstants())
+                        if (((Enum<?>) c).name().equals(p.getAsString())) set(name, c);
             }
         }
         if (!o.has("hotbarOverflowMode") && o.get("hotbarOverflow") instanceof JsonPrimitive old && old.isBoolean())
             hotbarOverflowMode = old.getAsBoolean() ? OverflowMode.ALWAYS : OverflowMode.NEVER;
-        if (!o.has("gradientFit") && o.get("spreadMatching") instanceof JsonPrimitive old && old.isBoolean() && old.getAsBoolean()) gradientFit = "TEXTURE";
+        if (!o.has("gradientFit")
+                && o.get("spreadMatching") instanceof JsonPrimitive old
+                && old.isBoolean()
+                && old.getAsBoolean()) gradientFit = "TEXTURE";
         return true;
     }
 

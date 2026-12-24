@@ -6,7 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
 class FlowTest {
-    private static Flow.Spot at(int x, int row) { return new Flow.Spot(x, row); }
+    private static Flow.Spot at(int x, int row) {
+        return new Flow.Spot(x, row);
+    }
 
     @Test
     void controlsThatFitStayOnOneRowAsBefore() {
@@ -29,7 +31,8 @@ class FlowTest {
 
     @Test
     void oneWiderThanTheRoomStillGetsARowOfItsOwn() {
-        assertArrayEquals(new Flow.Spot[] {at(0, 0), at(0, 1), at(0, 2)}, Flow.place(new int[] {10, 150, 10}, 0, 100, 2));
+        assertArrayEquals(
+                new Flow.Spot[] {at(0, 0), at(0, 1), at(0, 2)}, Flow.place(new int[] {10, 150, 10}, 0, 100, 2));
         assertEquals(1, Flow.rows(Flow.place(new int[0], 0, 100, 2)));
     }
 }

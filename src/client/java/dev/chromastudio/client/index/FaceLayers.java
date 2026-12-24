@@ -26,12 +26,18 @@ final class FaceLayers {
     }
 
     String key() {
-        return layers.stream().map(l -> l.tintIndex < 0 ? l.sprite : l.sprite + "#" + l.tintIndex).collect(Collectors.joining("+"));
+        return layers.stream()
+                .map(l -> l.tintIndex < 0 ? l.sprite : l.sprite + "#" + l.tintIndex)
+                .collect(Collectors.joining("+"));
     }
 
-    boolean tinted() { return tinted; }
+    boolean tinted() {
+        return tinted;
+    }
 
-    boolean animated() { return untinted.animated; }
+    boolean animated() {
+        return untinted.animated;
+    }
 
     int firstTint(TintContext tint, BlockState state) {
         for (Layer l : layers) if (l.source != null) return tint.colour(l.source, state);
@@ -40,7 +46,9 @@ final class FaceLayers {
 
     Sampled sample(BlockState state, TintContext tint) {
         if (!tinted) return untinted;
-        List<Integer> colours = layers.stream().map(l -> l.source == null ? TintContext.NO_TINT : tint.colour(l.source, state)).toList();
+        List<Integer> colours = layers.stream()
+                .map(l -> l.source == null ? TintContext.NO_TINT : tint.colour(l.source, state))
+                .toList();
         if (colours.stream().allMatch(c -> c == TintContext.NO_TINT)) return untinted;
         Sampled s = byTint.get(colours);
         if (s == null) {
@@ -66,7 +74,8 @@ final class FaceLayers {
                 int p = frame.rgb()[i];
                 double a = frame.alpha()[i];
                 if (a == 0) continue;
-                double r = channel(p >> 16 & 0xFF, tint >> 16 & 0xFF, tint), g = channel(p >> 8 & 0xFF, tint >> 8 & 0xFF, tint),
+                double r = channel(p >> 16 & 0xFF, tint >> 16 & 0xFF, tint),
+                        g = channel(p >> 8 & 0xFF, tint >> 8 & 0xFF, tint),
                         b = channel(p & 0xFF, tint & 0xFF, tint);
                 double[] cell = cells[i];
                 if (stacked) {

@@ -20,18 +20,32 @@ record FoundBuild(long[] blocks, boolean capped, Palette kinds) {
         BuildSearch.Found found = blocks(level, start);
         if (found.blocks().length == 0) return null;
         Map<Block, Integer> counts = new LinkedHashMap<>();
-        for (long p : found.blocks()) counts.merge(level.getBlockState(pos.set(BuildSearch.x(p), BuildSearch.y(p), BuildSearch.z(p))).getBlock(), 1, Integer::sum);
+        for (long p : found.blocks())
+            counts.merge(
+                    level.getBlockState(pos.set(BuildSearch.x(p), BuildSearch.y(p), BuildSearch.z(p)))
+                            .getBlock(),
+                    1,
+                    Integer::sum);
         Palette kinds = new Palette("build");
-        counts.forEach((block, n) -> kinds.entries.add(PaletteBlocks.of(block.defaultBlockState()).withWeight(n)));
+        counts.forEach((block, n) ->
+                kinds.entries.add(PaletteBlocks.of(block.defaultBlockState()).withWeight(n)));
         return new FoundBuild(found.blocks(), found.capped(), kinds);
     }
 
     static BuildSearch.Found blocks(BlockGetter level, BlockPos start) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        return BuildSearch.from(start.getX(), start.getY(), start.getZ(), (x, y, z) -> member(level, pos.set(x, y, z), level.getBlockState(pos)), CAP);
+        return BuildSearch.from(
+                start.getX(),
+                start.getY(),
+                start.getZ(),
+                (x, y, z) -> member(level, pos.set(x, y, z), level.getBlockState(pos)),
+                CAP);
     }
 
     static boolean member(BlockGetter level, BlockPos pos, BlockState s) {
-        return !s.isAir() && !(s.getBlock() instanceof LiquidBlock) && !RecolourPlan.ground(s) && !s.getCollisionShape(level, pos).isEmpty();
+        return !s.isAir()
+                && !(s.getBlock() instanceof LiquidBlock)
+                && !RecolourPlan.ground(s)
+                && !s.getCollisionShape(level, pos).isEmpty();
     }
 }

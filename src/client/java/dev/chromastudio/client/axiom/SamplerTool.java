@@ -40,7 +40,10 @@ final class SamplerTool implements WorldRender.Tool {
     private static final int LEAST_ROWS = 3;
     private static final float OUT_ALPHA = 0.5f;
 
-    private enum Mode { BRUSH, BUILD }
+    private enum Mode {
+        BRUSH,
+        BUILD
+    }
 
     private record Kind(String id, int count, boolean in) {}
 
@@ -80,7 +83,9 @@ final class SamplerTool implements WorldRender.Tool {
     }
 
     @Override
-    public String name() { return tr("axiom.chromastudio.sampler"); }
+    public String name() {
+        return tr("axiom.chromastudio.sampler");
+    }
 
     @Override
     public void reset() {
@@ -110,20 +115,33 @@ final class SamplerTool implements WorldRender.Tool {
         if (hit == null || hit.getType() != HitResult.Type.BLOCK) return false;
         BlockPos at = hit.getBlockPos();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        BuildSearch.Found found = BuildSearch.from(at.getX(), at.getY(), at.getZ(), (x, y, z) -> SampleKind.member(level.getBlockState(pos.set(x, y, z))), FoundBuild.CAP);
+        BuildSearch.Found found = BuildSearch.from(
+                at.getX(),
+                at.getY(),
+                at.getZ(),
+                (x, y, z) -> SampleKind.member(level.getBlockState(pos.set(x, y, z))),
+                FoundBuild.CAP);
         counted = 0;
         for (long p : found.blocks()) add(level, pos, BuildSearch.x(p), BuildSearch.y(p), BuildSearch.z(p));
-        report(found.blocks().length == 0 ? Component.translatable("axiom.chromastudio.not_build")
-                : found.capped() ? Component.translatable("axiom.chromastudio.capped", FoundBuild.CAP).append(" ").append(Component.translatable("axiom.chromastudio.sampler.capped"))
-                : added(counted));
+        report(
+                found.blocks().length == 0
+                        ? Component.translatable("axiom.chromastudio.not_build")
+                        : found.capped()
+                                ? Component.translatable("axiom.chromastudio.capped", FoundBuild.CAP)
+                                        .append(" ")
+                                        .append(Component.translatable("axiom.chromastudio.sampler.capped"))
+                                : added(counted));
         return true;
     }
 
     private static Component added(int added) {
-        return Component.translatable(added == 1 ? "axiom.chromastudio.sampler.added.one" : "axiom.chromastudio.sampler.added", added);
+        return Component.translatable(
+                added == 1 ? "axiom.chromastudio.sampler.added.one" : "axiom.chromastudio.sampler.added", added);
     }
 
-    private void report(Component result) { said = said == null ? result : said.copy().append(" ").append(result); }
+    private void report(Component result) {
+        said = said == null ? result : said.copy().append(" ").append(result);
+    }
 
     @Override
     public void render(WorldRender rc) {
@@ -224,12 +242,19 @@ final class SamplerTool implements WorldRender.Tool {
 
     private void options() {
         boolean brush = mode == Mode.BRUSH;
-        if (AxiomPanel.radio(tr("axiom.chromastudio.sampler.brush"), brush, true, "")) layout.later(() -> mode = Mode.BRUSH);
+        if (AxiomPanel.radio(tr("axiom.chromastudio.sampler.brush"), brush, true, ""))
+            layout.later(() -> mode = Mode.BRUSH);
         AxiomPanel.besideChoice(tr("axiom.chromastudio.whole_build"));
-        if (AxiomPanel.radio(tr("axiom.chromastudio.whole_build"), !brush, true, tr("axiom.chromastudio.sampler.build.tip"))) layout.later(() -> mode = Mode.BUILD);
+        if (AxiomPanel.radio(
+                tr("axiom.chromastudio.whole_build"), !brush, true, tr("axiom.chromastudio.sampler.build.tip")))
+            layout.later(() -> mode = Mode.BUILD);
         AxiomPanel.radius(radius, brush, brush ? "" : tr("axiom.chromastudio.radius.whole"));
-        if (AxiomPanel.checkbox(tr("axiom.chromastudio.sampler.ground"), ground && brush, brush,
-                tr(brush ? "axiom.chromastudio.sampler.ground.tip" : "axiom.chromastudio.sampler.ground.build"))) layout.later(() -> ground = !ground);
+        if (AxiomPanel.checkbox(
+                tr("axiom.chromastudio.sampler.ground"),
+                ground && brush,
+                brush,
+                tr(brush ? "axiom.chromastudio.sampler.ground.tip" : "axiom.chromastudio.sampler.ground.build")))
+            layout.later(() -> ground = !ground);
         AxiomPanel.note(tr(brush ? "axiom.chromastudio.sampler.how.brush" : "axiom.chromastudio.sampler.how.build"));
         AxiomPanel.tip(tr("axiom.chromastudio.sampler.how.tip"));
         if (sample.isEmpty()) {
@@ -238,10 +263,15 @@ final class SamplerTool implements WorldRender.Tool {
         }
         int total = sample.total(), kinds = sample.rows().size();
         ImGui.alignTextToFramePadding();
-        AxiomPanel.text(total == 1 ? tr("axiom.chromastudio.sampler.total.one")
-                : kinds == 1 ? tr("axiom.chromastudio.sampler.total.one_kind", total) : tr("axiom.chromastudio.sampler.total", total, kinds));
+        AxiomPanel.text(
+                total == 1
+                        ? tr("axiom.chromastudio.sampler.total.one")
+                        : kinds == 1
+                                ? tr("axiom.chromastudio.sampler.total.one_kind", total)
+                                : tr("axiom.chromastudio.sampler.total", total, kinds));
         AxiomPanel.besideButton(tr("axiom.chromastudio.sampler.clear"));
-        if (AxiomPanel.button(tr("axiom.chromastudio.sampler.clear"), true, tr("axiom.chromastudio.sampler.clear.tip"))) {
+        if (AxiomPanel.button(
+                tr("axiom.chromastudio.sampler.clear"), true, tr("axiom.chromastudio.sampler.clear.tip"))) {
             layout.later(() -> {
                 cleared = sample;
                 clearedSavedAs = savedAs;
@@ -281,10 +311,11 @@ final class SamplerTool implements WorldRender.Tool {
         out.sort(Comparator.comparingInt(Kind::count).reversed().thenComparing(Kind::id));
         if (pather == null) shownOrder.clear();
         for (Kind k : out) if (!shownOrder.contains(k.id())) shownOrder.add(k.id());
-        if (pather != null) out.sort(Comparator.comparingInt(k -> {
-            int i = shownOrder.indexOf(k.id());
-            return i < 0 ? Integer.MAX_VALUE : i;
-        }));
+        if (pather != null)
+            out.sort(Comparator.comparingInt(k -> {
+                int i = shownOrder.indexOf(k.id());
+                return i < 0 ? Integer.MAX_VALUE : i;
+            }));
         return out;
     }
 
@@ -297,7 +328,9 @@ final class SamplerTool implements WorldRender.Tool {
         Palette saved = savedAs != null && PaletteStore.get().own().contains(savedAs) ? savedAs : null;
         AxiomPanel.status(status(saved));
         String label = tr("axiom.chromastudio.sampler.name");
-        float field = ImGui.getContentRegionAvailX() - ImGui.calcTextSizeX(label) - ImGui.getStyle().getItemInnerSpacingX();
+        float field = ImGui.getContentRegionAvailX()
+                - ImGui.calcTextSizeX(label)
+                - ImGui.getStyle().getItemInnerSpacingX();
         if (field >= ImGui.getFontSize() * 6) {
             ImGui.setNextItemWidth(field);
             ImGui.inputText(label, name);
@@ -306,12 +339,22 @@ final class SamplerTool implements WorldRender.Tool {
             ImGui.setNextItemWidth(-1);
             ImGui.inputText("##" + label, name);
         }
-        if (AxiomPanel.button(tr(saved == null ? "axiom.chromastudio.sampler.save" : "axiom.chromastudio.sampler.saved.button"), !empty && saved == null, tr(empty ? "axiom.chromastudio.sampler.save.empty"
-                : saved != null ? "axiom.chromastudio.sampler.save.done" : "axiom.chromastudio.sampler.save.tip"))) {
+        if (AxiomPanel.button(
+                tr(saved == null ? "axiom.chromastudio.sampler.save" : "axiom.chromastudio.sampler.saved.button"),
+                !empty && saved == null,
+                tr(
+                        empty
+                                ? "axiom.chromastudio.sampler.save.empty"
+                                : saved != null
+                                        ? "axiom.chromastudio.sampler.save.done"
+                                        : "axiom.chromastudio.sampler.save.tip"))) {
             layout.later(this::save);
         }
         AxiomPanel.besideButton(tr("axiom.chromastudio.sampler.open"));
-        if (AxiomPanel.button(tr("axiom.chromastudio.sampler.open"), !empty, tr(empty ? "axiom.chromastudio.sampler.save.empty" : "axiom.chromastudio.sampler.open.tip"))) {
+        if (AxiomPanel.button(
+                tr("axiom.chromastudio.sampler.open"),
+                !empty,
+                tr(empty ? "axiom.chromastudio.sampler.save.empty" : "axiom.chromastudio.sampler.open.tip"))) {
             layout.later(() -> {
                 if (savedAs == null || !PaletteStore.get().own().contains(savedAs)) {
                     if (!save()) return;
@@ -333,9 +376,15 @@ final class SamplerTool implements WorldRender.Tool {
     private void table(List<Kind> rows, int total) {
         float row = ImGui.getFrameHeightWithSpacing(), pad = ImGui.getStyle().getWindowPaddingY() * 2;
         float height = layout.grow(rows.size() * row + pad, Math.min(rows.size(), LEAST_ROWS) * row + pad);
-        float countWidth = ImGui.calcTextSizeX(Integer.toString(rows.stream().mapToInt(Kind::count).max().orElse(0)));
+        float countWidth = ImGui.calcTextSizeX(
+                Integer.toString(rows.stream().mapToInt(Kind::count).max().orElse(0)));
         float shareWidth = ImGui.calcTextSizeX(tr("axiom.chromastudio.sampler.share", "100"));
-        if (ImGui.beginTable("##sample", 5, ImGuiTableFlags.ScrollY | ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.BordersOuter, 0, height)) {
+        if (ImGui.beginTable(
+                "##sample",
+                5,
+                ImGuiTableFlags.ScrollY | ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.BordersOuter,
+                0,
+                height)) {
             try {
                 ImGui.tableSetupColumn("##in", ImGuiTableColumnFlags.WidthFixed, (float) ImGui.getFontSize());
                 ImGui.tableSetupColumn("##swatch", ImGuiTableColumnFlags.WidthFixed, (float) ImGui.getFontSize());
@@ -402,7 +451,8 @@ final class SamplerTool implements WorldRender.Tool {
 
     private static boolean right(String text) {
         ImGui.alignTextToFramePadding();
-        ImGui.setCursorPosX(ImGui.getCursorPosX() + Math.max(0, ImGui.getContentRegionAvailX() - ImGui.calcTextSizeX(text)));
+        ImGui.setCursorPosX(
+                ImGui.getCursorPosX() + Math.max(0, ImGui.getContentRegionAvailX() - ImGui.calcTextSizeX(text)));
         ImGui.pushStyleColor(ImGuiCol.Text, ImGui.getColorU32(ImGuiCol.TextDisabled));
         AxiomPanel.text(text);
         ImGui.popStyleColor();
@@ -414,7 +464,9 @@ final class SamplerTool implements WorldRender.Tool {
         return percent == 0 ? "<1" : Long.toString(percent);
     }
 
-    private static String shown(String id) { return PaletteBlocks.name(new PaletteEntry(id, "")).getString(); }
+    private static String shown(String id) {
+        return PaletteBlocks.name(new PaletteEntry(id, "")).getString();
+    }
 
     private void changed() {
         quiet = true;
@@ -427,7 +479,8 @@ final class SamplerTool implements WorldRender.Tool {
 
     private boolean save() {
         String asked = name.get().strip();
-        Optional<Palette> made = PaletteStore.get().createSaved(asked.isEmpty() ? tr("axiom.chromastudio.sampler.default_name") : asked, sample.entries());
+        Optional<Palette> made = PaletteStore.get()
+                .createSaved(asked.isEmpty() ? tr("axiom.chromastudio.sampler.default_name") : asked, sample.entries());
         if (made.isEmpty()) {
             said = Component.translatable("axiom.chromastudio.sampler.save.failed");
             return false;

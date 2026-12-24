@@ -27,25 +27,40 @@ final class AxiomCommand {
         ChromaCommand.SUBCOMMANDS.add(new ChromaCommand.Subcommand() {
             @Override
             public <S> void attach(LiteralArgumentBuilder<S> root) {
-                LiteralArgumentBuilder<S> axiom = LiteralArgumentBuilder.<S>literal("axiom").executes(ignored -> usage(USAGE));
+                LiteralArgumentBuilder<S> axiom =
+                        LiteralArgumentBuilder.<S>literal("axiom").executes(ignored -> usage(USAGE));
                 axiom.then(LiteralArgumentBuilder.<S>literal("block").executes(ignored -> block()));
-                axiom.then(LiteralArgumentBuilder.<S>literal("recolour").executes(ignored -> usage(List.of("recolour")))
+                axiom.then(LiteralArgumentBuilder.<S>literal("recolour")
+                        .executes(ignored -> usage(List.of("recolour")))
                         .then(RequiredArgumentBuilder.<S, String>argument("palette", StringArgumentType.greedyString())
-                                .executes(ctx -> copy(() -> AxiomScripts.recolour(palette(ctx, "palette"), null, Recolour.Mode.SHADING)))));
-                axiom.then(LiteralArgumentBuilder.<S>literal("remap").executes(ignored -> usage(List.of("remap")))
+                                .executes(ctx -> copy(() ->
+                                        AxiomScripts.recolour(palette(ctx, "palette"), null, Recolour.Mode.SHADING)))));
+                axiom.then(LiteralArgumentBuilder.<S>literal("remap")
+                        .executes(ignored -> usage(List.of("remap")))
                         .then(RequiredArgumentBuilder.<S, String>argument("from", StringArgumentType.string())
-                                .then(RequiredArgumentBuilder.<S, String>argument("to", StringArgumentType.greedyString())
-                                        .executes(ctx -> copy(() -> AxiomScripts.recolour(palette(ctx, "to"), palette(ctx, "from"), Recolour.Mode.SHADING))))));
-                axiom.then(LiteralArgumentBuilder.<S>literal("scatter").executes(ignored -> usage(List.of("scatter")))
+                                .then(RequiredArgumentBuilder.<S, String>argument(
+                                                "to", StringArgumentType.greedyString())
+                                        .executes(ctx -> copy(() -> AxiomScripts.recolour(
+                                                palette(ctx, "to"), palette(ctx, "from"), Recolour.Mode.SHADING))))));
+                axiom.then(LiteralArgumentBuilder.<S>literal("scatter")
+                        .executes(ignored -> usage(List.of("scatter")))
                         .then(RequiredArgumentBuilder.<S, String>argument("palette", StringArgumentType.greedyString())
                                 .executes(ctx -> copy(() -> AxiomScripts.scatter(palette(ctx, "palette"))))));
-                LiteralArgumentBuilder<S> gradient = LiteralArgumentBuilder.<S>literal("gradient").executes(ignored -> usage(List.of("gradient")));
+                LiteralArgumentBuilder<S> gradient =
+                        LiteralArgumentBuilder.<S>literal("gradient").executes(ignored -> usage(List.of("gradient")));
                 for (AxiomScript.Axis axis : AxiomScript.Axis.values()) {
-                    gradient.then(LiteralArgumentBuilder.<S>literal(axis.name().toLowerCase(Locale.ROOT)).executes(ignored -> usage(List.of("gradient")))
-                            .then(RequiredArgumentBuilder.<S, String>argument("gradient", StringArgumentType.greedyString())
+                    gradient.then(LiteralArgumentBuilder.<S>literal(axis.name().toLowerCase(Locale.ROOT))
+                            .executes(ignored -> usage(List.of("gradient")))
+                            .then(RequiredArgumentBuilder.<S, String>argument(
+                                            "gradient", StringArgumentType.greedyString())
                                     .executes(ctx -> copy(() -> {
                                         StoredGradient g = savedGradient(ctx);
-                                        return AxiomScripts.gradient(g.name(), g.blocks().stream().map(StoredGradient.Step::block).toList(), axis);
+                                        return AxiomScripts.gradient(
+                                                g.name(),
+                                                g.blocks().stream()
+                                                        .map(StoredGradient.Step::block)
+                                                        .toList(),
+                                                axis);
                                     }))));
                 }
                 root.then(axiom.then(gradient));
@@ -82,8 +97,10 @@ final class AxiomCommand {
     }
 
     private static Component copied(Script script) {
-        MutableComponent said = AxiomNames.text("axiom.chromastudio.copied").append("\n").append(script.scope());
-        if (script.warning() != null) said.append("\n").append(script.warning()).append("\n").append(script.nextStep());
+        MutableComponent said =
+                AxiomNames.text("axiom.chromastudio.copied").append("\n").append(script.scope());
+        if (script.warning() != null)
+            said.append("\n").append(script.warning()).append("\n").append(script.nextStep());
         return said;
     }
 
@@ -101,7 +118,8 @@ final class AxiomCommand {
 
     private static <S> Palette palette(CommandContext<S> ctx, String argument) throws Refused {
         String name = StringArgumentType.getString(ctx, argument).strip();
-        for (Palette p : PaletteStore.get().all()) if (name.equalsIgnoreCase(PaletteStore.get().shownName(p)) || name.equalsIgnoreCase(p.name)) return p;
+        for (Palette p : PaletteStore.get().all())
+            if (name.equalsIgnoreCase(PaletteStore.get().shownName(p)) || name.equalsIgnoreCase(p.name)) return p;
         throw new Refused(Component.translatable("command.chromastudio.axiom.no_palette", name));
     }
 

@@ -47,7 +47,8 @@ public final class Tooltips {
             return false;
         } catch (RuntimeException e) {
             if (!UNREADABLE.add(block)) return false;
-            ChromaStudioClient.LOGGER.warn("Couldn't add the colour to the tooltip of {}", BuiltInRegistries.BLOCK.getKey(block), e);
+            ChromaStudioClient.LOGGER.warn(
+                    "Couldn't add the colour to the tooltip of {}", BuiltInRegistries.BLOCK.getKey(block), e);
             return true;
         }
     }
@@ -68,16 +69,24 @@ public final class Tooltips {
         if (ModSettings.tooltipHex) first.append(Component.literal(colour.hex()).withColor(GREY));
         if (ModSettings.tooltipSwatch || ModSettings.tooltipHex) out.add(first);
 
-        Component kind = Component.translatable("kind.chromastudio." + entry.kind().name().toLowerCase(Locale.ROOT));
-        Component badge = Component.translatable("badge.chromastudio." + stats.badge().name().toLowerCase(Locale.ROOT));
-        if (ModSettings.tooltipKind && ModSettings.tooltipBadge) out.add(Component.translatable("tooltip.chromastudio.kind_badge", kind, badge).withColor(GREY));
+        Component kind = Component.translatable(
+                "kind.chromastudio." + entry.kind().name().toLowerCase(Locale.ROOT));
+        Component badge = Component.translatable(
+                "badge.chromastudio." + stats.badge().name().toLowerCase(Locale.ROOT));
+        if (ModSettings.tooltipKind && ModSettings.tooltipBadge)
+            out.add(Component.translatable("tooltip.chromastudio.kind_badge", kind, badge)
+                    .withColor(GREY));
         else if (ModSettings.tooltipKind) out.add(kind.copy().withColor(GREY));
         else if (ModSettings.tooltipBadge) out.add(badge.copy().withColor(GREY));
 
         if (ModSettings.tooltipDeltaE) {
             double d = target.distribution(scale).emd(stats.distribution(scale), metric);
             String shown = String.format(Locale.ROOT, metric.justNoticeable() < 1 ? "%.3f" : "%.1f", d);
-            out.add(Component.translatable("tooltip.chromastudio.delta_e", shown, Component.literal(MatchState.colour().hex()).withColor(MatchState.colour().rgb()))
+            out.add(Component.translatable(
+                            "tooltip.chromastudio.delta_e",
+                            shown,
+                            Component.literal(MatchState.colour().hex())
+                                    .withColor(MatchState.colour().rgb()))
                     .withColor(GREY));
         }
         return out;

@@ -28,7 +28,10 @@ final class AxiomInternals<T> {
                 handles = lookup.find();
             } catch (Throwable t) {
                 broken = true;
-                ChromaStudioClient.LOGGER.warn("Axiom is loaded, but {} aren't as this version of Chroma Studio knows them, so they aren't used", what, t);
+                ChromaStudioClient.LOGGER.warn(
+                        "Axiom is loaded, but {} aren't as this version of Chroma Studio knows them, so they aren't used",
+                        what,
+                        t);
             }
         }
         return broken ? Optional.of(reason) : Optional.empty();
