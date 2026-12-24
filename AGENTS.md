@@ -9,7 +9,7 @@ Use JDK 25 and run `./gradlew build` after every change. Javac warnings fail the
 - Add `-Dchroma.timing=true` to `./gradlew :fabric:test` for timing tests. Run `GameIndexTest` when changing what the index lists or how it reads models. Inspect real models with `/chroma debug <block id>`.
 - To try JEI or REI in a dev client, pass `-Pviewer=jei` or `-Pviewer=rei` and the newer loader API version from `.github/workflows/build.yml`. For a virtual display, unset `WAYLAND_DISPLAY` and set `SDL_VIDEODRIVER=x11`.
 - Error Prone runs in every compile, and its findings fail the build. The root `build.gradle` lists the checks that are off. Fix a new finding instead of adding its check to that list.
-- `./gradlew checkstyle` checks the source rules in seconds. `.claude/hooks/check.sh` runs it and compiles both loaders when an agent finishes with changed sources.
+- `./gradlew checkstyle` checks the source rules in seconds. `.claude/hooks/check.sh` runs it and compiles both loaders when an agent finishes with uncommitted source changes.
 - Keep `disableRecompilation` on in `neoforge/build.gradle`. Decompiling Minecraft starts a 4 GB JVM that stalls an 8 GB machine, and the build doesn't use the sources.
 - Test new core logic. Check the source of reference values before changing them. Verify visual fixes preserve other behaviour, for example by comparing pixels.
 
@@ -44,4 +44,4 @@ Develop on `main` for the newest Minecraft version. Port applicable changes to e
 3. After merge, run `gh workflow run release.yml --ref main -f dry_run=true` and check the jars and notes in the summary. Use `-f branches=26.2/stable` for one stable line or `-f branches=all` for all. Publish with the same branches and omit `dry_run`.
 4. Run `listing.yml` for description, gallery or icon changes. Update CurseForge by hand using `listing/README.md`.
 
-`.github/workflows/actions.lock` pins every action to a commit. After changing which actions a workflow uses, run `gh actions-lock --no-narrow` or GitHub refuses the run. Keep shared release files in sync with Curve Generator. If a CurseForge upload or its marker fails, check the files page before retrying. To upload the same version again, delete its `curseforge-<version>` artifact first.
+`.github/workflows/actions.lock` pins every action to a commit. After changing which actions a workflow uses, run `gh actions-lock --no-narrow` or GitHub refuses the run. `gh extension install github/gh-actions-lock` adds the command. Keep shared release files in sync with Curve Generator. If a CurseForge upload or its marker fails, check the files page before retrying. To upload the same version again, delete its `curseforge-<version>` artifact first.

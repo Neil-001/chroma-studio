@@ -2,7 +2,7 @@
 cd "$CLAUDE_PROJECT_DIR" || exit 0
 grep -Eq '"stop_hook_active": *true' && exit 0
 [ -n "$(git status --porcelain -- '*.java' '*.gradle' config)" ] || exit 0
-if ! output=$(./gradlew --quiet checkstyle :fabric:compileClientJava :neoforge:compileJava 2>&1); then
+if ! output=$(./gradlew --quiet --continue checkstyle :fabric:compileClientJava :neoforge:compileJava 2>&1); then
 	printf '%s\n' "$output" | head -n 60 >&2
 	exit 2
 fi

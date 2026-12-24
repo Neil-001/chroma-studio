@@ -38,7 +38,7 @@
   <module name="RegexpSingleline">
     <property name="id" value="NoGradleComments"/>
     <property name="fileExtensions" value="gradle"/>
-    <property name="format" value="^\s*(//|/?\*)|\s//\s"/>
+    <property name="format" value="^\s*(//|/?\*)|\s(//|/\*)"/>
     <property name="message" value="No comments. Make the build script say it, or add a note to AGENTS.md."/>
   </module>
   <module name="TreeWalker">
