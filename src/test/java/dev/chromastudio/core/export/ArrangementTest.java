@@ -13,21 +13,23 @@ import org.junit.jupiter.api.Test;
 class ArrangementTest {
     private static final List<Layout> DIORAMAS = List.of(Layout.NOISE_CLUSTERS, Layout.HEIGHT_GRADIENT, Layout.DITHER);
 
-    private static List<Integer> ones(int n) { return Collections.nCopies(n, 1); }
+    private static List<Integer> ones(int n) {
+        return Collections.nCopies(n, 1);
+    }
 
-    private static LayoutOptions options(Layout layout, boolean gap) { return new LayoutOptions(layout, 3, 3, 16, gap, 7); }
+    private static LayoutOptions options(Layout layout, boolean gap) {
+        return new LayoutOptions(layout, 3, 3, 16, gap, 7);
+    }
 
     private static int[] counts(Arrangement a, int entries) {
         int[] counts = new int[entries + 1];
-        for (int y = 0; y < a.sizeY(); y++)
-            for (int x = 0; x < a.sizeX(); x++) counts[a.at(x, y, 0) + 1]++;
+        for (int y = 0; y < a.sizeY(); y++) for (int x = 0; x < a.sizeX(); x++) counts[a.at(x, y, 0) + 1]++;
         return counts;
     }
 
     private static List<Integer> cells(Arrangement a) {
         List<Integer> out = new ArrayList<>();
-        for (int y = 0; y < a.sizeY(); y++)
-            for (int x = 0; x < a.sizeX(); x++) out.add(a.at(x, y, 0));
+        for (int y = 0; y < a.sizeY(); y++) for (int x = 0; x < a.sizeX(); x++) out.add(a.at(x, y, 0));
         return out;
     }
 
@@ -49,8 +51,7 @@ class ArrangementTest {
     void aWallIsOneColumnPerEntry() {
         Arrangement a = Arrangement.of(ones(5), new LayoutOptions(Layout.WALL, 4, 3, 16, false, 0));
         assertEquals(List.of(5, 4, 1), List.of(a.sizeX(), a.sizeY(), a.sizeZ()));
-        for (int y = 0; y < 4; y++)
-            for (int x = 0; x < 5; x++) assertEquals(x, a.at(x, y, 0));
+        for (int y = 0; y < 4; y++) for (int x = 0; x < 5; x++) assertEquals(x, a.at(x, y, 0));
 
         Arrangement gapped = Arrangement.of(ones(5), new LayoutOptions(Layout.WALL, 4, 3, 16, true, 0));
         assertEquals(9, gapped.sizeX());
@@ -67,8 +68,12 @@ class ArrangementTest {
                 int entry = (2 - y / 3) * 3 + x / 3;
                 assertEquals(entry < 7 ? entry : -1, a.at(x, y, 0), x + ", " + y);
             }
-        assertEquals(List.of(4, 4), sizeOf(Arrangement.of(ones(4), new LayoutOptions(Layout.PATCH_GRID, 3, 2, 16, false, 0))));
-        assertEquals(List.of(5, 5), sizeOf(Arrangement.of(ones(1), new LayoutOptions(Layout.PATCH_GRID, 3, 5, 16, false, 0))));
+        assertEquals(
+                List.of(4, 4),
+                sizeOf(Arrangement.of(ones(4), new LayoutOptions(Layout.PATCH_GRID, 3, 2, 16, false, 0))));
+        assertEquals(
+                List.of(5, 5),
+                sizeOf(Arrangement.of(ones(1), new LayoutOptions(Layout.PATCH_GRID, 3, 5, 16, false, 0))));
     }
 
     @Test
@@ -104,7 +109,8 @@ class ArrangementTest {
                 Arrangement a = Arrangement.of(ones(11), options(layout, gap));
                 assertEquals(11, a.placed());
                 int[] counts = counts(a, 11);
-                for (int entry = 0; entry < 11; entry++) assertTrue(counts[entry + 1] > 0, layout + " has entry " + entry);
+                for (int entry = 0; entry < 11; entry++)
+                    assertTrue(counts[entry + 1] > 0, layout + " has entry " + entry);
             }
     }
 
@@ -141,7 +147,8 @@ class ArrangementTest {
     void noiseClustersClumpWhereDitherDoesNot() {
         LayoutOptions noise = new LayoutOptions(Layout.NOISE_CLUSTERS, 48, 3, 48, false, 2);
         LayoutOptions dither = new LayoutOptions(Layout.DITHER, 48, 3, 48, false, 2);
-        double clustered = sameAsNeighbour(Arrangement.of(ones(4), noise)), scattered = sameAsNeighbour(Arrangement.of(ones(4), dither));
+        double clustered = sameAsNeighbour(Arrangement.of(ones(4), noise)),
+                scattered = sameAsNeighbour(Arrangement.of(ones(4), dither));
         assertTrue(clustered > 0.7, "noise: " + clustered);
         assertTrue(scattered < 0.35, "dither: " + scattered);
     }
@@ -158,8 +165,14 @@ class ArrangementTest {
         for (Layout layout : DIORAMAS) {
             List<Integer> weights = List.of(2, 1, 1, 3);
             List<Integer> first = cells(Arrangement.of(weights, new LayoutOptions(layout, 16, 3, 24, false, 42)));
-            assertEquals(first, cells(Arrangement.of(weights, new LayoutOptions(layout, 16, 3, 24, false, 42))), layout.name());
-            assertNotEquals(first, cells(Arrangement.of(weights, new LayoutOptions(layout, 16, 3, 24, false, 43))), layout.name());
+            assertEquals(
+                    first,
+                    cells(Arrangement.of(weights, new LayoutOptions(layout, 16, 3, 24, false, 42))),
+                    layout.name());
+            assertNotEquals(
+                    first,
+                    cells(Arrangement.of(weights, new LayoutOptions(layout, 16, 3, 24, false, 43))),
+                    layout.name());
         }
     }
 
@@ -194,5 +207,7 @@ class ArrangementTest {
         assertThrows(IndexOutOfBoundsException.class, () -> a.at(0, 0, 1));
     }
 
-    private static List<Integer> sizeOf(Arrangement a) { return List.of(a.sizeX(), a.sizeY()); }
+    private static List<Integer> sizeOf(Arrangement a) {
+        return List.of(a.sizeX(), a.sizeY());
+    }
 }

@@ -1,6 +1,7 @@
 plugins {
 	id 'base'
 	id 'checkstyle'
+	id 'com.diffplug.spotless' version '8.12.0'
 	id 'net.ltgt.errorprone' version '5.2.0' apply false
 }
 
@@ -10,6 +11,13 @@ repositories {
 
 checkstyle {
 	toolVersion = checkstyle_version
+}
+
+spotless {
+	java {
+		target 'src/**/*.java', '*/src/**/*.java'
+		palantirJavaFormat(palantir_format_version)
+	}
 }
 
 tasks.register('checkstyle', Checkstyle) {

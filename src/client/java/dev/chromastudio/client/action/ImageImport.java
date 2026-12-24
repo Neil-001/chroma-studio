@@ -19,7 +19,9 @@ public final class ImageImport {
 
     public record Sample(int width, int height, int[] argb, int thumbW, int thumbH, int[] thumb) {}
 
-    public static void choose(Consumer<Path> picked, Runnable failed) { FileDialog.choose("Images", "png;jpg;jpeg;gif;bmp", picked, failed); }
+    public static void choose(Consumer<Path> picked, Runnable failed) {
+        FileDialog.choose("Images", "png;jpg;jpeg;gif;bmp", picked, failed);
+    }
 
     public static Sample read(Path file, int thumbW, int thumbH) throws IOException {
         if (!Files.isRegularFile(file)) throw new NoSuchFileException(file.toString());
@@ -37,9 +39,13 @@ public final class ImageImport {
         double fit = Math.min(1, Math.min((double) maxW / w, (double) maxH / h));
         int tw = Math.max(1, (int) Math.round(w * fit)), th = Math.max(1, (int) Math.round(h * fit));
         int[] thumb = new int[tw * th];
-        for (int y = 0; y < th; y++) for (int x = 0; x < tw; x++) thumb[y * tw + x] = image.getRGB((int) ((x + 0.5) * w / tw), (int) ((y + 0.5) * h / th));
+        for (int y = 0; y < th; y++)
+            for (int x = 0; x < tw; x++)
+                thumb[y * tw + x] = image.getRGB((int) ((x + 0.5) * w / tw), (int) ((y + 0.5) * h / th));
         return new Sample(w, h, argb, tw, th, thumb);
     }
 
-    public static List<Color> colours(Sample sample, int count) { return Kmeans.cluster(sample.argb(), count, ALPHA_CUTOFF); }
+    public static List<Color> colours(Sample sample, int count) {
+        return Kmeans.cluster(sample.argb(), count, ALPHA_CUTOFF);
+    }
 }

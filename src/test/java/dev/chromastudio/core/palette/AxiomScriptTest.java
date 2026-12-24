@@ -30,13 +30,18 @@ class AxiomScriptTest {
 
     private static final List<AxiomScript.Remap> ROWS = List.of(
             new AxiomScript.Remap("minecraft:oak_planks", new PaletteEntry("minecraft:stone_bricks", ""), List.of()),
-            new AxiomScript.Remap("minecraft:oak_stairs", new PaletteEntry("minecraft:stone_brick_stairs", ""), List.of("facing", "half", "shape", "waterlogged")),
-            new AxiomScript.Remap("create:andesite_casing", new PaletteEntry("minecraft:oak_log", "axis=y"), List.of("axis")));
+            new AxiomScript.Remap(
+                    "minecraft:oak_stairs",
+                    new PaletteEntry("minecraft:stone_brick_stairs", ""),
+                    List.of("facing", "half", "shape", "waterlogged")),
+            new AxiomScript.Remap(
+                    "create:andesite_casing", new PaletteEntry("minecraft:oak_log", "axis=y"), List.of("axis")));
 
     @Test
     void recolourWritesEachTargetOnceAndEachRowAsAPair() {
         List<AxiomScript.Remap> rows = new ArrayList<>(ROWS);
-        rows.add(new AxiomScript.Remap("minecraft:birch_planks", new PaletteEntry("minecraft:stone_bricks", ""), List.of()));
+        rows.add(new AxiomScript.Remap(
+                "minecraft:birch_planks", new PaletteEntry("minecraft:stone_bricks", ""), List.of()));
         String script = AxiomScript.recolour("Sandstone", rows);
         assertTrue(script.startsWith("-- Chroma Studio: Sandstone\n"), script);
         assertTrue(script.contains("if chroma_rows == nil then\n"), script);
@@ -47,15 +52,21 @@ class AxiomScriptTest {
                 \t\t{block("minecraft", "oak_log", "axis=y"), "axis"},
                 \t}
                 """), script);
-        assertTrue(script.contains("\tlocal data = [[\noak_planks=1 oak_stairs=2 create:andesite_casing=3 birch_planks=1\n]]\n"), script);
-        assertTrue(script.contains("local row = chroma_rows[getBlock(x, y, z)]\nif row == nil then return nil end\n"), script);
+        assertTrue(
+                script.contains(
+                        "\tlocal data = [[\noak_planks=1 oak_stairs=2 create:andesite_casing=3 birch_planks=1\n]]\n"),
+                script);
+        assertTrue(
+                script.contains("local row = chroma_rows[getBlock(x, y, z)]\nif row == nil then return nil end\n"),
+                script);
         assertFalse(script.contains("$"), script);
     }
 
     @Test
     void longDataWrapsIntoLines() {
         List<AxiomScript.Remap> rows = new ArrayList<>();
-        for (int i = 0; i < 200; i++) rows.add(new AxiomScript.Remap("minecraft:block_" + i, new PaletteEntry("minecraft:stone", ""), List.of()));
+        for (int i = 0; i < 200; i++)
+            rows.add(new AxiomScript.Remap("minecraft:block_" + i, new PaletteEntry("minecraft:stone", ""), List.of()));
         String script = AxiomScript.recolour("Many", rows);
         String data = script.substring(script.indexOf("[[\n") + 3, script.indexOf("\n]]"));
         assertEquals(200, data.split("\\s+").length);
@@ -64,54 +75,99 @@ class AxiomScriptTest {
 
     @Test
     void scatterWeighsItsPicks() {
-        String script = AxiomScript.scatter(palette("Mix", new PaletteEntry("minecraft:stone", "", 3), new PaletteEntry("minecraft:oak_log", "axis=x", 1)), NONE);
-        assertTrue(script.contains("\tput(blocks.stone, 3)\n\tput(block(\"minecraft\", \"oak_log\", \"axis=x\"), 1)\n"), script);
-        assertFalse(AxiomScript.scatter(palette("Plain", new PaletteEntry("minecraft:stone", "")), NONE).contains("local function block"));
+        String script = AxiomScript.scatter(
+                palette(
+                        "Mix",
+                        new PaletteEntry("minecraft:stone", "", 3),
+                        new PaletteEntry("minecraft:oak_log", "axis=x", 1)),
+                NONE);
+        assertTrue(
+                script.contains("\tput(blocks.stone, 3)\n\tput(block(\"minecraft\", \"oak_log\", \"axis=x\"), 1)\n"),
+                script);
+        assertFalse(AxiomScript.scatter(palette("Plain", new PaletteEntry("minecraft:stone", "")), NONE)
+                .contains("local function block"));
         assertTrue(script.contains("local roll = math.random() * chroma_total\n"), script);
         assertEquals(List.of("$boolean(Paint air, true)$"), controls(script));
-        assertTrue(script.contains("if chroma_skipped[b] or half == \"upper\" or half == \"lower\" or getBlockProperty(here, \"waterlogged\") == \"true\" then return nil end\n"), script);
-        String kept = AxiomScript.scatter(palette("Mix", new PaletteEntry("minecraft:stone", "", 1)),
+        assertTrue(
+                script.contains(
+                        "if chroma_skipped[b] or half == \"upper\" or half == \"lower\" or getBlockProperty(here, \"waterlogged\") == \"true\" then return nil end\n"),
+                script);
+        String kept = AxiomScript.scatter(
+                palette("Mix", new PaletteEntry("minecraft:stone", "", 1)),
                 new AxiomScript.Kept(List.of("conditional"), List.of("minecraft:chest", "minecraft:barrel")));
-        assertTrue(kept.contains("for k in string.gmatch(\"chest barrel\", \"%S+\") do chroma_skipped[blocks[k] or false] = true end\n"), kept);
-        assertTrue(kept.contains("for p in string.gmatch(\"conditional\", \"%S+\") do if getBlockProperty(b, p) then return nil end end\n"), kept);
+        assertTrue(
+                kept.contains(
+                        "for k in string.gmatch(\"chest barrel\", \"%S+\") do chroma_skipped[blocks[k] or false] = true end\n"),
+                kept);
+        assertTrue(
+                kept.contains(
+                        "for p in string.gmatch(\"conditional\", \"%S+\") do if getBlockProperty(b, p) then return nil end end\n"),
+                kept);
     }
 
     @Test
     void aGradientAlongYHasBothEndsAsControls() {
-        List<PaletteEntry> steps = List.of(new PaletteEntry("minecraft:white_wool", ""), new PaletteEntry("minecraft:black_wool", ""));
+        List<PaletteEntry> steps =
+                List.of(new PaletteEntry("minecraft:white_wool", ""), new PaletteEntry("minecraft:black_wool", ""));
         String script = AxiomScript.gradient("Grey", steps, AxiomScript.Axis.Y, 70, 8, NONE);
-        assertEquals(List.of("$int(Bottom, 70, -64, 319)$", "$int(Top, 77, -64, 319)$", "$float(Blend, 0.5, 0.0, 2.0)$", "$boolean(Paint air, false)$"), controls(script));
-        assertTrue(script.contains("local t = ((y - first) * (span < 0 and -1 or 1) + 0.5) / (math.abs(span) + 1)\n"), script);
-        assertTrue(AxiomScript.gradient("Grey", steps, AxiomScript.Axis.Y, 70, -8, NONE).contains("$int(Bottom, 63, -64, 319)$"));
+        assertEquals(
+                List.of(
+                        "$int(Bottom, 70, -64, 319)$",
+                        "$int(Top, 77, -64, 319)$",
+                        "$float(Blend, 0.5, 0.0, 2.0)$",
+                        "$boolean(Paint air, false)$"),
+                controls(script));
+        assertTrue(
+                script.contains("local t = ((y - first) * (span < 0 and -1 or 1) + 0.5) / (math.abs(span) + 1)\n"),
+                script);
+        assertTrue(AxiomScript.gradient("Grey", steps, AxiomScript.Axis.Y, 70, -8, NONE)
+                .contains("$int(Bottom, 63, -64, 319)$"));
     }
 
     @Test
     void aGradientLeavesWhatTheGradientToolLeaves() {
-        List<PaletteEntry> steps = List.of(new PaletteEntry("minecraft:white_wool", ""), new PaletteEntry("minecraft:black_wool", ""));
+        List<PaletteEntry> steps =
+                List.of(new PaletteEntry("minecraft:white_wool", ""), new PaletteEntry("minecraft:black_wool", ""));
         String script = AxiomScript.gradient("Grey", steps, AxiomScript.Axis.Y, 70, 8, NONE);
         assertTrue(script.contains("not isSolid(b)"), script);
-        assertTrue(script.contains("for p in string.gmatch(\"waterlogged facing half orientation mode rotation level\", \"%S+\") do if getBlockProperty(b, p)"), script);
+        assertTrue(
+                script.contains(
+                        "for p in string.gmatch(\"waterlogged facing half orientation mode rotation level\", \"%S+\") do if getBlockProperty(b, p)"),
+                script);
         assertTrue(AxiomScript.counted(script) < AxiomScript.SERVER_LIMIT, AxiomScript.counted(script) + "");
-        String kept = AxiomScript.gradient("Grey", steps, AxiomScript.Axis.Y, 70, 8,
+        String kept = AxiomScript.gradient(
+                "Grey",
+                steps,
+                AxiomScript.Axis.Y,
+                70,
+                8,
                 new AxiomScript.Kept(List.of("hatch"), List.of("minecraft:jukebox", "mod:vault")));
         assertTrue(kept.contains("\"waterlogged facing half orientation mode rotation level hatch\""), kept);
-        assertTrue(kept.contains("for k in string.gmatch(\"jukebox\", \"%S+\") do chroma_kept[blocks[k] or false] = true end\n")
-                && kept.contains("chroma_kept[block(\"mod\", \"vault\") or false] = true\n") && kept.contains("chroma_kept[b] or"), kept);
+        assertTrue(
+                kept.contains(
+                                "for k in string.gmatch(\"jukebox\", \"%S+\") do chroma_kept[blocks[k] or false] = true end\n")
+                        && kept.contains("chroma_kept[block(\"mod\", \"vault\") or false] = true\n")
+                        && kept.contains("chroma_kept[b] or"),
+                kept);
         assertTrue(script.contains("blocks.white_wool or false,") && !script.contains("local function block"), script);
         assertTrue(kept.contains("local function block"), kept);
     }
 
     @Test
     void aGradientAlongXStartsWhereItWasMade() {
-        List<PaletteEntry> steps = List.of(new PaletteEntry("minecraft:white_wool", ""), new PaletteEntry("minecraft:black_wool", ""));
+        List<PaletteEntry> steps =
+                List.of(new PaletteEntry("minecraft:white_wool", ""), new PaletteEntry("minecraft:black_wool", ""));
         String script = AxiomScript.gradient("Grey", steps, AxiomScript.Axis.X, -1200, -300, NONE);
-        assertTrue(script.contains("local first = -1200\nlocal last = first + $int(Length, -300, -300, 300)$\n"), script);
+        assertTrue(
+                script.contains("local first = -1200\nlocal last = first + $int(Length, -300, -300, 300)$\n"), script);
         assertTrue(script.contains("local t = ((x - first)"), script);
     }
 
     @Test
     void namesCannotAddControlsOrEndTheComment() {
-        String script = AxiomScript.scatter(palette("Evil $int(Tries, 64, 0, 256)$\nreturn blocks.tnt", new PaletteEntry("minecraft:stone", "")), NONE);
+        String script = AxiomScript.scatter(
+                palette("Evil $int(Tries, 64, 0, 256)$\nreturn blocks.tnt", new PaletteEntry("minecraft:stone", "")),
+                NONE);
         assertTrue(script.startsWith("-- Chroma Studio: Evil  int(Tries, 64, 0, 256) return blocks.tnt\n"), script);
         assertEquals(List.of("$boolean(Paint air, true)$"), controls(script));
         assertEquals("Untitled", AxiomScript.safe("  \n "));
@@ -131,7 +187,8 @@ class AxiomScriptTest {
         assertEquals(0, AxiomScript.counted("local function end return \n\t "));
         assertEquals("x=1".length(), AxiomScript.counted("local x = 1"));
         assertEquals("blmath.flo".length(), AxiomScript.counted("blend math.floor"));
-        assertTrue(AxiomScript.counted(AxiomScript.scatter(palette("P", new PaletteEntry("minecraft:stone", "")), NONE)) < AxiomScript.SERVER_LIMIT);
+        assertTrue(AxiomScript.counted(AxiomScript.scatter(palette("P", new PaletteEntry("minecraft:stone", "")), NONE))
+                < AxiomScript.SERVER_LIMIT);
         assertTrue(AxiomScript.counted(AxiomScript.recolour("P", ROWS)) > 300);
     }
 
@@ -140,8 +197,11 @@ class AxiomScriptTest {
         assertThrows(IllegalArgumentException.class, () -> AxiomScript.recolour("P", List.of()));
         assertThrows(IllegalArgumentException.class, () -> AxiomScript.scatter(palette("P"), NONE));
         List<PaletteEntry> one = List.of(new PaletteEntry("minecraft:stone", ""));
-        assertThrows(IllegalArgumentException.class, () -> AxiomScript.gradient("G", one, AxiomScript.Axis.Y, 0, 4, NONE));
-        List<PaletteEntry> two = List.of(new PaletteEntry("minecraft:stone", ""), new PaletteEntry("minecraft:dirt", ""));
-        assertThrows(IllegalArgumentException.class, () -> AxiomScript.gradient("G", two, AxiomScript.Axis.Y, 0, 0, NONE));
+        assertThrows(
+                IllegalArgumentException.class, () -> AxiomScript.gradient("G", one, AxiomScript.Axis.Y, 0, 4, NONE));
+        List<PaletteEntry> two =
+                List.of(new PaletteEntry("minecraft:stone", ""), new PaletteEntry("minecraft:dirt", ""));
+        assertThrows(
+                IllegalArgumentException.class, () -> AxiomScript.gradient("G", two, AxiomScript.Axis.Y, 0, 0, NONE));
     }
 }

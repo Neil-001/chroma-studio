@@ -27,7 +27,9 @@ class PaletteStoreTest {
     @TempDir
     Path dir;
 
-    private static final List<PaletteEntry> STONES = List.of(new PaletteEntry("minecraft:stone", ""), new PaletteEntry("minecraft:andesite", "", 3),
+    private static final List<PaletteEntry> STONES = List.of(
+            new PaletteEntry("minecraft:stone", ""),
+            new PaletteEntry("minecraft:andesite", "", 3),
             new PaletteEntry("minecraft:oak_log", "axis=x"));
 
     private List<String> fileNames() throws IOException {
@@ -183,7 +185,8 @@ class PaletteStoreTest {
 
     @Test
     void aFileWithNoNameIsNamedAfterItself() throws IOException {
-        Files.writeString(dir.resolve("by-hand.json"), "{\"format\": 1, \"entries\": [{\"block\": \"minecraft:stone\"}]}");
+        Files.writeString(
+                dir.resolve("by-hand.json"), "{\"format\": 1, \"entries\": [{\"block\": \"minecraft:stone\"}]}");
         assertEquals("by-hand", new PaletteStore(dir).own().getFirst().name);
     }
 
@@ -268,8 +271,15 @@ class PaletteStoreTest {
             assertFalse(preset.notes.isBlank(), preset.name);
             assertFalse(preset.tags.isEmpty(), preset.name);
             assertTrue(preset.entries.size() >= 8, preset.name);
-            for (PaletteEntry e : preset.entries) assertNotNull(SchematicExporter.stateFor(e), preset.name + ": " + e.idWithProperties());
-            assertEquals(preset.entries.size(), preset.entries.stream().map(PaletteEntry::idWithProperties).distinct().count(), preset.name);
+            for (PaletteEntry e : preset.entries)
+                assertNotNull(SchematicExporter.stateFor(e), preset.name + ": " + e.idWithProperties());
+            assertEquals(
+                    preset.entries.size(),
+                    preset.entries.stream()
+                            .map(PaletteEntry::idWithProperties)
+                            .distinct()
+                            .count(),
+                    preset.name);
         }
     }
 }

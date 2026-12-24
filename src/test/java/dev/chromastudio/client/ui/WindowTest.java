@@ -12,7 +12,9 @@ class WindowTest {
     private static final int SW = 640, SH = 360;
 
     @AfterEach
-    void restore() { ModSettings.reset(); }
+    void restore() {
+        ModSettings.reset();
+    }
 
     @Test
     void aFreshWindowIsCentredAtItsSmallestSize() {

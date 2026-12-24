@@ -19,20 +19,38 @@ final class Chip extends AbstractButton {
         this.press = press;
     }
 
-    static int width(Component label) { return Widgets.tw(label) + 8; }
+    static int width(Component label) {
+        return Widgets.tw(label) + 8;
+    }
 
     @Override
-    public void onPress(InputWithModifiers input) { press.run(); }
+    public void onPress(InputWithModifiers input) {
+        press.run();
+    }
 
     @Override
     protected void extractContents(GuiGraphicsExtractor g) {
         boolean lit = on.getAsBoolean();
         int x = getX(), y = getY();
-        g.fill(x, y, x + width, y + height, !active ? Theme.CHIP_OFF : lit ? (isHovered() ? Theme.LIT_HOVER : Theme.LIT) : isHovered() ? Theme.CONTROL : Theme.CHIP);
+        g.fill(
+                x,
+                y,
+                x + width,
+                y + height,
+                !active
+                        ? Theme.CHIP_OFF
+                        : lit ? (isHovered() ? Theme.LIT_HOVER : Theme.LIT) : isHovered() ? Theme.CONTROL : Theme.CHIP);
         g.outline(x, y, width, height, lit && active ? Theme.HIGHLIGHT : Theme.BORDER);
-        Widgets.centred(g, getMessage(), x + width / 2, y + (height - 8) / 2, !active ? Theme.CHIP_GREYED : lit ? Theme.ON_LIT : Theme.SOFT);
+        Widgets.centred(
+                g,
+                getMessage(),
+                x + width / 2,
+                y + (height - 8) / 2,
+                !active ? Theme.CHIP_GREYED : lit ? Theme.ON_LIT : Theme.SOFT);
     }
 
     @Override
-    protected void updateWidgetNarration(NarrationElementOutput builder) { defaultButtonNarrationText(builder); }
+    protected void updateWidgetNarration(NarrationElementOutput builder) {
+        defaultButtonNarrationText(builder);
+    }
 }

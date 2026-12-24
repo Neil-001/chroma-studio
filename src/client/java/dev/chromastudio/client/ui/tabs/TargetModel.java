@@ -14,15 +14,25 @@ public final class TargetModel {
     private float[] hsv, hsl;
     private Oklch lch;
 
-    public TargetModel(Color colour) { setColour(colour); }
+    public TargetModel(Color colour) {
+        setColour(colour);
+    }
 
-    public Color colour() { return colour; }
+    public Color colour() {
+        return colour;
+    }
 
-    public float[] hsv() { return hsv.clone(); }
+    public float[] hsv() {
+        return hsv.clone();
+    }
 
-    public float[] hsl() { return hsl.clone(); }
+    public float[] hsl() {
+        return hsl.clone();
+    }
 
-    public Oklch lch() { return lch; }
+    public Oklch lch() {
+        return lch;
+    }
 
     public void setColour(Color c) {
         colour = c;
@@ -71,19 +81,26 @@ public final class TargetModel {
         return lch != null && next.c() < GREY_CHROMA ? next.withHue(lch.h()) : next;
     }
 
-    public String hex() { return colour.hex(); }
+    public String hex() {
+        return colour.hex();
+    }
 
-    public String rgbText() { return colour.red() + "," + colour.green() + "," + colour.blue(); }
+    public String rgbText() {
+        return colour.red() + "," + colour.green() + "," + colour.blue();
+    }
 
     public String hslText() {
         float[] hsl = colour.hsl();
         return Math.round(hsl[0]) % 360 + "," + Math.round(hsl[1] * 100) + "," + Math.round(hsl[2] * 100);
     }
 
-    public String hsvText() { return Math.round(hsv[0]) % 360 + "°," + Math.round(hsv[1] * 100) + "%," + Math.round(hsv[2] * 100) + "%"; }
+    public String hsvText() {
+        return Math.round(hsv[0]) % 360 + "°," + Math.round(hsv[1] * 100) + "%," + Math.round(hsv[2] * 100) + "%";
+    }
 
     public String oklchText() {
-        return String.format(Locale.ROOT, "%.2f", lch.l()) + "," + String.format(Locale.ROOT, "%.3f", lch.c()).substring(1) + "," + Math.round(lch.h()) % 360;
+        return String.format(Locale.ROOT, "%.2f", lch.l()) + ","
+                + String.format(Locale.ROOT, "%.3f", lch.c()).substring(1) + "," + Math.round(lch.h()) % 360;
     }
 
     public String text(ColourFormat format) {
@@ -139,7 +156,9 @@ public final class TargetModel {
         return true;
     }
 
-    private static boolean within(double v, double max) { return v >= 0 && v <= max; }
+    private static boolean within(double v, double max) {
+        return v >= 0 && v <= max;
+    }
 
     private static double[] numbers(String text) {
         String[] parts = text.trim().toLowerCase(Locale.ROOT).split("[\\s,;/]+");

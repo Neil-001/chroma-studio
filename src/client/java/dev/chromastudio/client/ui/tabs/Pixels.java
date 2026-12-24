@@ -15,7 +15,8 @@ final class Pixels implements AutoCloseable {
     Pixels(int width, int height) {
         this.width = width;
         this.height = height;
-        texture = new ImageTexture(Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "painted/" + next++), width, height);
+        texture = new ImageTexture(
+                Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "painted/" + next++), width, height);
     }
 
     void set(int[] argb) {
@@ -28,5 +29,7 @@ final class Pixels implements AutoCloseable {
     }
 
     @Override
-    public void close() { texture.close(); }
+    public void close() {
+        texture.close();
+    }
 }

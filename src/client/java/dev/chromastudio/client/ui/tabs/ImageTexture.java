@@ -19,7 +19,9 @@ final class ImageTexture implements AutoCloseable {
         Minecraft.getInstance().getTextureManager().registerProvider(id, new ExternalTextureProvider(gpu));
     }
 
-    void upload() { pixels.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), gpu.texture()); }
+    void upload() {
+        pixels.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), gpu.texture());
+    }
 
     @Override
     public void close() {

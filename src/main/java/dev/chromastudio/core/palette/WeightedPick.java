@@ -18,7 +18,9 @@ public final class WeightedPick<T> {
         }
     }
 
-    public long total() { return upTo[upTo.length - 1]; }
+    public long total() {
+        return upTo[upTo.length - 1];
+    }
 
     public T at(double unit) {
         long target = Math.min(total() - 1, (long) Math.floor(unit * total()));
@@ -31,7 +33,9 @@ public final class WeightedPick<T> {
         return items.get(lo);
     }
 
-    public T at(long seed, int x, int y, int z) { return at(unit(seed, x, y, z)); }
+    public T at(long seed, int x, int y, int z) {
+        return at(unit(seed, x, y, z));
+    }
 
     public static double unit(long seed, int x, int y, int z) {
         long h = seed;

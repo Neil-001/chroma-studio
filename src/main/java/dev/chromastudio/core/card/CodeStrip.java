@@ -15,7 +15,9 @@ public final class CodeStrip {
     private static final int DARK = 128, MOST_MARKS = 2000, MARKS_TRIED = 40, PAIRS_TRIED = 64;
 
     public record Grid(int rows, boolean[] dark) {
-        public boolean at(int column, int row) { return dark[row * COLUMNS + column]; }
+        public boolean at(int column, int row) {
+            return dark[row * COLUMNS + column];
+        }
     }
 
     private record Block(int length, int parity) {}
@@ -24,7 +26,9 @@ public final class CodeStrip {
 
     private CodeStrip() {}
 
-    private static int bytes(int rows) { return rows * (DATA_TO - DATA_FROM) / 8; }
+    private static int bytes(int rows) {
+        return rows * (DATA_TO - DATA_FROM) / 8;
+    }
 
     private static List<Block> blocks(int rows) {
         int total = bytes(rows), count = (total + ReedSolomon.LONGEST - 1) / ReedSolomon.LONGEST;
@@ -36,7 +40,9 @@ public final class CodeStrip {
         return out;
     }
 
-    static int room(int rows) { return blocks(rows).stream().mapToInt(b -> b.length - b.parity).sum() - HEADER; }
+    static int room(int rows) {
+        return blocks(rows).stream().mapToInt(b -> b.length - b.parity).sum() - HEADER;
+    }
 
     public static Optional<Grid> encode(byte[] payload) {
         int rows = FEWEST_ROWS;
@@ -83,14 +89,16 @@ public final class CodeStrip {
 
     public static Optional<byte[]> decode(int[] argb, int width, int height) {
         int[] light = new int[argb.length];
-        for (int i = 0; i < light.length; i++) light[i] = ((argb[i] >> 16 & 0xFF) * 299 + (argb[i] >> 8 & 0xFF) * 587 + (argb[i] & 0xFF) * 114) / 1000;
+        for (int i = 0; i < light.length; i++)
+            light[i] = ((argb[i] >> 16 & 0xFF) * 299 + (argb[i] >> 8 & 0xFF) * 587 + (argb[i] & 0xFF) * 114) / 1000;
         List<Mark> marks = marks(light, width, height);
         int tried = 0;
         for (int i = 1; i < marks.size(); i++)
             for (int j = 0; j < i; j++) {
                 Mark a = marks.get(i), b = marks.get(j), left = a.x < b.x ? a : b, right = a.x < b.x ? b : a;
                 double unit = (right.x - left.x) / (COLUMNS - MARK), guess = (left.unit + right.unit) / 2;
-                if (unit < SMALLEST || Math.abs(unit / guess - 1) > 0.15 || Math.abs(right.y - left.y) > 1.5 * unit) continue;
+                if (unit < SMALLEST || Math.abs(unit / guess - 1) > 0.15 || Math.abs(right.y - left.y) > 1.5 * unit)
+                    continue;
                 if (++tried > PAIRS_TRIED) return Optional.empty();
                 Optional<byte[]> read = read(light, width, height, left, right, unit);
                 if (read.isPresent()) return read;
@@ -134,7 +142,8 @@ public final class CodeStrip {
         return unit;
     }
 
-    private static void mark(int[] light, int width, int height, double x, int y, double unit, List<Mark> out, List<Integer> hits) {
+    private static void mark(
+            int[] light, int width, int height, double x, int y, double unit, List<Mark> out, List<Integer> hits) {
         int column = Math.min(width - 1, (int) x);
         if (light[y * width + column] >= DARK) return;
         int[] ends = new int[6];
@@ -152,7 +161,12 @@ public final class CodeStrip {
             Mark m = out.get(i);
             int n = hits.get(i);
             if (Math.abs(m.x - found.x) > unit || Math.abs(m.y - found.y) > unit) continue;
-            out.set(i, new Mark((m.x * n + found.x) / (n + 1), (m.y * n + found.y) / (n + 1), (m.unit * n + found.unit) / (n + 1)));
+            out.set(
+                    i,
+                    new Mark(
+                            (m.x * n + found.x) / (n + 1),
+                            (m.y * n + found.y) / (n + 1),
+                            (m.unit * n + found.unit) / (n + 1)));
             hits.set(i, n + 1);
             return;
         }
@@ -170,13 +184,17 @@ public final class CodeStrip {
     }
 
     private static Optional<byte[]> read(int[] light, int width, int height, Mark left, Mark right, double unit) {
-        double x0 = left.x - MARK / 2.0 * unit, y0 = left.y - MARK / 2.0 * unit, tilt = (right.y - left.y) / (right.x - left.x);
+        double x0 = left.x - MARK / 2.0 * unit,
+                y0 = left.y - MARK / 2.0 * unit,
+                tilt = (right.y - left.y) / (right.x - left.x);
         int most = Math.min(MOST_ROWS, (int) Math.floor((height - y0) / unit + 0.5));
         boolean[] dark = new boolean[most * (DATA_TO - DATA_FROM)];
         for (int y = 0; y < most; y++)
             for (int x = DATA_FROM; x < DATA_TO; x++) {
                 double cx = x0 + (x + 0.5) * unit, cy = y0 + (y + 0.5) * unit + (cx - left.x) * tilt, sum = 0;
-                for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) sum += sample(light, width, height, cx + dx * unit / 5, cy + dy * unit / 5);
+                for (int dy = -1; dy <= 1; dy++)
+                    for (int dx = -1; dx <= 1; dx++)
+                        sum += sample(light, width, height, cx + dx * unit / 5, cy + dy * unit / 5);
                 dark[y * (DATA_TO - DATA_FROM) + x - DATA_FROM] = sum / 9 < DARK;
             }
         for (int rows = FEWEST_ROWS; rows <= most; rows++) {
@@ -190,7 +208,8 @@ public final class CodeStrip {
         double px = Math.clamp(x - 0.5, 0, width - 1.0), py = Math.clamp(y - 0.5, 0, height - 1.0);
         int x0 = (int) px, y0 = (int) py, x1 = Math.min(width - 1, x0 + 1), y1 = Math.min(height - 1, y0 + 1);
         double fx = px - x0, fy = py - y0;
-        return (light[y0 * width + x0] * (1 - fx) + light[y0 * width + x1] * fx) * (1 - fy) + (light[y1 * width + x0] * (1 - fx) + light[y1 * width + x1] * fx) * fy;
+        return (light[y0 * width + x0] * (1 - fx) + light[y0 * width + x1] * fx) * (1 - fy)
+                + (light[y1 * width + x0] * (1 - fx) + light[y1 * width + x1] * fx) * fy;
     }
 
     private static Optional<byte[]> payload(boolean[] dark, int rows) {
@@ -201,7 +220,12 @@ public final class CodeStrip {
             int value = 0;
             for (int bit = 0; bit < 8; bit++) {
                 int cell = i * 8 + bit;
-                value = value << 1 | (dark[cell] ^ scrambled(DATA_FROM + cell % (DATA_TO - DATA_FROM), cell / (DATA_TO - DATA_FROM)) ? 1 : 0);
+                value = value << 1
+                        | (dark[cell]
+                                        ^ scrambled(
+                                                DATA_FROM + cell % (DATA_TO - DATA_FROM), cell / (DATA_TO - DATA_FROM))
+                                ? 1
+                                : 0);
             }
             words.get(i % words.size())[i / words.size()] = (byte) value;
         }
@@ -218,7 +242,8 @@ public final class CodeStrip {
         byte[] payload = Arrays.copyOfRange(message, HEADER, HEADER + length);
         CRC32 crc = new CRC32();
         crc.update(payload);
-        for (int i = 0; i < 4; i++) if (message[3 + i] != (byte) (crc.getValue() >> 24 - 8 * i)) return Optional.empty();
+        for (int i = 0; i < 4; i++)
+            if (message[3 + i] != (byte) (crc.getValue() >> 24 - 8 * i)) return Optional.empty();
         return Optional.of(payload);
     }
 }

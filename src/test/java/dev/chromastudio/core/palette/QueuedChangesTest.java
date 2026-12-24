@@ -39,12 +39,18 @@ class QueuedChangesTest {
         }
 
         @Override
-        public boolean failed() { return failed; }
+        public boolean failed() {
+            return failed;
+        }
     }
 
-    private String at(int x) { return blocks.getOrDefault(BuildSearch.pack(x, 0, 0), "air"); }
+    private String at(int x) {
+        return blocks.getOrDefault(BuildSearch.pack(x, 0, 0), "air");
+    }
 
-    private void set(int x, String s) { blocks.put(BuildSearch.pack(x, 0, 0), s); }
+    private void set(int x, String s) {
+        blocks.put(BuildSearch.pack(x, 0, 0), s);
+    }
 
     private final QueuedChanges.Plan<String> row = mask -> {
         QueuedChanges<String> q = new QueuedChanges<>(now);
@@ -62,7 +68,9 @@ class QueuedChangesTest {
         return q;
     }
 
-    private Refusal check(QueuedChanges<String> q) { return q.check(() -> now, () -> editorOn, Mask::new, row); }
+    private Refusal check(QueuedChanges<String> q) {
+        return q.check(() -> now, () -> editorOn, Mask::new, row);
+    }
 
     private QueuedChanges<String> twoBricks() {
         set(0, "stone");

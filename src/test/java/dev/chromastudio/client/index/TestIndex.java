@@ -34,8 +34,11 @@ public final class TestIndex {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
         try (MultiPackResourceManager data = new MultiPackResourceManager(PackType.SERVER_DATA, List.of(vanilla()))) {
-            TagLoader.loadTagsForExistingRegistries(data, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY))
-                    .stream().filter(t -> t.key().equals(Registries.BLOCK)).forEach(Registry.PendingTags::apply);
+            TagLoader.loadTagsForExistingRegistries(
+                            data, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY))
+                    .stream()
+                    .filter(t -> t.key().equals(Registries.BLOCK))
+                    .forEach(Registry.PendingTags::apply);
         }
         resources = new MultiPackResourceManager(PackType.CLIENT_RESOURCES, List.of(vanilla()));
     }
@@ -46,12 +49,18 @@ public final class TestIndex {
     }
 
     private static PackResources vanilla() {
-        return new VanillaPackResourcesBuilder().exposeNamespace("minecraft").pushJarResources()
-                .build(new PackLocationInfo("vanilla", Component.literal("vanilla"), PackSource.BUILT_IN, Optional.empty())).fullResources();
+        return new VanillaPackResourcesBuilder()
+                .exposeNamespace("minecraft")
+                .pushJarResources()
+                .build(new PackLocationInfo(
+                        "vanilla", Component.literal("vanilla"), PackSource.BUILT_IN, Optional.empty()))
+                .fullResources();
     }
 
     public static Block block(String path) {
-        return BuiltInRegistries.BLOCK.getOptional(Identifier.withDefaultNamespace(path)).orElseThrow(() -> new AssertionError("No block " + path));
+        return BuiltInRegistries.BLOCK
+                .getOptional(Identifier.withDefaultNamespace(path))
+                .orElseThrow(() -> new AssertionError("No block " + path));
     }
 
     public static BlockIndex index(Map<String, String> blocksAndTextures) {
@@ -61,7 +70,8 @@ public final class TestIndex {
             Block block = block(path);
             Sampled sampled = new Sampled(Textures.read(resources, Identifier.withDefaultNamespace(sprite), true));
             FaceLayers[] faces = new FaceLayers[6];
-            for (int i = 0; i < 6; i++) faces[i] = new FaceLayers(List.of(new FaceLayers.Layer("minecraft:" + sprite, sampled, -1, null, 1)));
+            for (int i = 0; i < 6; i++)
+                faces[i] = new FaceLayers(List.of(new FaceLayers.Layer("minecraft:" + sprite, sampled, -1, null, 1)));
             Entry e = new Entry(block.defaultBlockState(), "minecraft:" + path, "", false, true, faces);
             blocks.add(List.of(e));
             byState.put(e.state(), e);

@@ -1,7 +1,10 @@
 package dev.chromastudio.core.palette;
 
 public enum Easing {
-    LINEAR, SMOOTH, EASE_IN, EASE_OUT;
+    LINEAR,
+    SMOOTH,
+    EASE_IN,
+    EASE_OUT;
 
     public double apply(double t) {
         return switch (this) {

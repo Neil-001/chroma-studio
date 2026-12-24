@@ -1,8 +1,8 @@
 package dev.chromastudio.client.fabric;
 
+import dev.chromastudio.client.ChromaCommand;
 import dev.chromastudio.client.ChromaStudioClient;
 import dev.chromastudio.client.ClientPlatform;
-import dev.chromastudio.client.ChromaCommand;
 import dev.chromastudio.client.Keys;
 import dev.chromastudio.client.action.Capture;
 import dev.chromastudio.client.action.HotbarFill;
@@ -45,24 +45,54 @@ public class ChromaStudioFabricClient implements ClientModInitializer, ClientPla
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "hud"), Hud::render);
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, _) -> dispatcher.register(ChromaCommand.build()));
         ItemTooltipCallback.EVENT.register((stack, _, _, lines) -> Tooltips.append(stack, lines));
-        ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "index"),
-                BlockIndex.install(FabricLoader.getInstance().getAllMods().stream()
-                        .map(mod -> mod.getMetadata().getId() + " " + mod.getMetadata().getVersion().getFriendlyString()).toList()));
+        ResourceLoader.get(PackType.CLIENT_RESOURCES)
+                .registerReloadListener(
+                        Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "index"),
+                        BlockIndex.install(FabricLoader.getInstance().getAllMods().stream()
+                                .map(mod -> mod.getMetadata().getId() + " "
+                                        + mod.getMetadata().getVersion().getFriendlyString())
+                                .toList()));
         ClientPlayConnectionEvents.JOIN.register((_, _, _) -> BlockIndex.get().worldJoined());
-        ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> !HotbarFill.hidesFeedback(message, overlay));
+        ClientReceiveMessageEvents.ALLOW_GAME.register(
+                (message, overlay) -> !HotbarFill.hidesFeedback(message, overlay));
         PictureInPictureRendererRegistry.register(_ -> new DioramaPip());
-        LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> Capture.render(ctx.submitNodeCollector(), ctx.poseStack(), ctx.levelState().cameraRenderState.pos));
+        LevelRenderEvents.COLLECT_SUBMITS.register(ctx ->
+                Capture.render(ctx.submitNodeCollector(), ctx.poseStack(), ctx.levelState().cameraRenderState.pos));
     }
 
-    @Override public Path configDir() { return FabricLoader.getInstance().getConfigDir(); }
-    @Override public Path gameDir() { return FabricLoader.getInstance().getGameDir(); }
-    @Override public boolean isModLoaded(String id) { return FabricLoader.getInstance().isModLoaded(id); }
-    @Override public boolean isFabric() { return true; }
-    @Override public void modelParts(BlockStateModel model, BlockState state, RandomSource random, List<BlockStateModelPart> out) {
+    @Override
+    public Path configDir() {
+        return FabricLoader.getInstance().getConfigDir();
+    }
+
+    @Override
+    public Path gameDir() {
+        return FabricLoader.getInstance().getGameDir();
+    }
+
+    @Override
+    public boolean isModLoaded(String id) {
+        return FabricLoader.getInstance().isModLoaded(id);
+    }
+
+    @Override
+    public boolean isFabric() {
+        return true;
+    }
+
+    @Override
+    public void modelParts(
+            BlockStateModel model, BlockState state, RandomSource random, List<BlockStateModelPart> out) {
         model.collectParts(random, out);
     }
-    @Override public Material.Baked particleMaterial(BlockStateModel model, BlockState state) { return model.particleMaterial(); }
-    @Override public void sendChatCommand(String command) {
+
+    @Override
+    public Material.Baked particleMaterial(BlockStateModel model, BlockState state) {
+        return model.particleMaterial();
+    }
+
+    @Override
+    public void sendChatCommand(String command) {
         ClientPacketListener connection = Minecraft.getInstance().getConnection();
         if (connection != null) connection.sendCommand(command);
     }

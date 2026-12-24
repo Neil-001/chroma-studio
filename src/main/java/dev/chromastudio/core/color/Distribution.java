@@ -28,7 +28,8 @@ public final class Distribution {
     public static Distribution of(List<Color> colours, List<Double> weights) {
         int n = colours.size();
         if (n != weights.size()) throw new IllegalArgumentException("Each colour needs one weight");
-        if (n < 1 || n > MAX_ENTRIES) throw new IllegalArgumentException("A distribution holds 1 to " + MAX_ENTRIES + " colours");
+        if (n < 1 || n > MAX_ENTRIES)
+            throw new IllegalArgumentException("A distribution holds 1 to " + MAX_ENTRIES + " colours");
         double[] w = new double[n];
         double largest = 0;
         for (int i = 0; i < n; i++) {
@@ -74,7 +75,12 @@ public final class Distribution {
             if (x < 0) break;
             double wx = shares.get(x), wy = shares.get(y), w = wx + wy;
             Oklab p = means.get(x), q = means.get(y);
-            means.set(x, new Oklab((p.l() * wx + q.l() * wy) / w, (p.a() * wx + q.a() * wy) / w, (p.b() * wx + q.b() * wy) / w));
+            means.set(
+                    x,
+                    new Oklab(
+                            (p.l() * wx + q.l() * wy) / w,
+                            (p.a() * wx + q.a() * wy) / w,
+                            (p.b() * wx + q.b() * wy) / w));
             shares.set(x, w);
             means.remove(y);
             shares.remove(y);
@@ -126,7 +132,9 @@ public final class Distribution {
         }
     }
 
-    public static void whenUnsolved(Consumer<IllegalStateException> handler) { unsolved = handler; }
+    public static void whenUnsolved(Consumer<IllegalStateException> handler) {
+        unsolved = handler;
+    }
 
     public Distribution tinted(int rgbMultiplier) {
         Color[] out = new Color[colours.length];
@@ -191,7 +199,8 @@ public final class Distribution {
                 }
             }
             if (end < 0) break;
-            if (++paths > mostPaths) throw new IllegalStateException("The transport plan took more than " + mostPaths + " paths");
+            if (++paths > mostPaths)
+                throw new IllegalStateException("The transport plan took more than " + mostPaths + " paths");
 
             for (int v = 0; v < n + m; v++) potential[v] += Math.min(dist[v], reach);
             sinkPotential += reach;
@@ -222,7 +231,14 @@ public final class Distribution {
         return total;
     }
 
-    private static void checkOptimal(double[] supply, double[] demand, double[] left, double[] wanted, double[][] flow, double[][] cost, double[] potential) {
+    private static void checkOptimal(
+            double[] supply,
+            double[] demand,
+            double[] left,
+            double[] wanted,
+            double[][] flow,
+            double[][] cost,
+            double[] potential) {
         int n = supply.length, m = demand.length;
         double total = 0;
         for (double s : supply) total += s;
@@ -230,12 +246,14 @@ public final class Distribution {
         for (int i = 0; i < n; i++) {
             double sent = left[i];
             for (int j = 0; j < m; j++) sent += flow[i][j];
-            if (Math.abs(sent - supply[i]) > massTolerance) throw new IllegalStateException("The transport plan loses weight from supply " + i);
+            if (Math.abs(sent - supply[i]) > massTolerance)
+                throw new IllegalStateException("The transport plan loses weight from supply " + i);
         }
         for (int j = 0; j < m; j++) {
             double got = wanted[j];
             for (int i = 0; i < n; i++) got += flow[i][j];
-            if (Math.abs(got - demand[j]) > massTolerance) throw new IllegalStateException("The transport plan loses weight at demand " + j);
+            if (Math.abs(got - demand[j]) > massTolerance)
+                throw new IllegalStateException("The transport plan loses weight at demand " + j);
         }
         double scale = 1;
         for (double[] row : cost) {
@@ -246,7 +264,8 @@ public final class Distribution {
             for (int j = 0; j < m; j++) {
                 double reduced = cost[i][j] + potential[i] - potential[n + j];
                 if (reduced < -tolerance || flow[i][j] > 0 && reduced > tolerance) {
-                    throw new IllegalStateException("The transport plan is not optimal: cell " + i + ", " + j + " has reduced cost " + reduced);
+                    throw new IllegalStateException(
+                            "The transport plan is not optimal: cell " + i + ", " + j + " has reduced cost " + reduced);
                 }
             }
         }

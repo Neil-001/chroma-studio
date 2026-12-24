@@ -39,7 +39,8 @@ class GradientTest {
         for (int i = 0; i < count; i++) {
             Color a = Color.ofRgb(random.nextInt(0x1000000)), b = Color.ofRgb(random.nextInt(0x1000000));
             double share = random.nextDouble(0.1, 0.9);
-            out.add(new Candidate(i, Distribution.of(List.of(a, b), List.of(share, 1 - share)), random.nextDouble(0.2)));
+            out.add(new Candidate(
+                    i, Distribution.of(List.of(a, b), List.of(share, 1 - share)), random.nextDouble(0.2)));
         }
         return out;
     }
@@ -52,7 +53,8 @@ class GradientTest {
         double[][] cost = new double[ideal.size()][candidates.size()];
         for (int i = 0; i < cost.length; i++) {
             Distribution target = Distribution.of(Color.ofOklch(ideal.get(i)));
-            for (int j = 0; j < cost[i].length; j++) cost[i][j] = target.emd(candidates.get(j).distribution(), metric);
+            for (int j = 0; j < cost[i].length; j++)
+                cost[i][j] = target.emd(candidates.get(j).distribution(), metric);
         }
         return cost;
     }
@@ -78,9 +80,10 @@ class GradientTest {
     @Test
     void theAssignmentIsTheBestOnAHandSolvedMatrix() {
         double[][] cost = {
-                {1, 2, 3},
-                {2, 4, 6},
-                {3, 6, 9}};
+            {1, 2, 3},
+            {2, 4, 6},
+            {3, 6, 9}
+        };
         assertArrayEquals(new int[] {2, 1, 0}, Gradient.assign(cost));
         assertEquals(10, total(cost, Gradient.assign(cost)));
     }
@@ -104,7 +107,8 @@ class GradientTest {
         List<Candidate> candidates = List.of(flat("A", grey(0.54), 0), flat("B", grey(0.40), 0));
         Result result = Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST);
         assertEquals(List.of("B", "A"), keys(result));
-        assertEquals((distance(grey(0.50), grey(0.40)) + distance(grey(0.55), grey(0.54))) / 2, result.meanDeltaE(), 1e-12);
+        assertEquals(
+                (distance(grey(0.50), grey(0.40)) + distance(grey(0.55), grey(0.54))) / 2, result.meanDeltaE(), 1e-12);
         assertEquals(0.055, result.meanDeltaE(), 5e-3);
         assertEquals(ideal, result.ideal());
     }
@@ -126,18 +130,22 @@ class GradientTest {
     void candidatesWithTheSameKeyAreOneBlock() {
         Candidate same = flat("same", grey(0.5), 0), other = flat("other", grey(0.9), 0);
         List<Oklch> ideal = List.of(grey(0.5), grey(0.5));
-        Result result = Gradient.solve(ideal, List.of(same, same, other, flat("same", grey(0.51), 0)), Metric.OKLAB, GradientFit.CLOSEST);
+        Result result = Gradient.solve(
+                ideal, List.of(same, same, other, flat("same", grey(0.51), 0)), Metric.OKLAB, GradientFit.CLOSEST);
         assertEquals(2, new HashSet<>(keys(result)).size());
         assertTrue(result.steps().contains(same));
         assertTrue(result.steps().contains(other));
-        assertThrows(IllegalArgumentException.class, () -> Gradient.solve(ideal, List.of(same, same), Metric.OKLAB, GradientFit.CLOSEST));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> Gradient.solve(ideal, List.of(same, same), Metric.OKLAB, GradientFit.CLOSEST));
     }
 
     @Test
     void thePoolDoesNotChangeTheResult() {
         for (int steps : new int[] {6, 24}) {
             List<Candidate> candidates = randomCandidates(600, steps);
-            List<Oklch> ideal = Ramp.of(List.of(new Oklch(0.3, 0.1, 20), new Oklch(0.8, 0.12, 200)), steps, Easing.LINEAR, HueArc.SHORTEST);
+            List<Oklch> ideal = Ramp.of(
+                    List.of(new Oklch(0.3, 0.1, 20), new Oklch(0.8, 0.12, 200)), steps, Easing.LINEAR, HueArc.SHORTEST);
             double[][] cost = costs(ideal, candidates, Metric.OKLAB);
             assertTrue(Gradient.pool(cost).length < 600, "the pool should leave candidates out");
             double best = total(cost, Gradient.assign(cost));
@@ -189,12 +197,15 @@ class GradientTest {
                 flat("low", grey(0.5), 0.02),
                 flat("mid", grey(0.5), 0.06),
                 flat("high", grey(0.5), 0.10));
-        assertEquals(List.of("dark", "mid", "light"), keys(Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.TEXTURE)));
+        assertEquals(
+                List.of("dark", "mid", "light"),
+                keys(Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.TEXTURE)));
     }
 
     @Test
     void everyMetricWorks() {
-        List<Oklch> ideal = Ramp.of(List.of(new Oklch(0.3, 0.1, 20), new Oklch(0.8, 0.12, 200)), 5, Easing.SMOOTH, HueArc.SHORTEST);
+        List<Oklch> ideal =
+                Ramp.of(List.of(new Oklch(0.3, 0.1, 20), new Oklch(0.8, 0.12, 200)), 5, Easing.SMOOTH, HueArc.SHORTEST);
         List<Candidate> candidates = randomCandidates(50, 3);
         for (Metric metric : Metric.values()) {
             Result result = Gradient.solve(ideal, candidates, metric, GradientFit.TEXTURE);
@@ -206,8 +217,11 @@ class GradientTest {
     @Test
     void thirtyTwoStepsFromTwoThousandCandidates() {
         List<Candidate> candidates = randomCandidates(2000, 5);
-        List<Oklch> ideal = Ramp.of(List.of(new Oklch(0.25, 0.08, 30), new Oklch(0.6, 0.15, 150), new Oklch(0.9, 0.05, 260)),
-                32, Easing.LINEAR, HueArc.SHORTEST);
+        List<Oklch> ideal = Ramp.of(
+                List.of(new Oklch(0.25, 0.08, 30), new Oklch(0.6, 0.15, 150), new Oklch(0.9, 0.05, 260)),
+                32,
+                Easing.LINEAR,
+                HueArc.SHORTEST);
         Result result = Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.TEXTURE);
         assertEquals(32, result.steps().size());
         assertEquals(32, new HashSet<>(keys(result)).size());
@@ -217,8 +231,12 @@ class GradientTest {
     void tooFewCandidatesAreRefused() {
         List<Oklch> ideal = List.of(grey(0.3), grey(0.5), grey(0.7));
         List<Candidate> two = List.of(flat("a", grey(0.3), 0), flat("b", grey(0.5), 0));
-        assertThrows(IllegalArgumentException.class, () -> Gradient.solve(ideal, two, Metric.OKLAB, GradientFit.CLOSEST));
-        assertEquals(List.of(), Gradient.solve(List.of(), two, Metric.OKLAB, GradientFit.CLOSEST).steps());
+        assertThrows(
+                IllegalArgumentException.class, () -> Gradient.solve(ideal, two, Metric.OKLAB, GradientFit.CLOSEST));
+        assertEquals(
+                List.of(),
+                Gradient.solve(List.of(), two, Metric.OKLAB, GradientFit.CLOSEST)
+                        .steps());
     }
 
     @Test
@@ -226,7 +244,9 @@ class GradientTest {
         List<Candidate> candidates = new ArrayList<>();
         for (int i = 0; i < 20; i++) candidates.add(flat("c" + i, grey(0.30 + 0.02 * i), 0));
         List<Oklch> ideal = List.of(grey(0.30), grey(0.40), grey(0.50), grey(0.60));
-        assertEquals(List.of("c0", "c5", "c10", "c15"), keys(Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST)));
+        assertEquals(
+                List.of("c0", "c5", "c10", "c15"),
+                keys(Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST)));
 
         Result pinned = Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST, Map.of(1, "c19"));
         assertEquals(List.of("c0", "c19", "c10", "c15"), keys(pinned));
@@ -245,7 +265,8 @@ class GradientTest {
         assertEquals("c10", keys(result).getFirst());
         assertEquals(4, new HashSet<>(keys(result)).size());
         assertEquals("c5", keys(result).get(1));
-        assertTrue(Set.of("c9", "c11").contains(keys(result).get(2)), keys(result).toString());
+        assertTrue(
+                Set.of("c9", "c11").contains(keys(result).get(2)), keys(result).toString());
 
         Random random = new Random(5);
         for (int round = 0; round < 50; round++) {
@@ -256,7 +277,8 @@ class GradientTest {
             double[][] cost = costs(colours, some, Metric.OKLAB);
             Result free = Gradient.solve(colours, some, Metric.OKLAB, GradientFit.CLOSEST);
             Object a = keys(free).getFirst(), b = keys(free).getLast();
-            Result swapped = Gradient.solve(colours, some, Metric.OKLAB, GradientFit.CLOSEST, Map.of(0, b, steps - 1, a));
+            Result swapped =
+                    Gradient.solve(colours, some, Metric.OKLAB, GradientFit.CLOSEST, Map.of(0, b, steps - 1, a));
             assertEquals(b, keys(swapped).getFirst());
             assertEquals(a, keys(swapped).getLast());
             assertEquals(steps, new HashSet<>(keys(swapped)).size(), "round " + round);
@@ -271,10 +293,19 @@ class GradientTest {
     @Test
     void aPinThatCannotHoldIsLeftOut() {
         List<Oklch> ideal = List.of(grey(0.3), grey(0.7));
-        List<Candidate> candidates = List.of(flat("dark", grey(0.3), 0), flat("light", grey(0.7), 0), flat("mid", grey(0.5), 0));
-        assertEquals(List.of("dark", "light"), keys(Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST, Map.of(0, "gone", 5, "mid"))));
-        assertEquals(List.of("mid", "light"), keys(Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST, Map.of(0, "mid", 1, "mid"))));
-        assertEquals(List.of("light", "dark"), keys(Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST, Map.of(0, "light", 1, "dark"))));
+        List<Candidate> candidates =
+                List.of(flat("dark", grey(0.3), 0), flat("light", grey(0.7), 0), flat("mid", grey(0.5), 0));
+        assertEquals(
+                List.of("dark", "light"),
+                keys(Gradient.solve(
+                        ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST, Map.of(0, "gone", 5, "mid"))));
+        assertEquals(
+                List.of("mid", "light"),
+                keys(Gradient.solve(ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST, Map.of(0, "mid", 1, "mid"))));
+        assertEquals(
+                List.of("light", "dark"),
+                keys(Gradient.solve(
+                        ideal, candidates, Metric.OKLAB, GradientFit.CLOSEST, Map.of(0, "light", 1, "dark"))));
     }
 
     @Test
@@ -283,20 +314,34 @@ class GradientTest {
         for (int i = 0; i < 20; i++) candidates.add(flat("c" + i, grey(0.30 + 0.02 * i), 0));
         candidates.add(flat("c10", grey(0.9), 0));
         List<Gradient.Option> options = Gradient.closest(grey(0.50), candidates, Metric.OKLAB, Set.of("c9", "c12"), 3);
-        assertEquals(List.of("c10", "c11", "c8"), options.stream().map(o -> o.candidate().key()).toList());
+        assertEquals(
+                List.of("c10", "c11", "c8"),
+                options.stream().map(o -> o.candidate().key()).toList());
         assertEquals(0, options.getFirst().deltaE(), 1e-12);
-        assertEquals(distance(grey(0.50), grey(0.30 + 0.02 * 8)), options.getLast().deltaE(), 1e-12);
-        assertEquals(18, Gradient.closest(grey(0.50), candidates, Metric.OKLAB, Set.of("c9", "c12"), 100).size());
+        assertEquals(
+                distance(grey(0.50), grey(0.30 + 0.02 * 8)), options.getLast().deltaE(), 1e-12);
+        assertEquals(
+                18,
+                Gradient.closest(grey(0.50), candidates, Metric.OKLAB, Set.of("c9", "c12"), 100)
+                        .size());
     }
 
-    private static Candidate shade(String key, double l, double c, double h) { return flat(key, new Oklch(l, c, h), 0); }
+    private static Candidate shade(String key, double l, double c, double h) {
+        return flat(key, new Oklch(l, c, h), 0);
+    }
 
     private static double roughness(List<Oklch> ideal, Result result) {
         double worst = 0;
         for (int i = 1; i < ideal.size(); i++) {
             var from = result.steps().get(i - 1).distribution().mean().oklab();
             var to = result.steps().get(i).distribution().mean().oklab();
-            worst = Math.max(worst, Gradient.uneven(from, to, Color.ofOklch(ideal.get(i - 1)).oklab(), Color.ofOklch(ideal.get(i)).oklab()));
+            worst = Math.max(
+                    worst,
+                    Gradient.uneven(
+                            from,
+                            to,
+                            Color.ofOklch(ideal.get(i - 1)).oklab(),
+                            Color.ofOklch(ideal.get(i)).oklab()));
         }
         return worst;
     }
@@ -304,9 +349,15 @@ class GradientTest {
     @Test
     void aSmoothGradientPassesOverABlockThatStandsOut() {
         List<Oklch> ideal = List.of(grey(0.3), grey(0.4), grey(0.5), grey(0.6), grey(0.7));
-        List<Candidate> all = List.of(shade("a", 0.33, 0, 0), shade("b", 0.43, 0, 0), shade("c", 0.53, 0, 0), shade("d", 0.63, 0, 0), shade("e", 0.73, 0, 0),
+        List<Candidate> all = List.of(
+                shade("a", 0.33, 0, 0),
+                shade("b", 0.43, 0, 0),
+                shade("c", 0.53, 0, 0),
+                shade("d", 0.63, 0, 0),
+                shade("e", 0.73, 0, 0),
                 shade("yellow", 0.5, 0.028, 100));
-        Result closest = Gradient.solve(ideal, all, Metric.OKLAB, GradientFit.CLOSEST, Map.of()), smooth = Gradient.solve(ideal, all, Metric.OKLAB, GradientFit.SMOOTH, Map.of());
+        Result closest = Gradient.solve(ideal, all, Metric.OKLAB, GradientFit.CLOSEST, Map.of()),
+                smooth = Gradient.solve(ideal, all, Metric.OKLAB, GradientFit.SMOOTH, Map.of());
         assertEquals(List.of("a", "b", "yellow", "d", "e"), keys(closest));
         assertEquals(List.of("a", "b", "c", "d", "e"), keys(smooth));
         assertTrue(roughness(ideal, smooth) < roughness(ideal, closest));
@@ -315,10 +366,19 @@ class GradientTest {
     @Test
     void aSmoothGradientUsesEachLookOnceWhileItCan() {
         List<Oklch> ideal = List.of(grey(0.5), grey(0.52), grey(0.54));
-        List<Candidate> twins = List.of(shade("stone", 0.5, 0, 0), shade("twin", 0.501, 0, 0), shade("andesite", 0.53, 0, 0), shade("tuff", 0.56, 0, 0));
+        List<Candidate> twins = List.of(
+                shade("stone", 0.5, 0, 0),
+                shade("twin", 0.501, 0, 0),
+                shade("andesite", 0.53, 0, 0),
+                shade("tuff", 0.56, 0, 0));
         List<Object> chosen = keys(Gradient.solve(ideal, twins, Metric.OKLAB, GradientFit.SMOOTH, Map.of()));
         assertEquals(Set.of("andesite", "tuff"), new HashSet<>(chosen.subList(1, 3)));
-        assertEquals(3, new HashSet<>(keys(Gradient.solve(ideal, twins.subList(0, 3), Metric.OKLAB, GradientFit.SMOOTH, Map.of()))).size(), "twins fill in when nothing else is left");
+        assertEquals(
+                3,
+                new HashSet<>(keys(
+                                Gradient.solve(ideal, twins.subList(0, 3), Metric.OKLAB, GradientFit.SMOOTH, Map.of())))
+                        .size(),
+                "twins fill in when nothing else is left");
     }
 
     @Test
@@ -332,7 +392,8 @@ class GradientTest {
                 assertEquals(32, new HashSet<>(keys(r)).size(), metric + " from " + count);
                 assertEquals(7, keys(r).get(3));
                 assertEquals(0, keys(r).get(31));
-                assertEquals(keys(r), keys(Gradient.solve(ideal, all, metric, GradientFit.SMOOTH, Map.of(3, 7, 31, 0))));
+                assertEquals(
+                        keys(r), keys(Gradient.solve(ideal, all, metric, GradientFit.SMOOTH, Map.of(3, 7, 31, 0))));
             }
         }
     }
@@ -350,16 +411,24 @@ class GradientTest {
     @Test
     void aSmoothGradientKeepsItsHueWhereOnlyTexturedBlocksHaveIt() {
         List<Oklch> ideal = List.of(Color.ofRgb(0x35656B).oklch());
-        Candidate planks = textured("warped_planks", 0.094, 0x347E7A, 0.4375, 0x23524A, 0.21875, 0x255F59, 0.1875, 0x2C6A65, 0.15625);
+        Candidate planks = textured(
+                "warped_planks", 0.094, 0x347E7A, 0.4375, 0x23524A, 0.21875, 0x255F59, 0.1875, 0x2C6A65, 0.15625);
         Candidate grey = textured("cyan_terracotta", 0.007, 0x575B5B, 1.0);
-        assertEquals(List.of("cyan_terracotta"), keys(Gradient.solve(ideal, List.of(grey, planks), Metric.OKLAB, GradientFit.CLOSEST, Map.of())));
-        assertEquals(List.of("warped_planks"), keys(Gradient.solve(ideal, List.of(grey, planks), Metric.OKLAB, GradientFit.SMOOTH, Map.of())));
+        assertEquals(
+                List.of("cyan_terracotta"),
+                keys(Gradient.solve(ideal, List.of(grey, planks), Metric.OKLAB, GradientFit.CLOSEST, Map.of())));
+        assertEquals(
+                List.of("warped_planks"),
+                keys(Gradient.solve(ideal, List.of(grey, planks), Metric.OKLAB, GradientFit.SMOOTH, Map.of())));
     }
 
     @Test
     void aSmoothGradientAvoidsSpeckledColours() {
         List<Oklch> ideal = List.of(grey(0.6));
-        Candidate speckled = textured("speckled", 0.05, 0x908080, 0.5, 0x809090, 0.5), plain = flat("plain", grey(0.63), 0.05);
-        assertEquals(List.of("plain"), keys(Gradient.solve(ideal, List.of(speckled, plain), Metric.OKLAB, GradientFit.SMOOTH, Map.of())));
+        Candidate speckled = textured("speckled", 0.05, 0x908080, 0.5, 0x809090, 0.5),
+                plain = flat("plain", grey(0.63), 0.05);
+        assertEquals(
+                List.of("plain"),
+                keys(Gradient.solve(ideal, List.of(speckled, plain), Metric.OKLAB, GradientFit.SMOOTH, Map.of())));
     }
 }

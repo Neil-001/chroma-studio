@@ -20,11 +20,17 @@ public final class Recolour {
     }
 
     public record Look(Color colour, boolean seeThrough, int weight, String family, String block) {
-        public Look(Color colour, boolean seeThrough, int weight, String family) { this(colour, seeThrough, weight, family, null); }
+        public Look(Color colour, boolean seeThrough, int weight, String family) {
+            this(colour, seeThrough, weight, family, null);
+        }
 
-        public Look(Color colour, boolean seeThrough, int weight) { this(colour, seeThrough, weight, null, null); }
+        public Look(Color colour, boolean seeThrough, int weight) {
+            this(colour, seeThrough, weight, null, null);
+        }
 
-        public Look(Color colour, boolean seeThrough) { this(colour, seeThrough, 1); }
+        public Look(Color colour, boolean seeThrough) {
+            this(colour, seeThrough, 1);
+        }
     }
 
     private static final double SHARE = 0.02;
@@ -78,15 +84,19 @@ public final class Recolour {
         }
         int own = own(block.block(), clear, allowed);
         if (own >= 0) return own;
-        int[] eligible = Arrays.stream(byLightness).filter(i -> paletteClear[i] == clear && allowed.test(i)).toArray();
+        int[] eligible = Arrays.stream(byLightness)
+                .filter(i -> paletteClear[i] == clear && allowed.test(i))
+                .toArray();
         Shades build = block.seeThrough() ? buildClear : buildSolid;
-        int[] table = tables.computeIfAbsent(List.of(block.seeThrough(), Arrays.toString(eligible)), _ -> table(eligible, build));
+        int[] table = tables.computeIfAbsent(
+                List.of(block.seeThrough(), Arrays.toString(eligible)), _ -> table(eligible, build));
         return table[build.of(c, block.family())];
     }
 
     private int own(String block, boolean clear, IntPredicate allowed) {
         if (block == null) return -1;
-        for (int i = 0; i < palette.length; i++) if (block.equals(blocks[i]) && paletteClear[i] == clear && allowed.test(i)) return i;
+        for (int i = 0; i < palette.length; i++)
+            if (block.equals(blocks[i]) && paletteClear[i] == clear && allowed.test(i)) return i;
         return -1;
     }
 
@@ -128,11 +138,16 @@ public final class Recolour {
         for (int k = 0; k < shades; k++) {
             Oklab colour = build.colour(k);
             Oklab target = new Oklab(colour.l() + shift.l(), colour.a() + shift.a(), colour.b() + shift.b());
-            double share = k == 0 ? 0 : Math.min(build.amount(k), build.amount(k - 1)) * (colour.distance(build.colour(k - 1)) + SHARE);
+            double share = k == 0
+                    ? 0
+                    : Math.min(build.amount(k), build.amount(k - 1)) * (colour.distance(build.colour(k - 1)) + SHARE);
             double amount = Math.max(build.amount(k), Double.MIN_NORMAL);
             int least = -1;
             for (int j = 0; j < n; j++) {
-                if (k > 0 && j > 0 && best[k - 1][j - 1] < Double.POSITIVE_INFINITY && (least < 0 || best[k - 1][j - 1] < best[k - 1][least])) least = j - 1;
+                if (k > 0
+                        && j > 0
+                        && best[k - 1][j - 1] < Double.POSITIVE_INFINITY
+                        && (least < 0 || best[k - 1][j - 1] < best[k - 1][least])) least = j - 1;
                 best[k][j] = Double.POSITIVE_INFINITY;
                 if (pin[k] >= 0 && j != pin[k]) continue;
                 double fit = amount * target.distance(palette[eligible[j]]);
@@ -202,7 +217,8 @@ public final class Recolour {
                 double middle = (upTo + weights[eligible[j]] / 2.0) / total, off = Math.abs(middle - place);
                 upTo += weights[eligible[j]];
                 if (j <= room[0] || j >= room[1]) continue;
-                if (weights[eligible[j]] > weights[eligible[heaviest]] || weights[eligible[j]] == weights[eligible[heaviest]] && off < nearest) {
+                if (weights[eligible[j]] > weights[eligible[heaviest]]
+                        || weights[eligible[j]] == weights[eligible[heaviest]] && off < nearest) {
                     heaviest = j;
                     nearest = off;
                 }
@@ -249,7 +265,9 @@ public final class Recolour {
             left -= (int) exact;
             byRemainder[j] = j;
         }
-        Arrays.sort(byRemainder, Comparator.comparingDouble((Integer j) -> -remainder[j]).thenComparingInt(j -> j));
+        Arrays.sort(
+                byRemainder,
+                Comparator.comparingDouble((Integer j) -> -remainder[j]).thenComparingInt(j -> j));
         for (int r = 0; r < left; r++) count[byRemainder[r]]++;
         for (int j = 0, k = fromShade; j < n; j++) for (int c = 0; c < count[j]; c++) at[k++] = fromBlock + j;
     }
@@ -272,13 +290,16 @@ public final class Recolour {
             to[j] = upTo / weight;
         }
         int heaviest = -1, shares = 0;
-        if (main < 0 && shades >= 3) for (int k = 1; k < shades - 1; k++) if (main < 0 || build.amount(k) > build.amount(main)) main = k;
+        if (main < 0 && shades >= 3)
+            for (int k = 1; k < shades - 1; k++) if (main < 0 || build.amount(k) > build.amount(main)) main = k;
         boolean end = main == 0 || main == shades - 1;
         if (main >= 0 && n >= (end ? 2 : 3)) {
             int[] room = room(main, n, keptFrom, keptTo);
             int roomy = heaviest(eligible, at[main], from, to, main, shades, 0, room);
             int crowded = n > shades ? heaviest(eligible, at[main], from, to, main, shades, 1, room) : -1;
-            if (crowded >= 0 && crowded != roomy && (roomy < 0 || weights[eligible[crowded]] > weights[eligible[roomy]])) {
+            if (crowded >= 0
+                    && crowded != roomy
+                    && (roomy < 0 || weights[eligible[crowded]] > weights[eligible[roomy]])) {
                 heaviest = crowded;
                 shares = 1;
             } else {
@@ -286,7 +307,9 @@ public final class Recolour {
             }
             if (heaviest < 0) {
                 heaviest = heaviest(eligible, at[main], from, to, main, shades, shades, room);
-                shares = heaviest < 0 ? 0 : Math.max(0, main - heaviest) + Math.max(0, shades - 1 - main - (n - 1 - heaviest));
+                shares = heaviest < 0
+                        ? 0
+                        : Math.max(0, main - heaviest) + Math.max(0, shades - 1 - main - (n - 1 - heaviest));
             }
             if (heaviest < 0) main = -1;
             if (shares > 1) {
@@ -313,7 +336,8 @@ public final class Recolour {
                         }
                     }
                     best[s][k][j] = Double.POSITIVE_INFINITY;
-                    boolean pinned = shades > 1 && k != main && (k == 0 && j != 0 || k == shades - 1 && j != n - 1) || k == main && j != heaviest;
+                    boolean pinned = shades > 1 && k != main && (k == 0 && j != 0 || k == shades - 1 && j != n - 1)
+                            || k == main && j != heaviest;
                     if (pinned) continue;
                     double fit = share * away(at[k], from[j], to[j]);
                     if (k == 0) {
@@ -331,7 +355,9 @@ public final class Recolour {
                         best[s][k][j] = least;
                         back[s][k][j] = dropAt[lo];
                     }
-                    if (s > 0 && best[s - 1][k - 1][j] != Double.POSITIVE_INFINITY && best[s - 1][k - 1][j] + fit < best[s][k][j]) {
+                    if (s > 0
+                            && best[s - 1][k - 1][j] != Double.POSITIVE_INFINITY
+                            && best[s - 1][k - 1][j] + fit < best[s][k][j]) {
                         best[s][k][j] = best[s - 1][k - 1][j] + fit;
                         back[s][k][j] = j;
                     }
@@ -350,22 +376,29 @@ public final class Recolour {
         return out;
     }
 
-    private int heaviest(int[] eligible, double at, double[] from, double[] to, int main, int shades, int crowded, int[] room) {
+    private int heaviest(
+            int[] eligible, double at, double[] from, double[] to, int main, int shades, int crowded, int[] room) {
         int n = eligible.length, best = -1;
         boolean end = main == 0 || main == shades - 1;
         for (int j = Math.max(end ? 0 : 1, room[0] + 1); j < Math.min(end ? n : n - 1, room[1]); j++) {
             if (Math.max(0, main - j) + Math.max(0, shades - 1 - main - (n - 1 - j)) > crowded) continue;
-            if (best < 0 || weights[eligible[j]] > weights[eligible[best]]
-                    || weights[eligible[j]] == weights[eligible[best]] && away(at, from[j], to[j]) < away(at, from[best], to[best])) {
+            if (best < 0
+                    || weights[eligible[j]] > weights[eligible[best]]
+                    || weights[eligible[j]] == weights[eligible[best]]
+                            && away(at, from[j], to[j]) < away(at, from[best], to[best])) {
                 best = j;
             }
         }
         return best;
     }
 
-    private static double away(double at, double from, double to) { return Math.max(0, Math.max(from - at, at - to)); }
+    private static double away(double at, double from, double to) {
+        return Math.max(0, Math.max(from - at, at - to));
+    }
 
-    public int pick(Look block) { return pick(block, _ -> true); }
+    public int pick(Look block) {
+        return pick(block, _ -> true);
+    }
 
     private boolean any(IntPredicate allowed, boolean clear) {
         for (int i = 0; i < palette.length; i++) if (paletteClear[i] == clear && allowed.test(i)) return true;
@@ -440,7 +473,8 @@ public final class Recolour {
                 }
             }
             int counted = most > fewest && !tied ? largest : -1;
-            if (counted >= 0 && (counted == 0 || counted == shades - 1)) counted = amounts.get(counted) * 2 > all ? counted : inner;
+            if (counted >= 0 && (counted == 0 || counted == shades - 1))
+                counted = amounts.get(counted) * 2 > all ? counted : inner;
             for (int s = 0; s < shades; s++) {
                 amounts.set(s, Math.sqrt(amounts.get(s)));
                 total += amounts.get(s);
@@ -448,28 +482,40 @@ public final class Recolour {
             main = shades == 1 ? 0 : counted;
         }
 
-        int count() { return starts.size(); }
+        int count() {
+            return starts.size();
+        }
 
-        double amount(int shade) { return amounts.get(shade); }
+        double amount(int shade) {
+            return amounts.get(shade);
+        }
 
-        double total() { return total; }
+        double total() {
+            return total;
+        }
 
-        Oklab colour(int shade) { return colours.get(shade); }
+        Oklab colour(int shade) {
+            return colours.get(shade);
+        }
 
         List<String> blocks(int shade) {
-            List<Map.Entry<String, Integer>> out = new ArrayList<>(blocks.get(shade).entrySet());
+            List<Map.Entry<String, Integer>> out =
+                    new ArrayList<>(blocks.get(shade).entrySet());
             out.sort(Map.Entry.<String, Integer>comparingByValue().reversed());
             return out.stream().map(Map.Entry::getKey).toList();
         }
 
-        int main() { return main; }
+        int main() {
+            return main;
+        }
 
         int of(Oklab c, String family) {
             Integer known = shadeOf.get(new Key(c, family));
             if (known == null && family != null) known = shadeOf.get(new Key(c, null));
             if (known != null) return known;
             int best = 0;
-            for (int s = 1; s < starts.size(); s++) if (c.distance(starts.get(s)) < c.distance(starts.get(best))) best = s;
+            for (int s = 1; s < starts.size(); s++)
+                if (c.distance(starts.get(s)) < c.distance(starts.get(best))) best = s;
             return best;
         }
     }

@@ -28,15 +28,17 @@ final class TextureCache {
     private static final String PREFIX = "index-", SUFFIX = ".bin";
 
     static Path folder(IndexOptions options) {
-        if (!options.cacheFolder().isBlank()) return Path.of(options.cacheFolder().strip());
+        if (!options.cacheFolder().isBlank())
+            return Path.of(options.cacheFolder().strip());
         return ChromaStudioClient.platform.configDir().resolve("chromastudio").resolve("cache");
     }
 
     static Path file(Path folder, Collection<String> packs, Collection<String> mods, IndexOptions options) {
         try {
             MessageDigest sha = MessageDigest.getInstance("SHA-256");
-            String text = "format " + FORMAT + "\naverage " + options.animatedAverage()
-                    + "\npacks\n" + String.join("\n", packs) + "\nmods\n" + String.join("\n", mods.stream().sorted().toList());
+            String text = "format " + FORMAT + "\naverage " + options.animatedAverage() + "\npacks\n"
+                    + String.join("\n", packs) + "\nmods\n"
+                    + String.join("\n", mods.stream().sorted().toList());
             String hash = HexFormat.of().formatHex(sha.digest(text.getBytes(StandardCharsets.UTF_8)), 0, 8);
             return folder.resolve(PREFIX + hash + SUFFIX);
         } catch (NoSuchAlgorithmException e) {
@@ -47,7 +49,8 @@ final class TextureCache {
     static Map<String, Textures.Frame> load(Path file) {
         Map<String, Textures.Frame> frames = new HashMap<>();
         if (!Files.isRegularFile(file)) return frames;
-        try (DataInputStream in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(Files.newInputStream(file))))) {
+        try (DataInputStream in =
+                new DataInputStream(new BufferedInputStream(new GZIPInputStream(Files.newInputStream(file))))) {
             if (in.readInt() != MAGIC || in.readInt() != FORMAT) return frames;
             int count = in.readInt();
             for (int n = 0; n < count; n++) {
@@ -62,7 +65,8 @@ final class TextureCache {
                 frames.put(sprite, new Textures.Frame(rgb, alpha, animated));
             }
         } catch (IOException | RuntimeException e) {
-            ChromaStudioClient.LOGGER.warn("Couldn't read the index cache {}, so the textures are read again", file.getFileName(), e);
+            ChromaStudioClient.LOGGER.warn(
+                    "Couldn't read the index cache {}, so the textures are read again", file.getFileName(), e);
             frames.clear();
         }
         return frames;
@@ -72,7 +76,8 @@ final class TextureCache {
         try {
             Files.createDirectories(file.getParent());
             Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
-            try (DataOutputStream out = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(tmp))))) {
+            try (DataOutputStream out =
+                    new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(tmp))))) {
                 out.writeInt(MAGIC);
                 out.writeInt(FORMAT);
                 out.writeInt(frames.size());

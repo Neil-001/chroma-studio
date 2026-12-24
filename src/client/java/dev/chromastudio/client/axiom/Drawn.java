@@ -9,7 +9,9 @@ final class Drawn {
         on = true;
     }
 
-    void stop() { on = false; }
+    void stop() {
+        on = false;
+    }
 
     boolean draw(int frame) {
         boolean kept = frame >= 0 && (!on || last >= 0 && frame - last <= 1);
@@ -18,5 +20,7 @@ final class Drawn {
         return kept;
     }
 
-    boolean missed(int frame) { return on && (frame < 0 || last < 0 || frame - last >= 2); }
+    boolean missed(int frame) {
+        return on && (frame < 0 || last < 0 || frame - last >= 2);
+    }
 }

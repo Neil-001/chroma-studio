@@ -75,13 +75,24 @@ class ShadeStepsTest {
 
     private static Block block(String id, double l, double c, double h, double spread, boolean shaped) {
         String family = id.substring(id.lastIndexOf('_') + 1);
-        String material = id.endsWith("planks") ? "wood" : id.endsWith("wool") ? "wool" : id.equals("clay") ? "earth" : "stone";
-        return new Block(id, new Look(Color.ofOklch(new Oklch(l, c, h)), spread, family, material, shaped, ShadeSteps.decorated("minecraft:" + id)));
+        String material =
+                id.endsWith("planks") ? "wood" : id.endsWith("wool") ? "wool" : id.equals("clay") ? "earth" : "stone";
+        return new Block(
+                id,
+                new Look(
+                        Color.ofOklch(new Oklch(l, c, h)),
+                        spread,
+                        family,
+                        material,
+                        shaped,
+                        ShadeSteps.decorated("minecraft:" + id)));
     }
 
     private static final double DEFAULT = 0.06;
 
-    private static ShadeSteps steps(double step) { return new ShadeSteps(BLOCKS.stream().map(Block::look).toList(), step); }
+    private static ShadeSteps steps(double step) {
+        return new ShadeSteps(BLOCKS.stream().map(Block::look).toList(), step);
+    }
 
     private static int at(String id) {
         for (int i = 0; i < BLOCKS.size(); i++) if (BLOCKS.get(i).id.equals(id)) return i;
@@ -108,13 +119,25 @@ class ShadeStepsTest {
     private static boolean twins(String start, String back) {
         if (start.equals(back)) return true;
         if (back == null) return false;
-        return BLOCKS.get(at(start)).look.colour().oklab().distance(BLOCKS.get(at(back)).look.colour().oklab()) < 2 * Metric.OKLAB.justNoticeable();
+        return BLOCKS.get(at(start))
+                        .look
+                        .colour()
+                        .oklab()
+                        .distance(BLOCKS.get(at(back)).look.colour().oklab())
+                < 2 * Metric.OKLAB.justNoticeable();
     }
 
     @Test
     void stoneBricksStepToTheGreyBlocksABuilderWouldUse() {
         ShadeSteps steps = steps(DEFAULT);
-        assertEquals(List.of("polished_blackstone_bricks", "deepslate_bricks", "tuff_bricks", "stone_bricks", "polished_andesite", "smooth_stone"),
+        assertEquals(
+                List.of(
+                        "polished_blackstone_bricks",
+                        "deepslate_bricks",
+                        "tuff_bricks",
+                        "stone_bricks",
+                        "polished_andesite",
+                        "smooth_stone"),
                 ladder(steps, "stone_bricks"));
     }
 
@@ -122,13 +145,24 @@ class ShadeStepsTest {
     void aStepUpThenDownReturnsToTheStartForCommonBlocks() {
         for (double step : new double[] {ShadeSteps.MIN_STEP, 0.045, DEFAULT}) {
             ShadeSteps steps = steps(step);
-            for (String id : List.of("stone_bricks", "tuff_bricks", "deepslate_bricks", "polished_andesite", "cobbled_deepslate",
-                    "oak_planks", "spruce_planks", "birch_planks", "red_terracotta")) {
+            for (String id : List.of(
+                    "stone_bricks",
+                    "tuff_bricks",
+                    "deepslate_bricks",
+                    "polished_andesite",
+                    "cobbled_deepslate",
+                    "oak_planks",
+                    "spruce_planks",
+                    "birch_planks",
+                    "red_terracotta")) {
                 for (Direction d : Direction.values()) {
                     String there = next(steps, id, d);
                     if (there == null) continue;
                     String back = next(steps, there, d.opposite());
-                    assertTrue(twins(id, back), id + " " + d + " to " + there + " and back to " + back + " at " + step + ": " + ladder(steps, id));
+                    assertTrue(
+                            twins(id, back),
+                            id + " " + d + " to " + there + " and back to " + back + " at " + step + ": "
+                                    + ladder(steps, id));
                 }
             }
         }
@@ -139,15 +173,29 @@ class ShadeStepsTest {
         List<String> failures = new ArrayList<>();
         for (double step = ShadeSteps.MIN_STEP; step <= ShadeSteps.MAX_STEP + 1e-9; step += 0.005) {
             ShadeSteps steps = steps(step);
-            for (String id : List.of("stone_bricks", "tuff_bricks", "deepslate_bricks", "cobbled_deepslate", "polished_andesite", "cobblestone",
-                    "smooth_stone", "oak_planks", "spruce_planks", "birch_planks", "dark_oak_planks", "red_terracotta", "terracotta")) {
+            for (String id : List.of(
+                    "stone_bricks",
+                    "tuff_bricks",
+                    "deepslate_bricks",
+                    "cobbled_deepslate",
+                    "polished_andesite",
+                    "cobblestone",
+                    "smooth_stone",
+                    "oak_planks",
+                    "spruce_planks",
+                    "birch_planks",
+                    "dark_oak_planks",
+                    "red_terracotta",
+                    "terracotta")) {
                 for (Direction d : Direction.values()) {
                     String there = next(steps, id, d);
                     if (there == null) continue;
                     String back = next(steps, there, d.opposite());
-                    boolean shared = id.equals("terracotta") && back.equals("pink_terracotta") || id.equals("oak_planks") && back.equals("jungle_planks")
+                    boolean shared = id.equals("terracotta") && back.equals("pink_terracotta")
+                            || id.equals("oak_planks") && back.equals("jungle_planks")
                             || id.equals("cobblestone") && back.equals("tuff") && step > 0.095;
-                    if (!twins(id, back) && !shared) failures.add(String.format("%.3f %s %s to %s and back to %s", step, id, d, there, back));
+                    if (!twins(id, back) && !shared)
+                        failures.add(String.format("%.3f %s %s to %s and back to %s", step, id, d, there, back));
                 }
             }
         }
@@ -155,7 +203,8 @@ class ShadeStepsTest {
         for (double step = ShadeSteps.MIN_STEP; step <= ShadeSteps.MAX_STEP + 1e-9; step += 0.005) {
             ShadeSteps steps = steps(step);
             String down = next(steps, "stone_bricks", Direction.DARKER);
-            assertEquals("stone_bricks", next(steps, down, Direction.LIGHTER), String.format("%.3f via %s", step, down));
+            assertEquals(
+                    "stone_bricks", next(steps, down, Direction.LIGHTER), String.format("%.3f via %s", step, down));
         }
     }
 
@@ -167,14 +216,21 @@ class ShadeStepsTest {
                 if (decorated(b.id)) continue;
                 for (Direction d : Direction.values()) {
                     String there = next(steps, b.id, d);
-                    assertTrue(there == null || !decorated(there), String.format("%.3f %s %s to %s", step, b.id, d, there));
+                    assertTrue(
+                            there == null || !decorated(there),
+                            String.format("%.3f %s %s to %s", step, b.id, d, there));
                 }
             }
         }
         assertTrue(next(steps(DEFAULT), "mossy_stone_bricks", Direction.DARKER) != null);
     }
 
-    private static boolean decorated(String id) { return id.startsWith("mossy_") || id.startsWith("cracked_") || id.startsWith("chiseled_") || id.startsWith("infested_"); }
+    private static boolean decorated(String id) {
+        return id.startsWith("mossy_")
+                || id.startsWith("cracked_")
+                || id.startsWith("chiseled_")
+                || id.startsWith("infested_");
+    }
 
     @Test
     void mostStepsUndoAcrossTheWholeSet() {
@@ -216,7 +272,10 @@ class ShadeStepsTest {
                 if (b.look.colour().oklch().c() >= Tone.MIN_CHROMA) continue;
                 for (Direction d : Direction.values()) {
                     String there = next(steps, b.id, d);
-                    if (there != null) assertTrue(BLOCKS.get(at(there)).look.colour().oklch().c() < Tone.MIN_CHROMA, b.id + " " + d + " to " + there);
+                    if (there != null)
+                        assertTrue(
+                                BLOCKS.get(at(there)).look.colour().oklch().c() < Tone.MIN_CHROMA,
+                                b.id + " " + d + " to " + there);
                 }
             }
         }
@@ -224,7 +283,8 @@ class ShadeStepsTest {
 
     @Test
     void stoneNeverTurnsToWood() {
-        List<Look> looks = List.of(new Look(Color.ofOklch(new Oklch(0.575, 0.020, 124.2)), 0.071, "bricks", "stone", true),
+        List<Look> looks = List.of(
+                new Look(Color.ofOklch(new Oklch(0.575, 0.020, 124.2)), 0.071, "bricks", "stone", true),
                 new Look(Color.ofOklch(new Oklch(0.644, 0.022, 65.0)), 0.063, "planks", "wood", true));
         assertEquals(-1, new ShadeSteps(looks, DEFAULT).next(0, Direction.LIGHTER, _ -> true));
     }
@@ -236,8 +296,14 @@ class ShadeStepsTest {
             for (int i = 0; i < BLOCKS.size(); i++) {
                 double l = BLOCKS.get(i).look.colour().oklch().l();
                 int up = steps.next(i, Direction.LIGHTER, _ -> true), down = steps.next(i, Direction.DARKER, _ -> true);
-                if (up >= 0) assertTrue(BLOCKS.get(up).look.colour().oklch().l() - l >= 0.02, BLOCKS.get(i).id + " to " + BLOCKS.get(up).id);
-                if (down >= 0) assertTrue(l - BLOCKS.get(down).look.colour().oklch().l() >= 0.02, BLOCKS.get(i).id + " to " + BLOCKS.get(down).id);
+                if (up >= 0)
+                    assertTrue(
+                            BLOCKS.get(up).look.colour().oklch().l() - l >= 0.02,
+                            BLOCKS.get(i).id + " to " + BLOCKS.get(up).id);
+                if (down >= 0)
+                    assertTrue(
+                            l - BLOCKS.get(down).look.colour().oklch().l() >= 0.02,
+                            BLOCKS.get(i).id + " to " + BLOCKS.get(down).id);
             }
         }
     }
@@ -254,7 +320,8 @@ class ShadeStepsTest {
         for (int i = 0; i < BLOCKS.size(); i++) {
             int down = steps.next(i, Direction.DARKER, _ -> true);
             if (down < 0) continue;
-            total += BLOCKS.get(i).look.colour().oklch().l() - BLOCKS.get(down).look.colour().oklch().l();
+            total += BLOCKS.get(i).look.colour().oklch().l()
+                    - BLOCKS.get(down).look.colour().oklch().l();
             n++;
         }
         return total / n;
@@ -274,7 +341,10 @@ class ShadeStepsTest {
         int tuffBricks = at("tuff_bricks");
         int picked = steps.next(at("stone_bricks"), Direction.DARKER, i -> i != tuffBricks);
         assertTrue(picked >= 0 && picked != tuffBricks);
-        assertTrue(Set.of("tuff", "polished_tuff", "cobbled_deepslate", "polished_deepslate", "deepslate_bricks").contains(BLOCKS.get(picked).id), BLOCKS.get(picked).id);
+        assertTrue(
+                Set.of("tuff", "polished_tuff", "cobbled_deepslate", "polished_deepslate", "deepslate_bricks")
+                        .contains(BLOCKS.get(picked).id),
+                BLOCKS.get(picked).id);
         assertEquals(-1, steps.next(at("stone_bricks"), Direction.DARKER, _ -> false));
     }
 
@@ -326,7 +396,10 @@ class ShadeStepsTest {
                 for (Direction d : Direction.values()) {
                     String there = nextIn(DESERT, steps, b.id, d);
                     if (there == null) continue;
-                    assertEquals(b.id.equals("birch_planks"), there.equals("birch_planks"), at + " " + b.id + " " + d + " to " + there);
+                    assertEquals(
+                            b.id.equals("birch_planks"),
+                            there.equals("birch_planks"),
+                            at + " " + b.id + " " + d + " to " + there);
                     assertTrue(decorated(b.id) || !decorated(there), at + " " + b.id + " " + d + " to " + there);
                 }
             }
@@ -336,7 +409,10 @@ class ShadeStepsTest {
 
     @Test
     void aGreyInAPaletteStaysGrey() {
-        List<Look> looks = List.of(BLOCKS.get(at("stone_bricks")).look, BLOCKS.get(at("light_gray_terracotta")).look, BLOCKS.get(at("bricks")).look);
+        List<Look> looks = List.of(
+                BLOCKS.get(at("stone_bricks")).look,
+                BLOCKS.get(at("light_gray_terracotta")).look,
+                BLOCKS.get(at("bricks")).look);
         assertEquals(-1, new ShadeSteps(looks, DEFAULT, true).next(0, Direction.DARKER, _ -> true));
     }
 }
