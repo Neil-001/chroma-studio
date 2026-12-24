@@ -7,7 +7,9 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.List;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -28,6 +30,7 @@ public final class StartupTest {
 
     private final Minecraft mc = Minecraft.getInstance();
     private final Deque<Step> steps = new ArrayDeque<>();
+    private final List<Path> pictures = new ArrayList<>();
     private int waited;
 
     public StartupTest() {
@@ -47,7 +50,8 @@ public final class StartupTest {
                 "the settings",
                 () -> waited > SETTLE && mc.gui.screen() instanceof SettingsScreen,
                 () -> capture("settings")));
-        steps.add(new Step("the last picture", () -> waited > SETTLE, this::pass));
+        steps.add(new Step(
+                "the pictures", () -> waited > SETTLE && pictures.stream().allMatch(Files::exists), this::pass));
     }
 
     public void tick() {
@@ -85,6 +89,7 @@ public final class StartupTest {
 
     private void capture(String name) {
         Screenshot.grab(mc.gameDirectory, name + ".png", mc.gameRenderer.mainRenderTarget(), 1, _ -> {});
+        pictures.add(Path.of("screenshots", name + ".png"));
     }
 
     private void pass() {

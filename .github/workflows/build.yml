@@ -81,8 +81,9 @@ jobs:
 
       - name: Start the game on the latest Minecraft
         run: |
+          ./gradlew :${{ matrix.loader }}:jar
           latest=$(sed -n 's/^latest_neoforge_version=//p' gradle.properties)
-          xvfb-run -a ./gradlew :${{ matrix.loader }}:startupTest -Pneoforge_version="$latest"
+          xvfb-run -a ./gradlew :${{ matrix.loader }}:startupTest -Pneoforge_version="$latest" -x :neoforge:jar
 
       - if: always()
         uses: actions/upload-artifact@v7
