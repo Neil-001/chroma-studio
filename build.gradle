@@ -12,7 +12,7 @@ checkstyle {
 	toolVersion = checkstyle_version
 }
 
-def checkstyleTask = tasks.register('checkstyle', Checkstyle) {
+tasks.register('checkstyle', Checkstyle) {
 	source = fileTree(rootDir) {
 		include '*.gradle', '*/build.gradle', 'src/**/*.java', '*/src/**/*.java'
 	}
@@ -21,7 +21,7 @@ def checkstyleTask = tasks.register('checkstyle', Checkstyle) {
 }
 
 tasks.named('check') {
-	dependsOn checkstyleTask
+	dependsOn 'checkstyle'
 }
 
 subprojects {
