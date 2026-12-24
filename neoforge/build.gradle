@@ -62,7 +62,6 @@ repositories {
 neoForge {
 	enable {
 		version = project.neoforge_version
-		// Skips decompiling Minecraft: that step's 4 GB JVM stalls an 8 GB WSL machine, and the build doesn't use the sources.
 		disableRecompilation = true
 	}
 	runs {
@@ -104,8 +103,9 @@ dependencies {
 }
 
 processResources {
-	inputs.property "version", project.version
+	def metadata = [version: project.version]
+	inputs.properties metadata
 	filesMatching("META-INF/neoforge.mods.toml") {
-		expand "version": project.version
+		expand metadata
 	}
 }

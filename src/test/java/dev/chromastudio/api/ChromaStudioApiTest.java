@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.chromastudio.client.PaletteStore;
+import dev.chromastudio.core.color.Face;
 import dev.chromastudio.core.palette.Palette;
 import dev.chromastudio.core.palette.PaletteEntry;
 import dev.chromastudio.core.palette.StoredGradient;
@@ -20,6 +21,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class ChromaStudioApiTest {
+    @Test
+    void facesAreInTheOrderOfTheGamesDirections() {
+        for (Direction direction : Direction.values()) {
+            assertEquals(direction.name(), Face.values()[direction.ordinal()].name());
+        }
+    }
+
     @Test
     void palettesAreThePlayersOwnThenThePresetsAsCopies(@TempDir Path dir) {
         PaletteStore store = new PaletteStore(dir);
