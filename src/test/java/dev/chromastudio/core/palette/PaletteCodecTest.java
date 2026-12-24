@@ -13,7 +13,8 @@ class PaletteCodecTest {
     @Test
     void idWithPropertiesAddsBracketsOnlyWhenThereAreProperties() {
         assertEquals("minecraft:stone", new PaletteEntry("minecraft:stone", "").idWithProperties());
-        assertEquals("minecraft:oak_log[axis=y]", new PaletteEntry("minecraft:oak_log", "axis=y", 2).idWithProperties());
+        assertEquals(
+                "minecraft:oak_log[axis=y]", new PaletteEntry("minecraft:oak_log", "axis=y", 2).idWithProperties());
         assertEquals("oak_log[axis=y]", new PaletteEntry("minecraft:oak_log", "axis=y").shortIdWithProperties());
         assertEquals("create:andesite_casing", new PaletteEntry("create:andesite_casing", "").shortIdWithProperties());
         assertThrows(IllegalArgumentException.class, () -> new PaletteEntry("minecraft:stone", "", 0));
@@ -77,23 +78,32 @@ class PaletteCodecTest {
         assertEquals("", p.name);
         assertEquals(List.of("a", "b"), p.tags);
         assertEquals("", p.notes);
-        assertEquals(List.of(
-                new PaletteEntry("minecraft:stone", "", 1),
-                new PaletteEntry("minecraft:andesite", "", 1),
-                new PaletteEntry("minecraft:granite", "", 4)), p.entries);
+        assertEquals(
+                List.of(
+                        new PaletteEntry("minecraft:stone", "", 1),
+                        new PaletteEntry("minecraft:andesite", "", 1),
+                        new PaletteEntry("minecraft:granite", "", 4)),
+                p.entries);
     }
 
     @Test
     void aMissingOrWrongFormatIsRefusedInPlainWords() {
-        assertEquals(UnreadablePalette.Reason.NO_FORMAT, assertThrows(UnreadablePalette.class, () -> PaletteCodec.fromJson("{\"name\": \"x\"}")).reason());
+        assertEquals(
+                UnreadablePalette.Reason.NO_FORMAT,
+                assertThrows(UnreadablePalette.class, () -> PaletteCodec.fromJson("{\"name\": \"x\"}"))
+                        .reason());
         UnreadablePalette newer = assertThrows(UnreadablePalette.class, () -> PaletteCodec.fromJson("{\"format\": 2}"));
         assertEquals(UnreadablePalette.Reason.OTHER_FORMAT, newer.reason());
         assertEquals(List.of("2", "1"), newer.args());
         for (String format : List.of("\"1\"", "\"2\"", "null", "{}", "[2]")) {
-            UnreadablePalette notNumber = assertThrows(UnreadablePalette.class, () -> PaletteCodec.fromJson("{\"format\": " + format + "}"));
+            UnreadablePalette notNumber =
+                    assertThrows(UnreadablePalette.class, () -> PaletteCodec.fromJson("{\"format\": " + format + "}"));
             assertEquals(UnreadablePalette.Reason.NO_FORMAT, notNumber.reason(), format);
         }
-        assertEquals(List.of("2.5", "1"), assertThrows(UnreadablePalette.class, () -> PaletteCodec.fromJson("{\"format\": 2.5}")).args());
+        assertEquals(
+                List.of("2.5", "1"),
+                assertThrows(UnreadablePalette.class, () -> PaletteCodec.fromJson("{\"format\": 2.5}"))
+                        .args());
         assertThrows(UnreadablePalette.class, () -> PaletteCodec.fromJson("[1]"));
         assertThrows(UnreadablePalette.class, () -> PaletteCodec.fromJson("{\"format\": 1"));
         assertThrows(UnreadablePalette.class, () -> PaletteCodec.fromJson(""));
@@ -137,11 +147,14 @@ class PaletteCodecTest {
     @Test
     void replacingAnEntryKeepsItsPlaceAndMergesARepeat() {
         Palette p = new Palette("Modded");
-        PaletteEntry casing = new PaletteEntry("create:andesite_casing", "", 3), shingles = new PaletteEntry("create:copper_shingles", "", 2);
+        PaletteEntry casing = new PaletteEntry("create:andesite_casing", "", 3),
+                shingles = new PaletteEntry("create:copper_shingles", "", 2);
         p.entries.addAll(List.of(casing, new PaletteEntry("minecraft:stone", ""), shingles));
         p.replace(casing, new PaletteEntry("minecraft:andesite", ""));
         assertEquals(new PaletteEntry("minecraft:andesite", "", 3), p.entries.getFirst());
         p.replace(shingles, new PaletteEntry("minecraft:andesite", ""));
-        assertEquals(List.of(new PaletteEntry("minecraft:andesite", "", 5), new PaletteEntry("minecraft:stone", "")), p.entries);
+        assertEquals(
+                List.of(new PaletteEntry("minecraft:andesite", "", 5), new PaletteEntry("minecraft:stone", "")),
+                p.entries);
     }
 }

@@ -12,7 +12,6 @@ public enum Harmony {
     TETRADIC(0, 60, 180, 240),
     SQUARE(0, 90, 180, 270),
     MONOCHROMATIC(0);
-
     public static final double MIN_LIGHTNESS = 0.2, MAX_LIGHTNESS = 0.95;
 
     @SuppressWarnings("ImmutableEnumChecker")

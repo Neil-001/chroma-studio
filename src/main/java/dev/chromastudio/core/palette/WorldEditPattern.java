@@ -8,7 +8,13 @@ public final class WorldEditPattern {
 
     private WorldEditPattern() {}
 
-    public enum Kind { COMMAND, FROM, SHARE, BLOCK, SEPARATOR }
+    public enum Kind {
+        COMMAND,
+        FROM,
+        SHARE,
+        BLOCK,
+        SEPARATOR
+    }
 
     public record Piece(Kind kind, String text) {}
 
@@ -25,13 +31,15 @@ public final class WorldEditPattern {
     }
 
     public static List<Piece> pieces(String which, Palette p, String replaceFrom) {
-        if (which == null || !COMMANDS.contains(which)) throw new IllegalArgumentException("Unknown WorldEdit command: " + which);
+        if (which == null || !COMMANDS.contains(which))
+            throw new IllegalArgumentException("Unknown WorldEdit command: " + which);
         if (p.entries.isEmpty()) throw new IllegalArgumentException("The palette is empty");
         List<Piece> out = new ArrayList<>();
         out.add(new Piece(Kind.COMMAND, "//" + which));
         out.add(new Piece(Kind.SEPARATOR, " "));
         if (which.equals("replace")) {
-            if (replaceFrom == null || replaceFrom.isBlank()) throw new IllegalArgumentException("Replace needs the blocks to replace");
+            if (replaceFrom == null || replaceFrom.isBlank())
+                throw new IllegalArgumentException("Replace needs the blocks to replace");
             String[] blocks = replaceFrom.strip().split(",", -1);
             for (int i = 0; i < blocks.length; i++) {
                 if (i > 0) out.add(new Piece(Kind.SEPARATOR, ","));

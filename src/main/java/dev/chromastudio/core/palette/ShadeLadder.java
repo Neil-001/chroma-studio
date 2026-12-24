@@ -33,7 +33,9 @@ public final class ShadeLadder {
                 at--;
             } else ideal.removeLast();
         }
-        List<Gradient.Candidate> steps = Gradient.solve(ideal, pool, Metric.OKLAB, GradientFit.SMOOTH, Map.of(at, anchor.key())).steps();
+        List<Gradient.Candidate> steps = Gradient.solve(
+                        ideal, pool, Metric.OKLAB, GradientFit.SMOOTH, Map.of(at, anchor.key()))
+                .steps();
         List<Object> ladder = new ArrayList<>(List.of(anchor.key()));
         double last = start.l();
         for (int i = at + 1; i < steps.size(); i++) {
@@ -52,7 +54,11 @@ public final class ShadeLadder {
         return List.copyOf(ladder);
     }
 
-    private static Oklab look(Gradient.Candidate c) { return c.distribution().mean().oklab(); }
+    private static Oklab look(Gradient.Candidate c) {
+        return c.distribution().mean().oklab();
+    }
 
-    private static double off(Oklab look, Oklch ideal) { return look.distance(Color.ofOklch(ideal).oklab()); }
+    private static double off(Oklab look, Oklch ideal) {
+        return look.distance(Color.ofOklch(ideal).oklab());
+    }
 }

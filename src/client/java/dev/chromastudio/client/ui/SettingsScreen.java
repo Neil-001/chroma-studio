@@ -35,7 +35,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 
 public final class SettingsScreen extends Screen {
-    private static final int TOP = 24, BOTTOM = 26, ROW = 20, HEADING = 22, CONTROL_W = 130, M = 12, GAP = 2, FADE = 6, COUNT_H = 14;
+    private static final int TOP = 24,
+            BOTTOM = 26,
+            ROW = 20,
+            HEADING = 22,
+            CONTROL_W = 130,
+            M = 12,
+            GAP = 2,
+            FADE = 6,
+            COUNT_H = 14;
     private static final String MOD_KEYS = "modKeys";
 
     private final Screen parent;
@@ -61,17 +69,31 @@ public final class SettingsScreen extends Screen {
         list.wheelNeedsClick();
     }
 
-    private int listBottom() { return height - BOTTOM; }
-    private int columnWidth() { return Math.min(340, width - 2 * M); }
-    private int left() { return (width - columnWidth()) / 2; }
+    private int listBottom() {
+        return height - BOTTOM;
+    }
 
-    private static Component tr(String key) { return Component.translatable("settings.chromastudio." + key); }
+    private int columnWidth() {
+        return Math.min(340, width - 2 * M);
+    }
+
+    private int left() {
+        return (width - columnWidth()) / 2;
+    }
+
+    private static Component tr(String key) {
+        return Component.translatable("settings.chromastudio." + key);
+    }
 
     @Override
     protected void init() {
         Theme.sync();
         int colW = columnWidth(), left = left();
-        int jumpW = ModSettings.GROUPS.keySet().stream().mapToInt(id -> font.width(tr("group." + id))).max().orElse(0) + 28;
+        int jumpW = ModSettings.GROUPS.keySet().stream()
+                        .mapToInt(id -> font.width(tr("group." + id)))
+                        .max()
+                        .orElse(0)
+                + 28;
         jumpW = Math.min(jumpW, colW * 3 / 8);
         int titleW = Math.min(font.width(title), colW - 8 - GAP - jumpW - 100);
         searchW = colW - titleW - 8 - GAP - jumpW;
@@ -85,9 +107,12 @@ public final class SettingsScreen extends Screen {
         });
         addRenderableWidget(searchField);
         clear = addRenderableWidget(Button.builder(Component.literal("×"), _ -> searchField.setValue(""))
-                .bounds(searchField.getX() + searchW - Widgets.H, 4, Widgets.H, Widgets.H).tooltip(Tooltip.create(tr("clear"))).build());
+                .bounds(searchField.getX() + searchW - Widgets.H, 4, Widgets.H, Widgets.H)
+                .tooltip(Tooltip.create(tr("clear")))
+                .build());
         jump = addRenderableWidget(Button.builder(tr("jump"), _ -> open(new Sections()))
-                .bounds(left + colW - jumpW, 4, jumpW, Widgets.H).build());
+                .bounds(left + colW - jumpW, 4, jumpW, Widgets.H)
+                .build());
 
         Component undoAll = tr("undo_all"), resetAll = tr("reset_all"), doneLabel = Component.translatable("gui.done");
         int[] w = {Widgets.buttonWidth(undoAll), Widgets.buttonWidth(resetAll), Widgets.buttonWidth(doneLabel) + 14};
@@ -95,11 +120,17 @@ public final class SettingsScreen extends Screen {
         if (wanted > room) for (int i = 0; i < w.length; i++) w[i] = w[i] * room / wanted;
         int by = height - 22, right = left + colW;
         Button undo = addRenderableWidget(Button.builder(undoAll, _ -> {
-            ModSettings.restore(atOpen);
-            applied(true);
-        }).bounds(left, by, w[0], 18).build());
-        Button reset = addRenderableWidget(Button.builder(resetAll, _ -> open(new Confirm())).bounds(left + w[0] + 3 * GAP, by, w[1], 18).build());
-        addRenderableWidget(Button.builder(doneLabel, _ -> onClose()).bounds(right - w[2], by, w[2], 18).build());
+                    ModSettings.restore(atOpen);
+                    applied(true);
+                })
+                .bounds(left, by, w[0], 18)
+                .build());
+        Button reset = addRenderableWidget(Button.builder(resetAll, _ -> open(new Confirm()))
+                .bounds(left + w[0] + 3 * GAP, by, w[1], 18)
+                .build());
+        addRenderableWidget(Button.builder(doneLabel, _ -> onClose())
+                .bounds(right - w[2], by, w[2], 18)
+                .build());
 
         buildList();
         undos.put("", undo);
@@ -109,7 +140,9 @@ public final class SettingsScreen extends Screen {
         if (popup != null) popup.layout(width, height);
     }
 
-    private static String text(String name) { return tr(name).getString() + " " + tr(name + ".tip").getString(); }
+    private static String text(String name) {
+        return tr(name).getString() + " " + tr(name + ".tip").getString();
+    }
 
     private void buildList() {
         stale = false;
@@ -121,8 +154,11 @@ public final class SettingsScreen extends Screen {
         cyclers.clear();
         stops.clear();
         Map<String, List<String>> rows = new LinkedHashMap<>();
-        ModSettings.GROUPS.forEach((group, names) -> rows.put(group, names.stream().filter(SettingsScreen::shown).toList()));
-        rows.computeIfPresent("window", (_, names) -> Stream.concat(Stream.of(MOD_KEYS), names.stream()).toList());
+        ModSettings.GROUPS.forEach((group, names) ->
+                rows.put(group, names.stream().filter(SettingsScreen::shown).toList()));
+        rows.computeIfPresent(
+                "window",
+                (_, names) -> Stream.concat(Stream.of(MOD_KEYS), names.stream()).toList());
         Map<String, List<String>> shown = SettingsFilter.filter(rows, search, SettingsScreen::text);
         noRows = shown.isEmpty();
         shownRows = shown.values().stream().mapToInt(List::size).sum();
@@ -149,13 +185,26 @@ public final class SettingsScreen extends Screen {
             showUndo(id, undos.get(id));
             if (id.equals("index")) {
                 Component refresh = tr("refresh");
-                list.button(x - GAP - Widgets.buttonWidth(refresh), y + 4, refresh, () -> BlockIndex.get().rebuild()).setTooltip(Tooltip.create(tr("refresh.tip")));
+                list.button(
+                                x - GAP - Widgets.buttonWidth(refresh),
+                                y + 4,
+                                refresh,
+                                () -> BlockIndex.get().rebuild())
+                        .setTooltip(Tooltip.create(tr("refresh.tip")));
             }
             y += HEADING;
             boolean stripe = false;
             for (String name : group.getValue()) {
                 stops.add(y - TOP - 3);
-                Band band = list.add(new Band(left - 4, y - 1, colW + 8, ROW - 2, name, stripe, left + 4 + font.width(tr(name)), left + colW - CONTROL_W));
+                Band band = list.add(new Band(
+                        left - 4,
+                        y - 1,
+                        colW + 8,
+                        ROW - 2,
+                        name,
+                        stripe,
+                        left + 4 + font.width(tr(name)),
+                        left + colW - CONTROL_W));
                 stripe = !stripe;
                 AbstractWidget made = control(name, left + colW - CONTROL_W, y, tr(name + ".tip"));
                 band.note = note(name);
@@ -194,7 +243,15 @@ public final class SettingsScreen extends Screen {
 
     private final class Sections extends Popup {
         Sections() {
-            super(tr("jump.title"), groupTops.keySet().stream().mapToInt(id -> Widgets.buttonWidth(tr("group." + id))).max().orElse(0) + 30, TITLE_H + 7 + groupTops.size() * (Widgets.H + GAP), () -> popup = null);
+            super(
+                    tr("jump.title"),
+                    groupTops.keySet().stream()
+                                    .mapToInt(id -> Widgets.buttonWidth(tr("group." + id)))
+                                    .max()
+                                    .orElse(0)
+                            + 30,
+                    TITLE_H + 7 + groupTops.size() * (Widgets.H + GAP),
+                    () -> popup = null);
         }
 
         @Override
@@ -208,10 +265,11 @@ public final class SettingsScreen extends Screen {
             String here = current;
             for (String id : groupTops.keySet()) {
                 Component name = tr("group." + id);
-                Button b = widgets.button(in.x(), y, in.w(), id.equals(here) ? name.copy().withColor(Theme.ACCENT) : name, () -> {
-                    list.scrollTo(groupTops.get(id));
-                    close();
-                });
+                Button b = widgets.button(
+                        in.x(), y, in.w(), id.equals(here) ? name.copy().withColor(Theme.ACCENT) : name, () -> {
+                            list.scrollTo(groupTops.get(id));
+                            close();
+                        });
                 if (id.equals(here)) widgets.setFocused(b);
                 y += Widgets.H + GAP;
             }
@@ -220,10 +278,12 @@ public final class SettingsScreen extends Screen {
         @Override
         boolean keyPressed(KeyEvent e) {
             boolean back = e.key() == InputConstants.KEY_UP || e.key() == InputConstants.KEY_TAB && e.hasShiftDown();
-            if (!back && e.key() != InputConstants.KEY_DOWN && e.key() != InputConstants.KEY_TAB) return super.keyPressed(e);
+            if (!back && e.key() != InputConstants.KEY_DOWN && e.key() != InputConstants.KEY_TAB)
+                return super.keyPressed(e);
             List<AbstractWidget> choices = widgets.children();
             int at = choices.indexOf(widgets.getFocused());
-            widgets.setFocused(choices.get(Math.floorMod(at + (back ? -1 : 1) + (at < 0 && back ? 1 : 0), choices.size())));
+            widgets.setFocused(
+                    choices.get(Math.floorMod(at + (back ? -1 : 1) + (at < 0 && back ? 1 : 0), choices.size())));
             return true;
         }
     }
@@ -242,11 +302,15 @@ public final class SettingsScreen extends Screen {
     }
 
     private static Stream<String> changedFromDefault(String group) {
-        Stream<String> names = group.isEmpty() ? ModSettings.GROUPS.values().stream().flatMap(List::stream) : ModSettings.GROUPS.get(group).stream();
+        Stream<String> names = group.isEmpty()
+                ? ModSettings.GROUPS.values().stream().flatMap(List::stream)
+                : ModSettings.GROUPS.get(group).stream();
         return names.filter(name -> shown(name) && !ModSettings.isDefault(name));
     }
 
-    private static boolean atDefaults(String group) { return changedFromDefault(group).findAny().isEmpty(); }
+    private static boolean atDefaults(String group) {
+        return changedFromDefault(group).findAny().isEmpty();
+    }
 
     private void showReset(String group, Button reset) {
         reset.active = !atDefaults(group);
@@ -278,16 +342,25 @@ public final class SettingsScreen extends Screen {
             Component names = changedText(all, listed);
             while (listed > 1 && lines(names) > 4) names = changedText(all, --listed);
             changed = names;
-            super(tr("reset_all.title"), W, TITLE_H + 7 + (lines(QUESTION) + Math.min(4, lines(names))) * 9 + 8 + Widgets.H, () -> popup = null);
+            super(
+                    tr("reset_all.title"),
+                    W,
+                    TITLE_H + 7 + (lines(QUESTION) + Math.min(4, lines(names))) * 9 + 8 + Widgets.H,
+                    () -> popup = null);
         }
 
         private static Component changedText(List<Component> all, int listed) {
             List<Component> names = new ArrayList<>(all.subList(0, listed));
-            if (listed < all.size()) names.add(Component.translatable("settings.chromastudio.reset_all.more", all.size() - listed));
-            return Component.translatable("settings.chromastudio.reset_all.changed", ComponentUtils.formatList(names, Component.literal(", ")));
+            if (listed < all.size())
+                names.add(Component.translatable("settings.chromastudio.reset_all.more", all.size() - listed));
+            return Component.translatable(
+                    "settings.chromastudio.reset_all.changed",
+                    ComponentUtils.formatList(names, Component.literal(", ")));
         }
 
-        private static int lines(Component text) { return Minecraft.getInstance().font.split(text, W - 10).size(); }
+        private static int lines(Component text) {
+            return Minecraft.getInstance().font.split(text, W - 10).size();
+        }
 
         @Override
         protected void build(Bounds in) {
@@ -341,8 +414,11 @@ public final class SettingsScreen extends Screen {
             else if (stripe) g.fill(x, y, x + width, y + height, Theme.veil(0x08));
             boolean changed = !setting.equals(MOD_KEYS) && !ModSettings.isDefault(setting);
             if (changed) g.fill(x, y + 2, x + 2, y + height - 2, Theme.HIGHLIGHT);
-            List<Component> tags = !changed ? note == null ? List.of() : List.of(note)
-                    : note == null ? List.of(tr("changed")) : List.of(tr("changed").copy().append("  ").append(note), note);
+            List<Component> tags = !changed
+                    ? note == null ? List.of() : List.of(note)
+                    : note == null
+                            ? List.of(tr("changed"))
+                            : List.of(tr("changed").copy().append("  ").append(note), note);
             for (Component tag : tags) {
                 int tx = controlX - 6 - Widgets.tw(tag);
                 if (tx <= labelRight + 6) continue;
@@ -352,7 +428,7 @@ public final class SettingsScreen extends Screen {
         }
 
         @Override
-        protected void updateWidgetNarration(NarrationElementOutput builder) { }
+        protected void updateWidgetNarration(NarrationElementOutput builder) {}
     }
 
     private static final class Swatch extends AbstractWidget {
@@ -366,11 +442,12 @@ public final class SettingsScreen extends Screen {
 
         @Override
         protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-            Widgets.swatch(g, getX(), getY(), width, height, Theme.base(ThemeChoice.CUSTOM, (String) ModSettings.get(setting)));
+            Widgets.swatch(g, getX(), getY(), width, height, Theme.base(ThemeChoice.CUSTOM, (String)
+                    ModSettings.get(setting)));
         }
 
         @Override
-        protected void updateWidgetNarration(NarrationElementOutput builder) { }
+        protected void updateWidgetNarration(NarrationElementOutput builder) {}
     }
 
     private AbstractWidget control(String name, int x, int y, Component tip) {
@@ -381,7 +458,10 @@ public final class SettingsScreen extends Screen {
         }
         AbstractWidget made = control(name, x, y, tip, ModSettings.type(name));
         if (!(made instanceof CycleButton) && made.active)
-            made.setTooltip(Tooltip.create(name.equals("customColour") && ModSettings.theme != ThemeChoice.CUSTOM ? tr(name + ".use.tip") : tip));
+            made.setTooltip(Tooltip.create(
+                    name.equals("customColour") && ModSettings.theme != ThemeChoice.CUSTOM
+                            ? tr(name + ".use.tip")
+                            : tip));
         if (made instanceof CycleButton<?> c && made.active && !toggles.contains(c)) cyclers.add(c);
         return made;
     }
@@ -390,56 +470,132 @@ public final class SettingsScreen extends Screen {
         Class<?> type = name.equals(MOD_KEYS) ? String.class : ModSettings.type(name);
         if (type != int.class && type != double.class) return null;
         boolean whole = type == int.class;
-        return Component.translatable("settings.chromastudio.range", Widgets.number(ModSettings.min(name), whole), Widgets.number(ModSettings.max(name), whole));
+        return Component.translatable(
+                "settings.chromastudio.range",
+                Widgets.number(ModSettings.min(name), whole),
+                Widgets.number(ModSettings.max(name), whole));
     }
 
     private AbstractWidget control(String name, int x, int y, Component tip, Class<?> type) {
         Object value = ModSettings.get(name);
         if (name.equals("dioramaPerspective"))
-            return list.cycler(x, y, CONTROL_W, null, List.of(false, true), (Boolean) value,
-                    v -> Component.translatable("option.chromastudio.projection." + (v ? "perspective" : "orthographic")), v -> ModSettings.set(name, v), tip);
+            return list.cycler(
+                    x,
+                    y,
+                    CONTROL_W,
+                    null,
+                    List.of(false, true),
+                    (Boolean) value,
+                    v -> Component.translatable(
+                            "option.chromastudio.projection." + (v ? "perspective" : "orthographic")),
+                    v -> ModSettings.set(name, v),
+                    tip);
         if (name.equals("hotbarAxiom") && AxiomBridge.hotbarsUnsupported().isPresent())
-            return Widgets.disable(list.toggle(x, y, CONTROL_W, null, false, v -> ModSettings.set(name, v)), AxiomBridge.hotbarsUnsupported().orElseThrow());
+            return Widgets.disable(
+                    list.toggle(x, y, CONTROL_W, null, false, v -> ModSettings.set(name, v)),
+                    AxiomBridge.hotbarsUnsupported().orElseThrow());
         if (type == boolean.class) {
-            CycleButton<Boolean> toggle = list.cycler(x, y, CONTROL_W, null, List.of(true, false), (Boolean) value,
-                    v -> v ? CommonComponents.OPTION_ON.copy().withColor(Theme.GOOD) : CommonComponents.OPTION_OFF, v -> ModSettings.set(name, v), tip);
+            CycleButton<Boolean> toggle = list.cycler(
+                    x,
+                    y,
+                    CONTROL_W,
+                    null,
+                    List.of(true, false),
+                    (Boolean) value,
+                    v -> v ? CommonComponents.OPTION_ON.copy().withColor(Theme.GOOD) : CommonComponents.OPTION_OFF,
+                    v -> ModSettings.set(name, v),
+                    tip);
             toggles.add(toggle);
             return toggle;
         }
         if (name.equals("shadeStep") && ModSettings.shadeScroll != ShadeScrollMode.SHADES)
-            return Widgets.disable(list.spin(x, y, CONTROL_W, ModSettings.shadeStep, 1, ModSettings.min(name), ModSettings.max(name), true, _ -> { }), tr("shadeStep.off"));
+            return Widgets.disable(
+                    list.spin(
+                            x,
+                            y,
+                            CONTROL_W,
+                            ModSettings.shadeStep,
+                            1,
+                            ModSettings.min(name),
+                            ModSettings.max(name),
+                            true,
+                            _ -> {}),
+                    tr("shadeStep.off"));
         if (type == int.class || type == double.class) {
             boolean whole = type == int.class;
-            return list.spin(x, y, CONTROL_W, ((Number) value).doubleValue(), whole ? 1 : 0.05, ModSettings.min(name), ModSettings.max(name),
-                    whole, v -> ModSettings.set(name, v));
+            return list.spin(
+                    x,
+                    y,
+                    CONTROL_W,
+                    ((Number) value).doubleValue(),
+                    whole ? 1 : 0.05,
+                    ModSettings.min(name),
+                    ModSettings.max(name),
+                    whole,
+                    v -> ModSettings.set(name, v));
         }
         if (type.isEnum()) {
             String prefix = "option.chromastudio." + type.getSimpleName().toLowerCase(Locale.ROOT) + ".";
-            return list.cycler(x, y, CONTROL_W, null, List.of((Object[]) type.getEnumConstants()), value,
-                    v -> Component.translatable(prefix + ((Enum<?>) v).name().toLowerCase(Locale.ROOT)), v -> {
+            return list.cycler(
+                    x,
+                    y,
+                    CONTROL_W,
+                    null,
+                    List.of((Object[]) type.getEnumConstants()),
+                    value,
+                    v -> Component.translatable(prefix + ((Enum<?>) v).name().toLowerCase(Locale.ROOT)),
+                    v -> {
                         ModSettings.set(name, v);
                         if (name.equals("theme") || name.equals("shadeScroll")) stale = true;
-                    }, tip);
+                    },
+                    tip);
         }
         String text = (String) value;
-        String option = name.equals("filterKind") ? "kind.chromastudio." : "option.chromastudio." + name.toLowerCase(Locale.ROOT) + ".";
+        String option = name.equals("filterKind")
+                ? "kind.chromastudio."
+                : "option.chromastudio." + name.toLowerCase(Locale.ROOT) + ".";
         if (ModSettings.names(name) != null)
-            return list.cycler(x, y, CONTROL_W, null, ModSettings.names(name), text,
+            return list.cycler(
+                    x,
+                    y,
+                    CONTROL_W,
+                    null,
+                    ModSettings.names(name),
+                    text,
                     v -> Component.translatable(option + v.toLowerCase(Locale.ROOT)),
-                    v -> ModSettings.set(name, v), tip);
+                    v -> ModSettings.set(name, v),
+                    tip);
         if (name.equals("startTab")) {
             List<String> ids = new ArrayList<>(ChromaScreen.tabIds());
             if (!ids.contains(text)) ids.add(text);
-            return list.cycler(x, y, CONTROL_W, null, ids, text, v -> Component.translatable("tab.chromastudio." + v), v -> ModSettings.set(name, v), tip);
+            return list.cycler(
+                    x,
+                    y,
+                    CONTROL_W,
+                    null,
+                    ids,
+                    text,
+                    v -> Component.translatable("tab.chromastudio." + v),
+                    v -> ModSettings.set(name, v),
+                    tip);
         }
         if (name.equals("customColour")) {
             list.add(new Swatch(x, y, name));
-            Runnable choose = () -> open(new ColourDialog(tr(name), Color.ofRgb(Theme.base(ThemeChoice.CUSTOM, ModSettings.customColour)), c -> {
-                ModSettings.set(name, c.hex());
-                stale = true;
-            }, () -> popup = null));
+            Runnable choose = () -> open(new ColourDialog(
+                    tr(name),
+                    Color.ofRgb(Theme.base(ThemeChoice.CUSTOM, ModSettings.customColour)),
+                    c -> {
+                        ModSettings.set(name, c.hex());
+                        stale = true;
+                    },
+                    () -> popup = null));
             if (ModSettings.theme == ThemeChoice.CUSTOM)
-                return list.button(x + Widgets.H + GAP, y, CONTROL_W - Widgets.H - GAP, Component.literal(text.toUpperCase(Locale.ROOT)), choose);
+                return list.button(
+                        x + Widgets.H + GAP,
+                        y,
+                        CONTROL_W - Widgets.H - GAP,
+                        Component.literal(text.toUpperCase(Locale.ROOT)),
+                        choose);
             return list.button(x + Widgets.H + GAP, y, CONTROL_W - Widgets.H - GAP, tr(name + ".use"), () -> {
                 ModSettings.set("theme", ThemeChoice.CUSTOM);
                 stale = true;
@@ -447,7 +603,12 @@ public final class SettingsScreen extends Screen {
             });
         }
         EditBox[] box = new EditBox[1];
-        box[0] = list.field(x, y, CONTROL_W, text, v -> box[0].setTextColor(ModSettings.set(name, v) ? EditBox.DEFAULT_TEXT_COLOR : Theme.FIELD_BAD));
+        box[0] = list.field(
+                x,
+                y,
+                CONTROL_W,
+                text,
+                v -> box[0].setTextColor(ModSettings.set(name, v) ? EditBox.DEFAULT_TEXT_COLOR : Theme.FIELD_BAD));
         if (name.endsWith("Folder")) box[0].setHint(tr("folder.hint"));
         return box[0];
     }
@@ -460,8 +621,10 @@ public final class SettingsScreen extends Screen {
             if (!(child instanceof KeyBindsList binds)) continue;
             int y = 0;
             for (KeyBindsList.Entry e : binds.children()) {
-                if (e instanceof KeyBindsList.CategoryEntry && e.children().stream()
-                        .anyMatch(w -> w instanceof AbstractWidget name && name.getMessage().getString().equals(heading))) {
+                if (e instanceof KeyBindsList.CategoryEntry
+                        && e.children().stream()
+                                .anyMatch(w -> w instanceof AbstractWidget name
+                                        && name.getMessage().getString().equals(heading))) {
                     binds.setScrollAmount(y);
                     return;
                 }
@@ -494,8 +657,15 @@ public final class SettingsScreen extends Screen {
         int mx = popup == null ? mouseX : -1, my = popup == null ? mouseY : -1;
         super.extractRenderState(g, mx, my, delta);
         int left = left(), ax = jump.getRight() - 8, ay = jump.getY() + jump.getHeight() / 2 - 1;
-        for (int i = 0; i < 3; i++) g.fill(ax - 2 + i, ay + i, ax + 3 - i, ay + i + 1, jump.active ? Theme.SOFT : Theme.GREYED);
-        g.text(font, font.plainSubstrByWidth(title.getString(), searchField.getX() - 8 - left), left, 8, Theme.STRONG, false);
+        for (int i = 0; i < 3; i++)
+            g.fill(ax - 2 + i, ay + i, ax + 3 - i, ay + i + 1, jump.active ? Theme.SOFT : Theme.GREYED);
+        g.text(
+                font,
+                font.plainSubstrByWidth(title.getString(), searchField.getX() - 8 - left),
+                left,
+                8,
+                Theme.STRONG,
+                false);
         int bottom = listBottom(), view = bottom - TOP;
         int barR = left + columnWidth() + 12, barL = barR - Widgets.BAR_W - 3;
         g.fill(barL, TOP, barR, bottom, Theme.veil(0x20));
@@ -516,18 +686,29 @@ public final class SettingsScreen extends Screen {
         }
         g.disableScissor();
         if (contentH > view) {
-            int max = contentH - view, bar = Math.max(16, view * view / contentH), by = TOP + (int) ((long) (view - bar) * list.scrolled() / max);
+            int max = contentH - view,
+                    bar = Math.max(16, view * view / contentH),
+                    by = TOP + (int) ((long) (view - bar) * list.scrolled() / max);
             g.fill(barL, by, barR, by + bar, Theme.veil(0x90));
         }
         int clearRgb = Theme.WINDOW & 0xFFFFFF;
-        if (list.scrolled() > 0 && !stops.contains(list.scrolled())) g.fillGradient(left - 4, TOP, barL, TOP + FADE, Theme.WINDOW, clearRgb);
-        if (list.scrolled() < contentH - view) g.fillGradient(left - 4, bottom - FADE / 2, barL, bottom, clearRgb, Theme.WINDOW);
+        if (list.scrolled() > 0 && !stops.contains(list.scrolled()))
+            g.fillGradient(left - 4, TOP, barL, TOP + FADE, Theme.WINDOW, clearRgb);
+        if (list.scrolled() < contentH - view)
+            g.fillGradient(left - 4, bottom - FADE / 2, barL, bottom, clearRgb, Theme.WINDOW);
         Component hint = tr("hover_hint");
-        int hintL = resets.get("").getRight() + 8, hintR = width - left - 8 - Widgets.buttonWidth(Component.translatable("gui.done")) - 14;
-        if (!noRows && Widgets.tw(hint) <= hintR - hintL) Widgets.centred(g, hint, (hintL + hintR) / 2, height - 17, Theme.SOFT);
+        int hintL = resets.get("").getRight() + 8,
+                hintR = width - left - 8 - Widgets.buttonWidth(Component.translatable("gui.done")) - 14;
+        if (!noRows && Widgets.tw(hint) <= hintR - hintL)
+            Widgets.centred(g, hint, (hintL + hintR) / 2, height - 17, Theme.SOFT);
         int countY = TOP + contentH - COUNT_H - list.scrolled();
         if (!search.isEmpty() && !noRows && countY >= TOP && countY + 9 <= bottom)
-            Widgets.centred(g, Component.translatable("settings.chromastudio.search.count", shownRows), left + columnWidth() / 2, countY, Theme.SOFT);
+            Widgets.centred(
+                    g,
+                    Component.translatable("settings.chromastudio.search.count", shownRows),
+                    left + columnWidth() / 2,
+                    countY,
+                    Theme.SOFT);
         if (noRows) {
             Widgets.centred(g, tr("search.none"), width / 2, TOP + 16, Theme.TEXT);
             Widgets.centred(g, tr("search.none.hint"), width / 2, TOP + 30, Theme.SOFT);
@@ -571,8 +752,14 @@ public final class SettingsScreen extends Screen {
             list.scrollTo(before - (int) Math.round(v * ROW));
         }
         int after = list.scrolled();
-        if (after > before) list.scrollTo(stops.stream().filter(stop -> stop >= after).findFirst().orElse(after));
-        else if (after < before) list.scrollTo(stops.stream().filter(stop -> stop <= after).reduce((_, last) -> last).orElse(after));
+        if (after > before)
+            list.scrollTo(
+                    stops.stream().filter(stop -> stop >= after).findFirst().orElse(after));
+        else if (after < before)
+            list.scrollTo(stops.stream()
+                    .filter(stop -> stop <= after)
+                    .reduce((_, last) -> last)
+                    .orElse(after));
         return true;
     }
 
@@ -613,5 +800,7 @@ public final class SettingsScreen extends Screen {
     }
 
     @Override
-    public void onClose() { minecraft.gui.setScreen(parent); }
+    public void onClose() {
+        minecraft.gui.setScreen(parent);
+    }
 }

@@ -47,7 +47,8 @@ import org.joml.Vector2i;
 import org.jspecify.annotations.Nullable;
 
 final class DioramaPanel implements AutoCloseable {
-    private static final List<Layout> LAYOUTS = List.of(Layout.HOUSE, Layout.NOISE_CLUSTERS, Layout.HEIGHT_GRADIENT, Layout.DITHER);
+    private static final List<Layout> LAYOUTS =
+            List.of(Layout.HOUSE, Layout.NOISE_CLUSTERS, Layout.HEIGHT_GRADIENT, Layout.DITHER);
     private static final int TEXELS = 16;
     private static final int NO_TEXTURE = 0xFF2A2E35;
     private static final int INSET = 4, CAPTION = 10, PADDING = 8, SEPARATION = 6;
@@ -101,18 +102,29 @@ final class DioramaPanel implements AutoCloseable {
         arrange();
     }
 
-    boolean empty() { return kept.isEmpty(); }
+    boolean empty() {
+        return kept.isEmpty();
+    }
 
-    Layout layout() { return layout; }
+    Layout layout() {
+        return layout;
+    }
 
-    long seed() { return seed; }
+    long seed() {
+        return seed;
+    }
 
-    private static boolean solid() { return threeD || layout == Layout.HOUSE; }
+    private static boolean solid() {
+        return threeD || layout == Layout.HOUSE;
+    }
 
     private void arrange() {
         house = layout == Layout.HOUSE ? new HouseBuild(palette, seed) : null;
-        arrangement = kept.isEmpty() || house != null ? null
-                : Arrangement.of(kept.stream().map(PaletteEntry::weight).toList(), LayoutOptions.of(layout, ModSettings.patchSize, false, seed));
+        arrangement = kept.isEmpty() || house != null
+                ? null
+                : Arrangement.of(
+                        kept.stream().map(PaletteEntry::weight).toList(),
+                        LayoutOptions.of(layout, ModSettings.patchSize, false, seed));
         painted = false;
         counts = new int[kept.size()];
         firsts = new int[kept.size()];
@@ -132,45 +144,96 @@ final class DioramaPanel implements AutoCloseable {
         return entry < 0 ? entry : same[entry];
     }
 
-    private static Component name(Layout l) { return Component.translatable("option.chromastudio.layoutchoice." + l.name().toLowerCase(Locale.ROOT)); }
+    private static Component name(Layout l) {
+        return Component.translatable(
+                "option.chromastudio.layoutchoice." + l.name().toLowerCase(Locale.ROOT));
+    }
 
     void layout(Widgets widgets, Bounds area, Runnable close, Runnable rebuild, BiConsumer<Layout, Long> export) {
         this.widgets = widgets;
         int y = area.y();
-        Component flat = Component.translatable("palettes.chromastudio.diorama.flat"), solid = Component.translatable("palettes.chromastudio.diorama.3d");
-        Component reroll = Component.translatable("palettes.chromastudio.diorama.reroll"), exportLabel = Component.translatable("palettes.chromastudio.tool.export");
+        Component flat = Component.translatable("palettes.chromastudio.diorama.flat"),
+                solid = Component.translatable("palettes.chromastudio.diorama.3d");
+        Component reroll = Component.translatable("palettes.chromastudio.diorama.reroll"),
+                exportLabel = Component.translatable("palettes.chromastudio.tool.export");
         Component back = Component.translatable("palettes.chromastudio.panel.close");
         int flatW = Chip.width(flat), viewW = flatW + Chip.width(solid);
-        int layoutW = LAYOUTS.stream().mapToInt(l -> Widgets.tw(arrows(l))).max().orElse(60) + PADDING;
-        int rerollW = Widgets.tw(reroll) + PADDING, exportW = Widgets.tw(exportLabel) + PADDING, backW = Widgets.tw(back) + PADDING;
-        Flow.Spot[] spots = Flow.place(new int[] {viewW, layoutW, rerollW, exportW}, area.x(), area.right() - backW - SEPARATION, PanelTab.GAP);
+        int layoutW =
+                LAYOUTS.stream().mapToInt(l -> Widgets.tw(arrows(l))).max().orElse(60) + PADDING;
+        int rerollW = Widgets.tw(reroll) + PADDING,
+                exportW = Widgets.tw(exportLabel) + PADDING,
+                backW = Widgets.tw(back) + PADDING;
+        Flow.Spot[] spots = Flow.place(
+                new int[] {viewW, layoutW, rerollW, exportW},
+                area.x(),
+                area.right() - backW - SEPARATION,
+                PanelTab.GAP);
         mine.clear();
         Component viewTip = Component.translatable("palettes.chromastudio.diorama.view.tip");
         int viewY = y + spots[0].row() * PanelTab.ROW;
-        AbstractWidget flatChip = widgets.add(new Chip(spots[0].x(), viewY, flat, () -> !solid(), () -> threeD = false));
+        AbstractWidget flatChip =
+                widgets.add(new Chip(spots[0].x(), viewY, flat, () -> !solid(), () -> threeD = false));
         mine.add(flatChip);
-        if (layout == Layout.HOUSE) Widgets.disable(flatChip, Component.translatable("palettes.chromastudio.diorama.flat.na", name(Layout.HOUSE)));
+        if (layout == Layout.HOUSE)
+            Widgets.disable(
+                    flatChip, Component.translatable("palettes.chromastudio.diorama.flat.na", name(Layout.HOUSE)));
         else flatChip.setTooltip(Tooltip.create(viewTip));
         mine.add(widgets.add(new Chip(spots[0].x() + flatW, viewY, solid, DioramaPanel::solid, () -> threeD = true)));
         mine.getLast().setTooltip(Tooltip.create(viewTip));
-        mine.add(widgets.cycler(spots[1].x(), y + spots[1].row() * PanelTab.ROW, layoutW, null, LAYOUTS, layout, DioramaPanel::arrows, l -> { layout = l; arrange(); rebuild.run(); },
-                Component.translatable("palettes.chromastudio.diorama.layout.tip", name(LAYOUTS.get(0)), name(LAYOUTS.get(1)), name(LAYOUTS.get(2)), name(LAYOUTS.get(3)))));
-        mine.add(widgets.button(spots[2].x(), y + spots[2].row() * PanelTab.ROW, rerollW, reroll, () -> { seed = System.nanoTime(); arrange(); }));
+        mine.add(widgets.cycler(
+                spots[1].x(),
+                y + spots[1].row() * PanelTab.ROW,
+                layoutW,
+                null,
+                LAYOUTS,
+                layout,
+                DioramaPanel::arrows,
+                l -> {
+                    layout = l;
+                    arrange();
+                    rebuild.run();
+                },
+                Component.translatable(
+                        "palettes.chromastudio.diorama.layout.tip",
+                        name(LAYOUTS.get(0)),
+                        name(LAYOUTS.get(1)),
+                        name(LAYOUTS.get(2)),
+                        name(LAYOUTS.get(3)))));
+        mine.add(widgets.button(spots[2].x(), y + spots[2].row() * PanelTab.ROW, rerollW, reroll, () -> {
+            seed = System.nanoTime();
+            arrange();
+        }));
         mine.getLast().setTooltip(Tooltip.create(Component.translatable("palettes.chromastudio.diorama.reroll.tip")));
-        mine.add(widgets.button(spots[3].x(), y + spots[3].row() * PanelTab.ROW, exportW, exportLabel, () -> export.accept(layout, seed)));
+        mine.add(widgets.button(
+                spots[3].x(),
+                y + spots[3].row() * PanelTab.ROW,
+                exportW,
+                exportLabel,
+                () -> export.accept(layout, seed)));
         mine.getLast().setTooltip(Tooltip.create(Component.translatable("palettes.chromastudio.diorama.export.tip")));
         mine.add(widgets.button(area.right() - backW, y, backW, back, close));
         y += (Flow.rows(spots) - 1) * PanelTab.ROW;
         view = new Bounds(area.x(), y + PanelTab.ROW, area.w(), area.bottom() - y - PanelTab.ROW);
-        int legendW = layout != Layout.HOUSE ? SWATCH + 3 + Widgets.tw("100%") : ICON + 3 + Stream.of(Role.values()).mapToInt(r -> Widgets.tw(role(r))).max().orElse(0);
-        stage = new Bounds(view.x() + INSET, view.y() + INSET, view.w() - 3 * INSET - legendW, view.h() - 2 * INSET - CAPTION);
+        int legendW = layout != Layout.HOUSE
+                ? SWATCH + 3 + Widgets.tw("100%")
+                : ICON
+                        + 3
+                        + Stream.of(Role.values())
+                                .mapToInt(r -> Widgets.tw(role(r)))
+                                .max()
+                                .orElse(0);
+        stage = new Bounds(
+                view.x() + INSET, view.y() + INSET, view.w() - 3 * INSET - legendW, view.h() - 2 * INSET - CAPTION);
         legend = new Bounds(stage.right() + INSET, stage.y(), legendW, stage.h());
     }
 
-    private static Component arrows(Layout l) { return Component.literal("‹ ").append(name(l)).append(" ›"); }
+    private static Component arrows(Layout l) {
+        return Component.literal("‹ ").append(name(l)).append(" ›");
+    }
 
     void draw(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        if (Minecraft.getInstance().getLastInputType().isMouse() && mine.contains(widgets.getFocused())) widgets.setFocused(null);
+        if (Minecraft.getInstance().getLastInputType().isMouse() && mine.contains(widgets.getFocused()))
+            widgets.setFocused(null);
         g.fill(view.x(), view.y(), view.right(), view.bottom(), Theme.WELL);
         if (house != null) {
             drawHouse(g, mouseX, mouseY);
@@ -192,11 +255,35 @@ final class DioramaPanel implements AutoCloseable {
                 }
             float scale = Math.min(stage.w() / spanX(w), stage.h() / spanY(w, h));
             if (stage.contains(mouseX, mouseY)) g.requestCursor(CursorTypes.RESIZE_ALL);
-            DioramaPip.submit(stage.x(), stage.y(), stage.w(), stage.h(), scale, w, h, 1, cells, yaw, pitch, ModSettings.dioramaPerspective);
+            DioramaPip.submit(
+                    stage.x(),
+                    stage.y(),
+                    stage.w(),
+                    stage.h(),
+                    scale,
+                    w,
+                    h,
+                    1,
+                    cells,
+                    yaw,
+                    pitch,
+                    ModSettings.dioramaPerspective);
             return;
         }
         g.fill(dx - 1, dy - 1, dx + dw + 1, dy + dh + 1, Theme.BORDER);
-        g.blit(RenderPipelines.GUI_TEXTURED, textureId, dx, dy, 0f, 0f, dw, dh, w * TEXELS, h * TEXELS, w * TEXELS, h * TEXELS);
+        g.blit(
+                RenderPipelines.GUI_TEXTURED,
+                textureId,
+                dx,
+                dy,
+                0f,
+                0f,
+                dw,
+                dh,
+                w * TEXELS,
+                h * TEXELS,
+                w * TEXELS,
+                h * TEXELS);
         ScreenRectangle anchor = null;
         if (pointed < 0 && mouseX >= dx && mouseX < dx + dw && mouseY >= dy && mouseY < dy + dh) {
             int cx = (mouseX - dx) / cell, cy = (mouseY - dy) / cell;
@@ -213,23 +300,55 @@ final class DioramaPanel implements AutoCloseable {
         if (anchor != null) tip(g, pointed, new BelowOrAboveWidgetTooltipPositioner(anchor), mouseX, mouseY);
     }
 
-    private static Component role(Role role) { return Component.translatable("palettes.chromastudio.diorama.role." + HouseBuild.key(role)); }
+    private static Component role(Role role) {
+        return Component.translatable("palettes.chromastudio.diorama.role." + HouseBuild.key(role));
+    }
 
     private @Nullable Role roleAt(double x, double y) {
         int row = (int) Math.floor((y - legend.y()) / ROLE_ROW);
-        return house != null && !house.empty() && x >= legend.x() - 2 && x < legend.right() + 2 && row >= 0 && row < Role.values().length ? Role.values()[row] : null;
+        return house != null
+                        && !house.empty()
+                        && x >= legend.x() - 2
+                        && x < legend.right() + 2
+                        && row >= 0
+                        && row < Role.values().length
+                ? Role.values()[row]
+                : null;
     }
 
     private void drawHouse(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         if (house.empty()) {
-            g.textWithWordWrap(PanelTab.font(), Component.translatable("palettes.chromastudio.diorama.house.none"), view.x() + PADDING, view.y() + PADDING, view.w() - 2 * PADDING, Theme.DIM, false);
+            g.textWithWordWrap(
+                    PanelTab.font(),
+                    Component.translatable("palettes.chromastudio.diorama.house.none"),
+                    view.x() + PADDING,
+                    view.y() + PADDING,
+                    view.w() - 2 * PADDING,
+                    Theme.DIM,
+                    false);
             return;
         }
-        caption(g, Component.translatable("palettes.chromastudio.diorama.size.house", House.WIDTH, House.HEIGHT, House.DEPTH));
+        caption(
+                g,
+                Component.translatable(
+                        "palettes.chromastudio.diorama.size.house", House.WIDTH, House.HEIGHT, House.DEPTH));
         double around = Math.hypot(House.WIDTH, House.DEPTH), pitch = Math.toRadians(PITCH);
-        float scale = (float) Math.min(stage.w() / around, stage.h() / (House.HEIGHT * Math.cos(pitch) + 0.75 * around * Math.sin(pitch)));
+        float scale = (float) Math.min(
+                stage.w() / around, stage.h() / (House.HEIGHT * Math.cos(pitch) + 0.75 * around * Math.sin(pitch)));
         if (stage.contains(mouseX, mouseY)) g.requestCursor(CursorTypes.RESIZE_ALL);
-        DioramaPip.submit(stage.x(), stage.y(), stage.w(), stage.h(), scale, House.WIDTH, House.HEIGHT, House.DEPTH, house.cells(), yaw, this.pitch, ModSettings.dioramaPerspective);
+        DioramaPip.submit(
+                stage.x(),
+                stage.y(),
+                stage.w(),
+                stage.h(),
+                scale,
+                House.WIDTH,
+                House.HEIGHT,
+                House.DEPTH,
+                house.cells(),
+                yaw,
+                this.pitch,
+                ModSettings.dioramaPerspective);
         Role over = roleAt(mouseX, mouseY);
         for (Role role : Role.values()) {
             int y = legend.y() + role.ordinal() * ROLE_ROW;
@@ -238,8 +357,17 @@ final class DioramaPanel implements AutoCloseable {
             if (role == over) {
                 g.fill(legend.x() - 2, y - 1, legend.right() + 1, y + ICON + 1, Theme.HOVER);
                 if (many) g.requestCursor(CursorTypes.POINTING_HAND);
-                List<FormattedCharSequence> lines = roleTip(role, look, many).stream().map(Component::getVisualOrderText).toList();
-                g.setTooltipForNextFrame(PanelTab.font(), lines, (_, screenH, _, _, tipW, tipH) -> new Vector2i(Math.max(4, legend.x() - tipW - 6), Math.clamp(y - 4, 4, screenH - tipH - 4)), mouseX, mouseY, false);
+                List<FormattedCharSequence> lines = roleTip(role, look, many).stream()
+                        .map(Component::getVisualOrderText)
+                        .toList();
+                g.setTooltipForNextFrame(
+                        PanelTab.font(),
+                        lines,
+                        (_, screenH, _, _, tipW, tipH) -> new Vector2i(
+                                Math.max(4, legend.x() - tipW - 6), Math.clamp(y - 4, 4, screenH - tipH - 4)),
+                        mouseX,
+                        mouseY,
+                        false);
             }
             if (look != null) {
                 g.pose().pushMatrix();
@@ -248,46 +376,101 @@ final class DioramaPanel implements AutoCloseable {
                 g.item(new ItemStack(look.getBlock()), 0, 0);
                 g.pose().popMatrix();
             }
-            g.text(PanelTab.font(), role(role), legend.x() + ICON + 3, y + 3, role == over ? Theme.TEXT : look == null ? Theme.GREYED : house.chosen(role) ? Theme.ACCENT : Theme.SOFT, false);
+            g.text(
+                    PanelTab.font(),
+                    role(role),
+                    legend.x() + ICON + 3,
+                    y + 3,
+                    role == over
+                            ? Theme.TEXT
+                            : look == null ? Theme.GREYED : house.chosen(role) ? Theme.ACCENT : Theme.SOFT,
+                    false);
         }
     }
 
     private List<Component> roleTip(Role role, @Nullable BlockState look, boolean many) {
         List<Component> lines = new ArrayList<>();
-        lines.add(look == null ? Component.translatable("palettes.chromastudio.diorama.role.missing") : look.getBlock().getName());
-        if (look != null && house.cast(role) == null) lines.add(Component.translatable("palettes.chromastudio.diorama.role.stand_in").withColor(Theme.TIP_DIM));
-        if (many) lines.add(Component.translatable("palettes.chromastudio.diorama.role.next").withColor(Theme.TIP_DIM));
-        if (house.chosen(role)) lines.add(Component.translatable("palettes.chromastudio.diorama.role.auto").withColor(Theme.TIP_DIM));
+        lines.add(
+                look == null
+                        ? Component.translatable("palettes.chromastudio.diorama.role.missing")
+                        : look.getBlock().getName());
+        if (look != null && house.cast(role) == null)
+            lines.add(Component.translatable("palettes.chromastudio.diorama.role.stand_in")
+                    .withColor(Theme.TIP_DIM));
+        if (many)
+            lines.add(Component.translatable("palettes.chromastudio.diorama.role.next")
+                    .withColor(Theme.TIP_DIM));
+        if (house.chosen(role))
+            lines.add(Component.translatable("palettes.chromastudio.diorama.role.auto")
+                    .withColor(Theme.TIP_DIM));
         return lines;
     }
 
     private int legend(GuiGraphicsExtractor g, int mouseX, int mouseY, int top) {
-        int rows = (legend.bottom() - top) / LEGEND_ROW, shown = order.size() > rows ? rows - 1 : order.size(), pointed = -1;
+        int rows = (legend.bottom() - top) / LEGEND_ROW,
+                shown = order.size() > rows ? rows - 1 : order.size(),
+                pointed = -1;
         int w = arrangement.sizeX(), h = arrangement.sizeY();
         for (int i = 0; i < shown; i++) {
             int entry = order.get(i), y = top + i * LEGEND_ROW, cell = firsts[entry];
             boolean over = mouseX >= legend.x() && mouseX < legend.right() && mouseY >= y && mouseY < y + LEGEND_ROW;
             if (over) g.fill(legend.x() - 2, y - 1, legend.right() + 1, y + SWATCH + 1, Theme.HOVER);
-            g.blit(RenderPipelines.GUI_TEXTURED, textureId, legend.x(), y, (cell % w) * TEXELS, (h - 1 - cell / w) * TEXELS, SWATCH, SWATCH, TEXELS, TEXELS, w * TEXELS, h * TEXELS);
+            g.blit(
+                    RenderPipelines.GUI_TEXTURED,
+                    textureId,
+                    legend.x(),
+                    y,
+                    (cell % w) * TEXELS,
+                    (h - 1 - cell / w) * TEXELS,
+                    SWATCH,
+                    SWATCH,
+                    TEXELS,
+                    TEXELS,
+                    w * TEXELS,
+                    h * TEXELS);
             if (over) {
                 g.outline(legend.x() - 1, y - 1, SWATCH + 2, SWATCH + 2, MARK);
                 pointed = entry;
                 int rowY = y;
-                tip(g, entry, (_, screenH, _, _, tipW, tipH) -> new Vector2i(Math.max(4, legend.x() - tipW - 6), Math.clamp(rowY - 4, 4, screenH - tipH - 4)), mouseX, mouseY);
+                tip(
+                        g,
+                        entry,
+                        (_, screenH, _, _, tipW, tipH) -> new Vector2i(
+                                Math.max(4, legend.x() - tipW - 6), Math.clamp(rowY - 4, 4, screenH - tipH - 4)),
+                        mouseX,
+                        mouseY);
             }
-            g.text(PanelTab.font(), percent(counts[entry], w * h) + "%", legend.x() + SWATCH + 3, y + 2, over ? Theme.TEXT : Theme.SOFT, false);
+            g.text(
+                    PanelTab.font(),
+                    percent(counts[entry], w * h) + "%",
+                    legend.x() + SWATCH + 3,
+                    y + 2,
+                    over ? Theme.TEXT : Theme.SOFT,
+                    false);
         }
         if (shown < order.size())
-            g.text(PanelTab.font(), "+" + (order.size() - shown), legend.x(), top + shown * LEGEND_ROW + 2, Theme.DIM, false);
+            g.text(
+                    PanelTab.font(),
+                    "+" + (order.size() - shown),
+                    legend.x(),
+                    top + shown * LEGEND_ROW + 2,
+                    Theme.DIM,
+                    false);
         return pointed;
     }
 
-    private static int percent(int count, int total) { return Math.max(1, Math.round(100f * count / total)); }
+    private static int percent(int count, int total) {
+        return Math.max(1, Math.round(100f * count / total));
+    }
 
     private void tip(GuiGraphicsExtractor g, int entry, ClientTooltipPositioner place, int mouseX, int mouseY) {
         int total = arrangement.sizeX() * arrangement.sizeY();
-        List<FormattedCharSequence> lines = List.of(PaletteBlocks.name(kept.get(entry)).getVisualOrderText(),
-                Component.translatable("palettes.chromastudio.diorama.share", percent(counts[entry], total), counts[entry]).withColor(Theme.TIP_DIM).getVisualOrderText());
+        List<FormattedCharSequence> lines = List.of(
+                PaletteBlocks.name(kept.get(entry)).getVisualOrderText(),
+                Component.translatable(
+                                "palettes.chromastudio.diorama.share", percent(counts[entry], total), counts[entry])
+                        .withColor(Theme.TIP_DIM)
+                        .getVisualOrderText());
         g.setTooltipForNextFrame(PanelTab.font(), lines, place, mouseX, mouseY, false);
     }
 
@@ -323,16 +506,24 @@ final class DioramaPanel implements AutoCloseable {
         if (solid()) {
             int room = view.w() - 2 * INSET;
             Component full = Component.translatable("palettes.chromastudio.diorama.orbit");
-            String hint = PanelTab.fit((Widgets.tw(full) <= room ? full : Component.translatable("palettes.chromastudio.diorama.orbit.short")).getString(), room);
+            String hint = PanelTab.fit(
+                    (Widgets.tw(full) <= room
+                                    ? full
+                                    : Component.translatable("palettes.chromastudio.diorama.orbit.short"))
+                            .getString(),
+                    room);
             hintX -= Widgets.tw(hint);
             g.text(PanelTab.font(), hint, hintX, y, Theme.SOFT, false);
         }
-        if (view.x() + INSET + Widgets.tw(size) + 8 <= hintX) g.text(PanelTab.font(), size, view.x() + INSET, y, Theme.DIM, false);
+        if (view.x() + INSET + Widgets.tw(size) + 8 <= hintX)
+            g.text(PanelTab.font(), size, view.x() + INSET, y, Theme.DIM, false);
     }
 
     private void paint() {
         int w = arrangement.sizeX(), h = arrangement.sizeY();
-        if (texture == null || texture.getPixels().getWidth() != w * TEXELS || texture.getPixels().getHeight() != h * TEXELS) {
+        if (texture == null
+                || texture.getPixels().getWidth() != w * TEXELS
+                || texture.getPixels().getHeight() != h * TEXELS) {
             close();
             textureId = Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "diorama_" + nextId++);
             texture = new DynamicTexture(textureId::toString, new NativeImage(w * TEXELS, h * TEXELS, false));
@@ -352,7 +543,8 @@ final class DioramaPanel implements AutoCloseable {
                 for (int ty = 0; ty < TEXELS; ty++)
                     for (int tx = 0; tx < TEXELS; tx++) {
                         int under = entry >= 0 ? NO_TEXTURE : Theme.WELL;
-                        image.setPixel(ox + tx, oy + ty, face == null ? under : over(face[ty * TEXELS + tx], Theme.WELL));
+                        image.setPixel(
+                                ox + tx, oy + ty, face == null ? under : over(face[ty * TEXELS + tx], Theme.WELL));
                     }
             }
         texture.upload();
@@ -367,9 +559,12 @@ final class DioramaPanel implements AutoCloseable {
 
     boolean clicked(MouseButtonEvent e) {
         Role role = roleAt(e.x(), e.y());
-        if (role != null && (e.button() == InputConstants.MOUSE_BUTTON_LEFT || e.button() == InputConstants.MOUSE_BUTTON_RIGHT)) {
+        if (role != null
+                && (e.button() == InputConstants.MOUSE_BUTTON_LEFT
+                        || e.button() == InputConstants.MOUSE_BUTTON_RIGHT)) {
             if (e.hasShiftDown()) palette.house.remove(HouseBuild.key(role));
-            else if (house.choices(role).size() > 1) house.step(role, e.button() == InputConstants.MOUSE_BUTTON_LEFT ? 1 : -1);
+            else if (house.choices(role).size() > 1)
+                house.step(role, e.button() == InputConstants.MOUSE_BUTTON_LEFT ? 1 : -1);
             PaletteStore.get().save(palette);
             arrange();
             return true;

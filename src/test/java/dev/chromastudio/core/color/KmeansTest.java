@@ -23,7 +23,9 @@ class KmeansTest {
     @Test
     void separateColoursComeBackLargestFirst() {
         int[] pixels = image(0x334CB2, 20, 0xD87F33, 50, 0xFFFFFF, 30);
-        assertEquals(List.of(Color.ofRgb(0xD87F33), Color.ofRgb(0xFFFFFF), Color.ofRgb(0x334CB2)), Kmeans.cluster(pixels, 3, 16));
+        assertEquals(
+                List.of(Color.ofRgb(0xD87F33), Color.ofRgb(0xFFFFFF), Color.ofRgb(0x334CB2)),
+                Kmeans.cluster(pixels, 3, 16));
     }
 
     @Test
@@ -34,19 +36,25 @@ class KmeansTest {
         for (int i = 0; i < pixels.length; i++) {
             int group = i % 10 < 4 ? 0 : i % 10 < 7 ? 1 : i % 10 < 9 ? 2 : 3;
             int c = centres[group];
-            int r = (c >> 16 & 0xFF) + random.nextInt(21) - 10, g = (c >> 8 & 0xFF) + random.nextInt(21) - 10, b = (c & 0xFF) + random.nextInt(21) - 10;
+            int r = (c >> 16 & 0xFF) + random.nextInt(21) - 10,
+                    g = (c >> 8 & 0xFF) + random.nextInt(21) - 10,
+                    b = (c & 0xFF) + random.nextInt(21) - 10;
             pixels[i] = 0xFF000000 | r << 16 | g << 8 | b;
         }
         List<Color> found = Kmeans.cluster(pixels, 4, 16);
         assertEquals(4, found.size());
         for (int i = 0; i < 4; i++) {
-            assertTrue(Metric.SRGB.distance(Color.ofRgb(centres[i]), found.get(i)) < 4, "cluster " + i + " is " + found.get(i).hex());
+            assertTrue(
+                    Metric.SRGB.distance(Color.ofRgb(centres[i]), found.get(i)) < 4,
+                    "cluster " + i + " is " + found.get(i).hex());
         }
     }
 
     @Test
     void fewerColoursThanClustersGiveFewer() {
-        assertEquals(List.of(Color.ofRgb(0x102030), Color.ofRgb(0xF0E0D0)), Kmeans.cluster(image(0x102030, 5, 0xF0E0D0, 3), 6, 16));
+        assertEquals(
+                List.of(Color.ofRgb(0x102030), Color.ofRgb(0xF0E0D0)),
+                Kmeans.cluster(image(0x102030, 5, 0xF0E0D0, 3), 6, 16));
     }
 
     @Test

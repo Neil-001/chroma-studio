@@ -32,7 +32,8 @@ public final class FileDialog {
                     ANSWERED.add(self[0]);
                 }
                 if (files == 0) {
-                    ChromaStudioClient.LOGGER.warn("The system couldn't show a file dialog: {}", SDLError.SDL_GetError());
+                    ChromaStudioClient.LOGGER.warn(
+                            "The system couldn't show a file dialog: {}", SDLError.SDL_GetError());
                     mc.execute(failed);
                     return;
                 }
@@ -50,7 +51,8 @@ public final class FileDialog {
             try {
                 SDL_DialogFileFilter.Buffer filters = SDL_DialogFileFilter.malloc(1, stack);
                 filters.get(0).set(stack.UTF8(filterName), stack.UTF8(extensions));
-                SDLDialog.SDL_ShowOpenFileDialog(callback, 0, mc.getWindow().handle(), filters, (CharSequence) null, false);
+                SDLDialog.SDL_ShowOpenFileDialog(
+                        callback, 0, mc.getWindow().handle(), filters, (CharSequence) null, false);
             } catch (Throwable t) {
                 synchronized (ANSWERED) {
                     ANSWERED.add(callback);

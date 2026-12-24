@@ -22,7 +22,8 @@ class GeneratorTest {
     void givesTheCountAskedForWithEveryHarmony() {
         for (Harmony h : Harmony.values()) {
             for (int count : new int[] {1, 2, 6, 13}) {
-                assertEquals(count, Generator.targets(SEED, h, count, new Random(1)).size(), h + " " + count);
+                assertEquals(
+                        count, Generator.targets(SEED, h, count, new Random(1)).size(), h + " " + count);
             }
         }
         assertThrows(IllegalArgumentException.class, () -> Generator.targets(SEED, Harmony.TRIADIC, 0, new Random(1)));
@@ -32,7 +33,12 @@ class GeneratorTest {
     void lightnessIsSpreadEvenlyOverHalfTheRangeAroundTheSeed() {
         double[] l = sortedLightness(Generator.targets(SEED, Harmony.TRIADIC, 6, new Random(7)));
         for (int i = 0; i < 6; i++) assertEquals(0.35 + 0.1 * i, l[i], 1e-9);
-        assertEquals(0.6, Generator.targets(SEED, Harmony.TRIADIC, 1, new Random(7)).getFirst().l(), 1e-9);
+        assertEquals(
+                0.6,
+                Generator.targets(SEED, Harmony.TRIADIC, 1, new Random(7))
+                        .getFirst()
+                        .l(),
+                1e-9);
     }
 
     @Test
@@ -58,7 +64,8 @@ class GeneratorTest {
         for (int roll = 0; roll < 20; roll++) {
             List<Oklch> targets = Generator.targets(SEED, Harmony.TRIADIC, 6, new Random(roll));
             for (int i = 0; i < 6; i++) {
-                double off = Math.abs(HueArc.SHORTEST.turn(expected[i], targets.get(i).h()));
+                double off = Math.abs(
+                        HueArc.SHORTEST.turn(expected[i], targets.get(i).h()));
                 assertTrue(off <= Generator.HUE_JITTER, "hue " + targets.get(i).h() + " for " + expected[i]);
                 jittered |= off > 0.5;
             }
@@ -79,8 +86,12 @@ class GeneratorTest {
 
     @Test
     void theSameSeedValueGivesTheSameTargets() {
-        assertEquals(Generator.targets(SEED, Harmony.TETRADIC, 9, new Random(42)), Generator.targets(SEED, Harmony.TETRADIC, 9, new Random(42)));
-        assertNotEquals(Generator.targets(SEED, Harmony.TETRADIC, 9, new Random(42)), Generator.targets(SEED, Harmony.TETRADIC, 9, new Random(43)));
+        assertEquals(
+                Generator.targets(SEED, Harmony.TETRADIC, 9, new Random(42)),
+                Generator.targets(SEED, Harmony.TETRADIC, 9, new Random(42)));
+        assertNotEquals(
+                Generator.targets(SEED, Harmony.TETRADIC, 9, new Random(42)),
+                Generator.targets(SEED, Harmony.TETRADIC, 9, new Random(43)));
     }
 
     @Test
@@ -88,7 +99,9 @@ class GeneratorTest {
         boolean[] seen = new boolean[4];
         Random random = new Random(9);
         for (int roll = 0; roll < 200; roll++) {
-            double l = Generator.targets(SEED, Harmony.SQUARE, 4, random).getFirst().l();
+            double l = Generator.targets(SEED, Harmony.SQUARE, 4, random)
+                    .getFirst()
+                    .l();
             seen[(int) Math.round((l - 0.35) / (0.5 / 3))] = true;
         }
         for (boolean b : seen) assertTrue(b);

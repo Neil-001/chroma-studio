@@ -30,25 +30,32 @@ public final class Gradient {
         return solve(ideal, all, metric, fit, Map.of());
     }
 
-    public static Result solve(List<Oklch> ideal, List<Candidate> all, Metric metric, GradientFit fit, Map<Integer, ?> pinned) {
+    public static Result solve(
+            List<Oklch> ideal, List<Candidate> all, Metric metric, GradientFit fit, Map<Integer, ?> pinned) {
         List<Candidate> candidates = new ArrayList<>(all.size());
         Set<Object> keys = new HashSet<>();
         for (Candidate c : all) if (keys.add(c.key())) candidates.add(c);
         int n = ideal.size(), m = candidates.size();
-        if (m < n) throw new IllegalArgumentException("A gradient of " + n + " steps needs at least " + n + " different blocks, and there are " + m);
+        if (m < n)
+            throw new IllegalArgumentException(
+                    "A gradient of " + n + " steps needs at least " + n + " different blocks, and there are " + m);
         if (n == 0) return new Result(List.of(), List.of(), 0);
 
         double[][] colour = new double[n][m];
         for (int i = 0; i < n; i++) {
             Distribution target = Distribution.of(Color.ofOklch(ideal.get(i)));
-            for (int j = 0; j < m; j++) colour[i][j] = target.emd(candidates.get(j).distribution(), metric);
+            for (int j = 0; j < m; j++)
+                colour[i][j] = target.emd(candidates.get(j).distribution(), metric);
         }
         double[][] cost = colour;
         if (fit == GradientFit.TEXTURE) {
-            double target = (candidates.get(nearest(colour[0])).spread() + candidates.get(nearest(colour[n - 1])).spread()) / 2;
+            double target = (candidates.get(nearest(colour[0])).spread()
+                            + candidates.get(nearest(colour[n - 1])).spread())
+                    / 2;
             cost = new double[n][m];
             for (int i = 0; i < n; i++) {
-                for (int j = 0; j < m; j++) cost[i][j] = colour[i][j] + Math.abs(candidates.get(j).spread() - target);
+                for (int j = 0; j < m; j++)
+                    cost[i][j] = colour[i][j] + Math.abs(candidates.get(j).spread() - target);
             }
         }
 
@@ -99,7 +106,8 @@ public final class Gradient {
         List<Option> options = new ArrayList<>();
         Set<Object> keys = new HashSet<>();
         for (Candidate c : all) {
-            if (keys.add(c.key()) && !used.contains(c.key())) options.add(new Option(c, target.emd(c.distribution(), metric)));
+            if (keys.add(c.key()) && !used.contains(c.key()))
+                options.add(new Option(c, target.emd(c.distribution(), metric)));
         }
         options.sort((a, b) -> Double.compare(a.deltaE(), b.deltaE()));
         return List.copyOf(options.subList(0, Math.clamp(limit, 0, options.size())));
@@ -107,7 +115,8 @@ public final class Gradient {
 
     private record Path(Path before, int column, double cost) {}
 
-    private static int[] smooth(List<Oklch> ideal, List<Candidate> candidates, Metric metric, int[] pinned, int[] open, int left) {
+    private static int[] smooth(
+            List<Oklch> ideal, List<Candidate> candidates, Metric metric, int[] pinned, int[] open, int left) {
         int n = ideal.size();
         double lab = Metric.OKLAB.justNoticeable();
         Oklab[] want = new Oklab[n], look = new Oklab[candidates.size()];
@@ -120,7 +129,12 @@ public final class Gradient {
         for (int i = 0; i < n; i++) {
             Color target = Color.ofOklch(ideal.get(i));
             want[i] = target.oklab();
-            for (int j = 0; j < look.length; j++) cost[i][j] = metric.distance(target, candidates.get(j).distribution().mean()) / metric.justNoticeable() * hueShare(want[i], look[j]) + SPECKLE_WEIGHT * speckle[j];
+            for (int j = 0; j < look.length; j++)
+                cost[i][j] =
+                        metric.distance(target, candidates.get(j).distribution().mean())
+                                        / metric.justNoticeable()
+                                        * hueShare(want[i], look[j])
+                                + SPECKLE_WEIGHT * speckle[j];
         }
 
         List<Path> paths = List.of(new Path(null, -1, 0));
@@ -135,7 +149,12 @@ public final class Gradient {
                         if (path.before != null) {
                             int from = path.column;
                             total += STEP_WEIGHT * square(uneven(look[from], look[j], want[i - 1], want[i]) / lab)
-                                    + TEXTURE_WEIGHT * square((candidates.get(j).spread() - candidates.get(from).spread()) / lab);
+                                    + TEXTURE_WEIGHT
+                                            * square((candidates.get(j).spread()
+                                                            - candidates
+                                                                    .get(from)
+                                                                    .spread())
+                                                    / lab);
                         }
                         next.add(new Path(path, j, path.cost + total));
                     }
@@ -173,14 +192,23 @@ public final class Gradient {
     }
 
     static double uneven(Oklab from, Oklab to, Oklab wantFrom, Oklab wantTo) {
-        double l = to.l() - from.l() - wantTo.l() + wantFrom.l(), a = to.a() - from.a() - wantTo.a() + wantFrom.a(), b = to.b() - from.b() - wantTo.b() + wantFrom.b();
+        double l = to.l() - from.l() - wantTo.l() + wantFrom.l(),
+                a = to.a() - from.a() - wantTo.a() + wantFrom.a(),
+                b = to.b() - from.b() - wantTo.b() + wantFrom.b();
         return Math.sqrt(l * l + HUE_WEIGHT * HUE_WEIGHT * (a * a + b * b));
     }
 
-    private static double square(double v) { return v * v; }
+    private static double square(double v) {
+        return v * v;
+    }
 
     private static int[] nearest(double[] costs, int[] open, int left, int keep) {
-        return Arrays.stream(open, 0, left).boxed().sorted((a, b) -> Double.compare(costs[a], costs[b])).limit(keep).mapToInt(Integer::intValue).toArray();
+        return Arrays.stream(open, 0, left)
+                .boxed()
+                .sorted((a, b) -> Double.compare(costs[a], costs[b]))
+                .limit(keep)
+                .mapToInt(Integer::intValue)
+                .toArray();
     }
 
     private static int nearest(double[] costs) {

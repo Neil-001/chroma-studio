@@ -44,15 +44,22 @@ public final class MatchFilters {
     }
 
     public boolean followSettings() {
-        List<Object> now = List.of(ModSettings.filterFullCube, ModSettings.filterSolid, ModSettings.filterOpaque, ModSettings.filterSurvival,
-                ModSettings.technicalBlocks, ModSettings.filterKind, usuallyOut());
+        List<Object> now = List.of(
+                ModSettings.filterFullCube,
+                ModSettings.filterSolid,
+                ModSettings.filterOpaque,
+                ModSettings.filterSurvival,
+                ModSettings.technicalBlocks,
+                ModSettings.filterKind,
+                usuallyOut());
         if (now.equals(seen)) return false;
         if (changed(now, 0)) fullCube = ModSettings.filterFullCube;
         if (changed(now, 1)) solid = ModSettings.filterSolid;
         if (changed(now, 2)) opaque = ModSettings.filterOpaque;
         if (changed(now, 3)) creativeOnly = ModSettings.filterSurvival ? Tri.EXCLUDE : Tri.ANY;
         if (changed(now, 4)) technical = ModSettings.technicalBlocks;
-        if (changed(now, 5)) kind = ModSettings.filterKind.equals(ModSettings.ALL_KINDS) ? null : Kind.valueOf(ModSettings.filterKind);
+        if (changed(now, 5))
+            kind = ModSettings.filterKind.equals(ModSettings.ALL_KINDS) ? null : Kind.valueOf(ModSettings.filterKind);
         if (changed(now, 6)) {
             quirksOut.clear();
             quirksOut.addAll(usuallyOut());
@@ -61,7 +68,9 @@ public final class MatchFilters {
         return true;
     }
 
-    private boolean changed(List<Object> now, int i) { return seen.isEmpty() || !now.get(i).equals(seen.get(i)); }
+    private boolean changed(List<Object> now, int i) {
+        return seen.isEmpty() || !now.get(i).equals(seen.get(i));
+    }
 
     private static Set<Quirk> usuallyOut() {
         Set<Quirk> out = EnumSet.noneOf(Quirk.class);
@@ -73,7 +82,9 @@ public final class MatchFilters {
         return out;
     }
 
-    public boolean mayGiveLight() { return kind != Kind.FULL; }
+    public boolean mayGiveLight() {
+        return kind != Kind.FULL;
+    }
 
     public void preset(String token, Oklch around) {
         if (token == null) return;
@@ -94,7 +105,7 @@ public final class MatchFilters {
                 badges.clear();
                 badges.add(Badge.GRAINY);
             }
-            default -> { }
+            default -> {}
         }
     }
 
@@ -144,12 +155,31 @@ public final class MatchFilters {
     }
 
     private static List<Entry> drawn(BlockIndex index, Query q, Face face) {
-        return index.passing(q, face).stream().filter(e -> e.modelDraws() || e.blockEntityRendered()).toList();
+        return index.passing(q, face).stream()
+                .filter(e -> e.modelDraws() || e.blockEntityRendered())
+                .toList();
     }
 
     public List<Object> state() {
-        return List.of(String.valueOf(kind), fullCube, solid, opaque, sameTexture, tinted, creativeOnly, lightSource, technical, blockEntityRendered,
-                Map.copyOf(namespaces), String.valueOf(tone), lightnessMin, lightnessMax, chromaMin, chromaMax, Set.copyOf(badges), Set.copyOf(quirksOut));
+        return List.of(
+                String.valueOf(kind),
+                fullCube,
+                solid,
+                opaque,
+                sameTexture,
+                tinted,
+                creativeOnly,
+                lightSource,
+                technical,
+                blockEntityRendered,
+                Map.copyOf(namespaces),
+                String.valueOf(tone),
+                lightnessMin,
+                lightnessMax,
+                chromaMin,
+                chromaMax,
+                Set.copyOf(badges),
+                Set.copyOf(quirksOut));
     }
 
     public int extras() {
@@ -169,5 +199,7 @@ public final class MatchFilters {
         return n;
     }
 
-    public int besidesKind() { return extras() + (fullCube ? 1 : 0) + (solid ? 1 : 0) + (opaque ? 1 : 0); }
+    public int besidesKind() {
+        return extras() + (fullCube ? 1 : 0) + (solid ? 1 : 0) + (opaque ? 1 : 0);
+    }
 }

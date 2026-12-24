@@ -41,7 +41,14 @@ public final class ShadeScroll {
 
     public record View(List<Rung> rungs, int at, @Nullable Component problem) {}
 
-    private record Source(int build, ShadeScrollMode mode, @Nullable Palette palette, int entries, int slot, List<Object> choices, Optional<Component> refusal) {}
+    private record Source(
+            int build,
+            ShadeScrollMode mode,
+            @Nullable Palette palette,
+            int entries,
+            int slot,
+            List<Object> choices,
+            Optional<Component> refusal) {}
 
     private static List<Rung> rungs = List.of();
     private static @Nullable Source source;
@@ -53,7 +60,11 @@ public final class ShadeScroll {
 
     private static boolean held() {
         Minecraft mc = Minecraft.getInstance();
-        return ModSettings.shadeScroll != ShadeScrollMode.OFF && Keys.SHADE_SCROLL.isDown() && mc.gui.screen() == null && mc.player != null && !mc.player.isSpectator();
+        return ModSettings.shadeScroll != ShadeScrollMode.OFF
+                && Keys.SHADE_SCROLL.isDown()
+                && mc.gui.screen() == null
+                && mc.player != null
+                && !mc.player.isSpectator();
     }
 
     public static boolean scrolled(int amount) {
@@ -61,7 +72,8 @@ public final class ShadeScroll {
         follow();
         if (problem != null) return true;
         int next = at + (amount > 0 ? 1 : -1);
-        if (ModSettings.shadeScroll == ShadeScrollMode.PALETTE) next = at < 0 ? (amount > 0 ? 0 : rungs.size() - 1) : Math.floorMod(next, rungs.size());
+        if (ModSettings.shadeScroll == ShadeScrollMode.PALETTE)
+            next = at < 0 ? (amount > 0 ? 0 : rungs.size() - 1) : Math.floorMod(next, rungs.size());
         if (next < 0 || next >= rungs.size() || next == at) return true;
         at = next;
         unsent = true;
@@ -82,7 +94,9 @@ public final class ShadeScroll {
         } else if (unsent) put();
     }
 
-    public static Optional<View> view() { return Util.getMillis() < shownUntil ? Optional.of(new View(rungs, at, problem)) : Optional.empty(); }
+    public static Optional<View> view() {
+        return Util.getMillis() < shownUntil ? Optional.of(new View(rungs, at, problem)) : Optional.empty();
+    }
 
     private static LocalPlayer player() {
         LocalPlayer player = Minecraft.getInstance().player;
@@ -113,7 +127,13 @@ public final class ShadeScroll {
         ShadeScrollMode mode = ModSettings.shadeScroll;
         Palette palette = mode == ShadeScrollMode.PALETTE ? PaletteStore.get().selected() : null;
         ItemStack stack = player.getInventory().getItem(slot);
-        Source now = new Source(BlockIndex.get().version(), mode, palette, palette == null ? 0 : palette.entries.hashCode(), slot, choices(PaletteBlocks.scale()),
+        Source now = new Source(
+                BlockIndex.get().version(),
+                mode,
+                palette,
+                palette == null ? 0 : palette.entries.hashCode(),
+                slot,
+                choices(PaletteBlocks.scale()),
                 Give.whyNot().or(() -> refusal(stack)));
         Item inHand = stack.getItem();
         int found = rungOf(inHand);
@@ -142,11 +162,14 @@ public final class ShadeScroll {
 
     private static Optional<Component> refusal(ItemStack held) {
         if (held.isEmpty() || plainBlock(held.getItem(), held.getComponentsPatch())) return Optional.empty();
-        if (!(held.getItem() instanceof BlockItem)) return Optional.of(Component.translatable("shades.chromastudio.no_block"));
+        if (!(held.getItem() instanceof BlockItem))
+            return Optional.of(Component.translatable("shades.chromastudio.no_block"));
         return Optional.of(Component.translatable("shades.chromastudio.keeps", held.getHoverName()));
     }
 
-    static boolean plainBlock(Item item, DataComponentPatch own) { return item instanceof BlockItem && own.isEmpty(); }
+    static boolean plainBlock(Item item, DataComponentPatch own) {
+        return item instanceof BlockItem && own.isEmpty();
+    }
 
     private static int rungOf(Item item) {
         for (int i = rungs.size() - 1; i >= 0; i--) if (rungs.get(i).item == item) return i;
@@ -154,7 +177,13 @@ public final class ShadeScroll {
     }
 
     static List<Object> choices(Scale scale) {
-        return List.of(MatchState.filters().state(), ModSettings.shadeStep, PaletteBlocks.face(), scale, ModSettings.biomeMode, ModSettings.biome);
+        return List.of(
+                MatchState.filters().state(),
+                ModSettings.shadeStep,
+                PaletteBlocks.face(),
+                scale,
+                ModSettings.biomeMode,
+                ModSettings.biome);
     }
 
     private static void fromPalette(@Nullable Palette palette, Item inHand) {
@@ -164,7 +193,8 @@ public final class ShadeScroll {
             for (PaletteEntry e : palette.entries) {
                 Item item = PaletteBlocks.icon(e).getItem();
                 Color colour = PaletteBlocks.colour(e);
-                if (item instanceof BlockItem && seen.add(item)) found.add(new Rung(item, colour == null ? 0 : colour.rgb()));
+                if (item instanceof BlockItem && seen.add(item))
+                    found.add(new Rung(item, colour == null ? 0 : colour.rgb()));
             }
         }
         rungs = List.copyOf(found);
@@ -181,17 +211,32 @@ public final class ShadeScroll {
         }
         List<Entry> ladder = ladder(states.getFirst(), PaletteBlocks.scale());
         if (ladder.size() < 2) {
-            problem = Component.translatable(SHAPELESS.contains(states.getFirst().kind()) ? "shades.chromastudio.none" : "shades.chromastudio.filtered", states.getFirst().name());
+            problem = Component.translatable(
+                    SHAPELESS.contains(states.getFirst().kind())
+                            ? "shades.chromastudio.none"
+                            : "shades.chromastudio.filtered",
+                    states.getFirst().name());
             return;
         }
-        rungs = ladder.stream().map(e -> new Rung(e.block().asItem(), PaletteBlocks.stats(e).mean(Scale.T1).rgb())).toList();
+        rungs = ladder.stream()
+                .map(e -> new Rung(
+                        e.block().asItem(),
+                        PaletteBlocks.stats(e).mean(Scale.T1).rgb()))
+                .toList();
         at = ladder.indexOf(states.getFirst());
     }
 
     static List<Entry> ladder(Entry from, Scale scale) {
         if (SHAPELESS.contains(from.kind())) return List.of(from);
-        List<Gradient.Candidate> others = MatchState.filters().shapedLike(from, BlockIndex.get(), PaletteBlocks.face(), scale, PaletteBlocks.tint()).stream().filter(e -> e.block().asItem() instanceof BlockItem).map(ShadeScroll::candidate).toList();
-        return ShadeLadder.of(candidate(from), others, ModSettings.shadeStep / 100.0).stream().map(Entry.class::cast).toList();
+        List<Gradient.Candidate> others = MatchState.filters()
+                .shapedLike(from, BlockIndex.get(), PaletteBlocks.face(), scale, PaletteBlocks.tint())
+                .stream()
+                .filter(e -> e.block().asItem() instanceof BlockItem)
+                .map(ShadeScroll::candidate)
+                .toList();
+        return ShadeLadder.of(candidate(from), others, ModSettings.shadeStep / 100.0).stream()
+                .map(Entry.class::cast)
+                .toList();
     }
 
     private static Gradient.Candidate candidate(Entry e) {

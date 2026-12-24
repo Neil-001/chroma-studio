@@ -9,12 +9,32 @@ public final class Window {
     private static final int EDGE = 3, CORNER = 8;
 
     public enum Grip {
-        NONE, MOVE, N, S, E, W, NE, NW, SE, SW;
+        NONE,
+        MOVE,
+        N,
+        S,
+        E,
+        W,
+        NE,
+        NW,
+        SE,
+        SW;
 
-        boolean north() { return this == N || this == NE || this == NW; }
-        boolean south() { return this == S || this == SE || this == SW; }
-        boolean east() { return this == E || this == NE || this == SE; }
-        boolean west() { return this == W || this == NW || this == SW; }
+        boolean north() {
+            return this == N || this == NE || this == NW;
+        }
+
+        boolean south() {
+            return this == S || this == SE || this == SW;
+        }
+
+        boolean east() {
+            return this == E || this == NE || this == SE;
+        }
+
+        boolean west() {
+            return this == W || this == NW || this == SW;
+        }
     }
 
     private int x, y, w, h;
@@ -33,9 +53,13 @@ public final class Window {
         fullscreen = remember && ModSettings.fullscreen;
     }
 
-    public static boolean forced(int screenW, int screenH) { return screenW < FORCE_W || screenH < FORCE_H; }
+    public static boolean forced(int screenW, int screenH) {
+        return screenW < FORCE_W || screenH < FORCE_H;
+    }
 
-    public boolean fullscreen(int screenW, int screenH) { return fullscreen || forced(screenW, screenH); }
+    public boolean fullscreen(int screenW, int screenH) {
+        return fullscreen || forced(screenW, screenH);
+    }
 
     public Bounds frame(int screenW, int screenH) {
         if (fullscreen(screenW, screenH)) return new Bounds(0, 0, screenW, screenH);
@@ -47,7 +71,8 @@ public final class Window {
 
     public Bounds content(int screenW, int screenH) {
         Bounds f = frame(screenW, screenH);
-        return fullscreen(screenW, screenH) ? new Bounds(0, TITLE_H, f.w(), f.h() - TITLE_H)
+        return fullscreen(screenW, screenH)
+                ? new Bounds(0, TITLE_H, f.w(), f.h() - TITLE_H)
                 : new Bounds(f.x() + 1, f.y() + TITLE_H, f.w() - 2, f.h() - TITLE_H - 1);
     }
 
@@ -75,9 +100,13 @@ public final class Window {
         grabbed = frame(screenW, screenH);
     }
 
-    public boolean dragging() { return grip != Grip.NONE; }
+    public boolean dragging() {
+        return grip != Grip.NONE;
+    }
 
-    public Grip grip() { return grip; }
+    public Grip grip() {
+        return grip;
+    }
 
     public boolean dragTo(double mx, double my, int screenW, int screenH) {
         if (grip == Grip.NONE) return false;
@@ -98,15 +127,24 @@ public final class Window {
             nh = grabbed.bottom() - ny;
         }
         boolean changed = nx != x || ny != y || nw != w || nh != h;
-        x = nx; y = ny; w = nw; h = nh;
+        x = nx;
+        y = ny;
+        w = nw;
+        h = nh;
         return changed;
     }
 
-    private static int within(int v, int min, int max) { return Math.max(min, Math.min(max, v)); }
+    private static int within(int v, int min, int max) {
+        return Math.max(min, Math.min(max, v));
+    }
 
-    public void release() { grip = Grip.NONE; }
+    public void release() {
+        grip = Grip.NONE;
+    }
 
-    public void toggleFullscreen() { fullscreen = !fullscreen; }
+    public void toggleFullscreen() {
+        fullscreen = !fullscreen;
+    }
 
     public void store() {
         if (!ModSettings.rememberWindow) return;

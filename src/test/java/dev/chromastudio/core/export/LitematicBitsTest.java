@@ -1,10 +1,9 @@
 package dev.chromastudio.core.export;
 
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Random;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
 
 class LitematicBitsTest {
     @Test
@@ -15,7 +14,8 @@ class LitematicBitsTest {
             for (int i = 0; i < v.length; i++) v[i] = rnd.nextInt(1 << bits);
             long[] packed = LitematicBits.pack(v, bits);
             assertEquals((v.length * (long) bits + 63) / 64, packed.length);
-            for (int i = 0; i < v.length; i++) assertEquals(v[i], LitematicBits.get(packed, bits, i), "bits " + bits + " index " + i);
+            for (int i = 0; i < v.length; i++)
+                assertEquals(v[i], LitematicBits.get(packed, bits, i), "bits " + bits + " index " + i);
         }
     }
 

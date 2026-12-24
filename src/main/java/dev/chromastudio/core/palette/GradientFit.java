@@ -1,3 +1,7 @@
 package dev.chromastudio.core.palette;
 
-public enum GradientFit { SMOOTH, CLOSEST, TEXTURE }
+public enum GradientFit {
+    SMOOTH,
+    CLOSEST,
+    TEXTURE
+}

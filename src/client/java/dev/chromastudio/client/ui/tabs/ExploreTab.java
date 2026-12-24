@@ -47,7 +47,8 @@ public final class ExploreTab extends Tab {
     private static final int EDGE = 8, TIP_OFFSET = 12, TIP_MARGIN = 4, ICON_BOX = 18, MINI_W = 64, MINI_H = 32;
     private static final int REACH = 5, CLICK_SLOP = 3;
 
-    private record Dot(Entry entry, Face face, int rgb, double hue, double lightness, double chroma, int size, boolean ringed) {}
+    private record Dot(
+            Entry entry, Face face, int rgb, double hue, double lightness, double chroma, int size, boolean ringed) {}
 
     private Bounds area = new Bounds(0, 0, 0, 0), plot = area;
     private final Widgets controls = new Widgets();
@@ -61,9 +62,13 @@ public final class ExploreTab extends Tab {
     private boolean pressed, panned;
     private double pressX, pressY;
 
-    public ExploreTab() { super("explore"); }
+    public ExploreTab() {
+        super("explore");
+    }
 
-    private static MutableComponent tr(String key, Object... args) { return Component.translatable("explore.chromastudio." + key, args); }
+    private static MutableComponent tr(String key, Object... args) {
+        return Component.translatable("explore.chromastudio." + key, args);
+    }
 
     @Override
     public void init(Bounds b) {
@@ -75,17 +80,19 @@ public final class ExploreTab extends Tab {
         controls.label(x, y + 4, chroma, TEXT).setTooltip(Tooltip.create(tr("chroma.tip")));
         x += Widgets.tw(chroma) + 4;
         controls.spin(x, y, 50, f.chromaMin, 0.02, 0, TargetModel.CHROMA_MAX, false, v -> {
-            f.chromaMin = v;
-            MatchState.changed();
-        }).setTooltip(Tooltip.create(tr("chroma.min.tip")));
+                    f.chromaMin = v;
+                    MatchState.changed();
+                })
+                .setTooltip(Tooltip.create(tr("chroma.min.tip")));
         x += 50 + GAP;
         Component to = tr("chroma.to");
         controls.label(x, y + 4, to, DIM);
         x += Widgets.tw(to) + GAP;
-        EditBox max = controls.spin(x, y, 50, f.chromaMax, 0.02, 0, TargetModel.CHROMA_MAX, false, TargetModel.CHROMA_MAX, v -> {
-            f.chromaMax = v;
-            MatchState.changed();
-        });
+        EditBox max = controls.spin(
+                x, y, 50, f.chromaMax, 0.02, 0, TargetModel.CHROMA_MAX, false, TargetModel.CHROMA_MAX, v -> {
+                    f.chromaMax = v;
+                    MatchState.changed();
+                });
         max.setTooltip(Tooltip.create(tr("chroma.max.tip")));
         max.setHint(tr("no_limit"));
         if (f.chromaMax >= TargetModel.CHROMA_MAX) max.setValue("");
@@ -101,15 +108,17 @@ public final class ExploreTab extends Tab {
             seenRevision = -1;
         });
         int top = y + Widgets.H + GAP;
-        plot = new Bounds(b.x() + PAD + AXIS, top, b.w() - 2 * PAD - AXIS, Math.max(8, b.bottom() - PAD - FOOTER - AXIS - top));
+        plot = new Bounds(
+                b.x() + PAD + AXIS, top, b.w() - 2 * PAD - AXIS, Math.max(8, b.bottom() - PAD - FOOTER - AXIS - top));
         Component resetChromaLabel = tr("reset_chroma");
         int resetChromaW = Widgets.buttonWidth(resetChromaLabel);
-        resetChroma = controls.button(plot.x() + (plot.w() - resetChromaW) / 2, plot.y() + plot.h() / 2 + 8, resetChromaLabel, () -> {
-            f.chromaMin = 0;
-            f.chromaMax = TargetModel.CHROMA_MAX;
-            MatchState.changed();
-            init(area);
-        });
+        resetChroma = controls.button(
+                plot.x() + (plot.w() - resetChromaW) / 2, plot.y() + plot.h() / 2 + 8, resetChromaLabel, () -> {
+                    f.chromaMin = 0;
+                    f.chromaMax = TargetModel.CHROMA_MAX;
+                    MatchState.changed();
+                    init(area);
+                });
         resetChroma.visible = false;
         seenRevision = -1;
     }
@@ -158,30 +167,52 @@ public final class ExploreTab extends Tab {
         dots = out;
     }
 
-    private int spanX() { return Math.max(1, plot.w() - 1 - 2 * INSET); }
+    private int spanX() {
+        return Math.max(1, plot.w() - 1 - 2 * INSET);
+    }
 
-    private int spanY() { return Math.max(1, plot.h() - 1 - 2 * INSET); }
+    private int spanY() {
+        return Math.max(1, plot.h() - 1 - 2 * INSET);
+    }
 
-    private HueWindow window() { return HueWindow.around(centreX, 1 / zoom); }
+    private HueWindow window() {
+        return HueWindow.around(centreX, 1 / zoom);
+    }
 
     private int screenX(double hue) {
         HueWindow w = window();
-        return plot.x() + INSET + (int) Math.round(w.offset(hue, (double) EDGE / spanX() * w.width()) / w.width() * spanX());
+        return plot.x()
+                + INSET
+                + (int) Math.round(w.offset(hue, (double) EDGE / spanX() * w.width()) / w.width() * spanX());
     }
 
-    private int screenY(double lightness) { return plot.y() + INSET + (int) Math.round((0.5 - (lightness - centreY) * zoom) * spanY()); }
+    private int screenY(double lightness) {
+        return plot.y() + INSET + (int) Math.round((0.5 - (lightness - centreY) * zoom) * spanY());
+    }
 
-    private static long degrees(double hue) { return Math.floorMod(Math.round(hue * 360), 360); }
+    private static long degrees(double hue) {
+        return Math.floorMod(Math.round(hue * 360), 360);
+    }
 
-    private double hueAt(double x) { return centreX + ((x - plot.x() - INSET) / spanX() - 0.5) / zoom; }
+    private double hueAt(double x) {
+        return centreX + ((x - plot.x() - INSET) / spanX() - 0.5) / zoom;
+    }
 
-    private double lightnessAt(double y) { return centreY + (0.5 - (y - plot.y() - INSET) / spanY()) / zoom; }
+    private double lightnessAt(double y) {
+        return centreY + (0.5 - (y - plot.y() - INSET) / spanY()) / zoom;
+    }
 
-    private static boolean chromaLimited(MatchFilters f) { return f.chromaMin > 0 || f.chromaMax < TargetModel.CHROMA_MAX; }
+    private static boolean chromaLimited(MatchFilters f) {
+        return f.chromaMin > 0 || f.chromaMax < TargetModel.CHROMA_MAX;
+    }
 
-    private Bounds mini() { return new Bounds(plot.right() - 2 - MINI_W, plot.y() + 2, MINI_W, MINI_H); }
+    private Bounds mini() {
+        return new Bounds(plot.right() - 2 - MINI_W, plot.y() + 2, MINI_W, MINI_H);
+    }
 
-    private int grow() { return (int) Math.min(5, Math.round(1.2 * Math.log(zoom) / Math.log(2))); }
+    private int grow() {
+        return (int) Math.min(5, Math.round(1.2 * Math.log(zoom) / Math.log(2)));
+    }
 
     private void confine() {
         zoom = Math.clamp(zoom, 1, MAX_ZOOM);
@@ -207,22 +238,32 @@ public final class ExploreTab extends Tab {
     private void tooltip(GuiGraphicsExtractor g, Font font, Dot over, int mouseX, int mouseY) {
         Entry e = over.entry;
         List<Component> tip = new ArrayList<>();
-        tip.add(e.properties().isEmpty() ? e.name() : Component.translatable("match.chromastudio.name_with_state", e.name(), e.properties()));
+        tip.add(
+                e.properties().isEmpty()
+                        ? e.name()
+                        : Component.translatable("match.chromastudio.name_with_state", e.name(), e.properties()));
         tip.add(Component.literal(String.format("#%06X", over.rgb)).withColor(Theme.TIP_DIM));
-        tip.add(tr("lch", Math.round(over.lightness * 100), String.format("%.3f", over.chroma), degrees(over.hue)).withColor(Theme.TIP_DIM));
+        tip.add(tr("lch", Math.round(over.lightness * 100), String.format("%.3f", over.chroma), degrees(over.hue))
+                .withColor(Theme.TIP_DIM));
         int ox = screenX(over.hue), oy = screenY(over.lightness);
         List<Dot> stacked = new ArrayList<>();
-        for (Dot d : dots) if (d != over && Math.abs(screenX(d.hue) - ox) <= 1 && Math.abs(screenY(d.lightness) - oy) <= 1) stacked.add(d);
+        for (Dot d : dots)
+            if (d != over && Math.abs(screenX(d.hue) - ox) <= 1 && Math.abs(screenY(d.lightness) - oy) <= 1)
+                stacked.add(d);
         for (Dot d : stacked.subList(0, Math.min(STACK_NAMES, stacked.size())))
-            tip.add(tr("stacked.name", MatchTab.ellipsis(font, d.entry.name().getString(), STACK_NAME_W)).withColor(Theme.TIP_DIM));
-        if (stacked.size() > STACK_NAMES) tip.add(tr("stacked", stacked.size() - STACK_NAMES).withColor(Theme.TIP_DIM));
+            tip.add(tr("stacked.name", MatchTab.ellipsis(font, d.entry.name().getString(), STACK_NAME_W))
+                    .withColor(Theme.TIP_DIM));
+        if (stacked.size() > STACK_NAMES)
+            tip.add(tr("stacked", stacked.size() - STACK_NAMES).withColor(Theme.TIP_DIM));
         tip.add(tr("click_tip").withColor(Theme.TIP_DIM));
         int w = tip.stream().mapToInt(font::width).max().orElse(0), h = tip.size() * 10;
         var window = Minecraft.getInstance().getWindow();
         int screenW = window.getGuiScaledWidth(), screenH = window.getGuiScaledHeight();
         int x = mouseX + TIP_OFFSET + ICON_BOX + 2 * TIP_MARGIN, ix = mouseX + TIP_OFFSET;
         if (x + w + TIP_MARGIN > screenW || ix + ICON_BOX > area.right()) {
-            int left = mouseX - TIP_OFFSET - TIP_MARGIN - w, lo = area.x() + ICON_BOX + 2 * TIP_MARGIN, hi = screenW - TIP_MARGIN - w;
+            int left = mouseX - TIP_OFFSET - TIP_MARGIN - w,
+                    lo = area.x() + ICON_BOX + 2 * TIP_MARGIN,
+                    hi = screenW - TIP_MARGIN - w;
             if (lo <= hi) {
                 x = Math.max(lo, Math.min(hi, left));
                 ix = x - 2 * TIP_MARGIN - ICON_BOX;
@@ -242,7 +283,13 @@ public final class ExploreTab extends Tab {
             Widgets.blockIcon(g, e.block(), ix + 1, iy + 1);
         }
         int tx = x, ty = y;
-        g.setTooltipForNextFrame(font, tip.stream().map(Component::getVisualOrderText).toList(), (_, _, _, _, _, _) -> new Vector2i(tx, ty), mouseX, mouseY, false);
+        g.setTooltipForNextFrame(
+                font,
+                tip.stream().map(Component::getVisualOrderText).toList(),
+                (_, _, _, _, _, _) -> new Vector2i(tx, ty),
+                mouseX,
+                mouseY,
+                false);
     }
 
     private void footer(GuiGraphicsExtractor g, Font font, Bounds b) {
@@ -254,9 +301,12 @@ public final class ExploreTab extends Tab {
             if (d.ringed) ringsVisible++;
         }
         if (zoom > 1) parts.add(tr("visible", visible).getString());
-        if (ringCount > 0) parts.add((zoom > 1 ? tr("highlighted.view", ringsVisible, ringCount) : tr("highlighted", ringCount)).getString());
+        if (ringCount > 0)
+            parts.add((zoom > 1 ? tr("highlighted.view", ringsVisible, ringCount) : tr("highlighted", ringCount))
+                    .getString());
         int width = b.w() - 2 * PAD, y = b.bottom() - PAD - 8;
-        String status = MatchTab.ellipsis(font, String.join("  ·  ", parts), width), hint = tr("hint").getString();
+        String status = MatchTab.ellipsis(font, String.join("  ·  ", parts), width),
+                hint = tr("hint").getString();
         int statusW = font.width(status);
         g.text(font, status, b.right() - PAD - statusW, y, DIM, false);
         if (font.width(hint) + (statusW > 0 ? statusW + 8 : 0) <= width) g.text(font, hint, b.x() + PAD, y, DIM, false);
@@ -269,9 +319,22 @@ public final class ExploreTab extends Tab {
         draw(g, font, opacity, -1, -1);
         MatchFilters f = MatchState.filters();
         List<String> parts = new ArrayList<>(List.of(tr("count", dots.size()).getString()));
-        if (chromaLimited(f)) parts.add(tr("pinned.chroma", Widgets.number(f.chromaMin, false), f.chromaMax >= TargetModel.CHROMA_MAX ? tr("no_limit").getString() : Widgets.number(f.chromaMax, false)).getString());
+        if (chromaLimited(f))
+            parts.add(tr(
+                            "pinned.chroma",
+                            Widgets.number(f.chromaMin, false),
+                            f.chromaMax >= TargetModel.CHROMA_MAX
+                                    ? tr("no_limit").getString()
+                                    : Widgets.number(f.chromaMax, false))
+                    .getString());
         if (ringCount > 0) parts.add(tr("highlighted", ringCount).getString());
-        g.text(font, String.join("  ·  ", parts), b.x() + PAD, b.bottom() - PAD - 8, ARGB.multiplyAlpha(DIM, opacity), false);
+        g.text(
+                font,
+                String.join("  ·  ", parts),
+                b.x() + PAD,
+                b.bottom() - PAD - 8,
+                ARGB.multiplyAlpha(DIM, opacity),
+                false);
     }
 
     private Dot draw(GuiGraphicsExtractor g, Font font, float opacity, int mouseX, int mouseY) {
@@ -281,21 +344,42 @@ public final class ExploreTab extends Tab {
         g.fill(p.x(), p.y(), p.right(), p.bottom(), ARGB.multiplyAlpha(WELL, opacity));
         for (int x = 0; x < p.w(); x += 2) {
             double hue = hueAt(p.x() + x);
-            g.fill(p.x() + x, p.bottom() + 2, Math.min(p.right(), p.x() + x + 2), p.bottom() + AXIS,
-                    ARGB.multiplyAlpha(0xFF000000 | Color.ofOklch(new Oklch(0.72, 0.13, HueWindow.wrap(hue) * 360)).rgb(), opacity));
+            g.fill(
+                    p.x() + x,
+                    p.bottom() + 2,
+                    Math.min(p.right(), p.x() + x + 2),
+                    p.bottom() + AXIS,
+                    ARGB.multiplyAlpha(
+                            0xFF000000
+                                    | Color.ofOklch(new Oklch(0.72, 0.13, HueWindow.wrap(hue) * 360))
+                                            .rgb(),
+                            opacity));
         }
         for (int y = 0; y < p.h(); y += 2) {
             double lightness = lightnessAt(p.y() + y);
             int grey = (int) Math.round(Math.clamp(lightness, 0, 1) * 255);
-            g.fill(p.x() - AXIS, p.y() + y, p.x() - 2, Math.min(p.bottom(), p.y() + y + 2), ARGB.multiplyAlpha(0xFF000000 | grey * 0x010101, opacity));
+            g.fill(
+                    p.x() - AXIS,
+                    p.y() + y,
+                    p.x() - 2,
+                    Math.min(p.bottom(), p.y() + y + 2),
+                    ARGB.multiplyAlpha(0xFF000000 | grey * 0x010101, opacity));
         }
         if (!BlockIndex.get().ready()) {
-            Widgets.centred(g, Component.translatable("match.chromastudio.building", Math.round(BlockIndex.get().progress() * 100)),
-                    p.x() + p.w() / 2, p.y() + p.h() / 2 - 4, ARGB.multiplyAlpha(DIM, opacity));
+            Widgets.centred(
+                    g,
+                    Component.translatable(
+                            "match.chromastudio.building",
+                            Math.round(BlockIndex.get().progress() * 100)),
+                    p.x() + p.w() / 2,
+                    p.y() + p.h() / 2 - 4,
+                    ARGB.multiplyAlpha(DIM, opacity));
             return null;
         }
         if (dots.isEmpty()) {
-            Component empty = chromaLimited(MatchState.filters()) ? tr("no_results_chroma") : Component.translatable("match.chromastudio.no_results");
+            Component empty = chromaLimited(MatchState.filters())
+                    ? tr("no_results_chroma")
+                    : Component.translatable("match.chromastudio.no_results");
             Widgets.centred(g, empty, p.x() + p.w() / 2, p.y() + p.h() / 2 - 4, ARGB.multiplyAlpha(DIM, opacity));
             return null;
         }
@@ -309,7 +393,8 @@ public final class ExploreTab extends Tab {
                 int x = screenX(d.hue), y = screenY(d.lightness), s = d.size + grow(), x0 = x - s / 2, y0 = y - s / 2;
                 if (!shown(d, x0, y0, s)) continue;
                 float fade = ringing && !d.ringed ? opacity * 0.5f : opacity;
-                if (Theme.contrast(0xFF000000 | d.rgb, WELL) < 1.4) g.fill(x0 + 1, y0 + 1, x0 + s + 1, y0 + s + 1, ARGB.multiplyAlpha(Theme.veil(0x70), fade));
+                if (Theme.contrast(0xFF000000 | d.rgb, WELL) < 1.4)
+                    g.fill(x0 + 1, y0 + 1, x0 + s + 1, y0 + s + 1, ARGB.multiplyAlpha(Theme.veil(0x70), fade));
                 g.fill(x0, y0, x0 + s, y0 + s, ARGB.multiplyAlpha(0xFF000000 | d.rgb, fade));
                 if (d.ringed) {
                     g.outline(x0 - 2, y0 - 2, s + 4, s + 4, ARGB.multiplyAlpha(Theme.STRONG, opacity));
@@ -326,7 +411,13 @@ public final class ExploreTab extends Tab {
         g.disableScissor();
         if (miniShown()) minimap(g, opacity);
         double half = 0.5 / zoom;
-        label(g, font, tr("range.lightness", Math.round((centreY - half) * 100), Math.round((centreY + half) * 100)), p.x() + 2, p.y() + 2, opacity);
+        label(
+                g,
+                font,
+                tr("range.lightness", Math.round((centreY - half) * 100), Math.round((centreY + half) * 100)),
+                p.x() + 2,
+                p.y() + 2,
+                opacity);
         Component hue = hueLabel();
         label(g, font, hue, p.right() - 2 - font.width(hue), p.bottom() - 11, opacity);
         return nearest;
@@ -363,7 +454,8 @@ public final class ExploreTab extends Tab {
             int y = screenY(frac);
             g.fill(p.x(), y, p.right(), y + 1, grid);
             g.fill(p.x() - AXIS, y, p.x() - 2, y + 1, ARGB.multiplyAlpha(BORDER, opacity));
-            if (y > p.y() + 14 && y < p.bottom() - 16) g.text(font, tr("tick.lightness", l), p.x() + 2, y - 4, text, false);
+            if (y > p.y() + 14 && y < p.bottom() - 16)
+                g.text(font, tr("tick.lightness", l), p.x() + 2, y - 4, text, false);
         }
     }
 
@@ -373,14 +465,22 @@ public final class ExploreTab extends Tab {
         g.fill(m.x(), m.y(), m.right(), m.bottom(), ARGB.multiplyAlpha(WELL, opacity));
         int w = m.w() - 2, h = m.h() - 2;
         for (Dot d : dots) {
-            int x = m.x() + 1 + (int) Math.round(d.hue * (w - 1)), y = m.y() + 1 + (int) Math.round((1 - d.lightness) * (h - 1));
+            int x = m.x() + 1 + (int) Math.round(d.hue * (w - 1)),
+                    y = m.y() + 1 + (int) Math.round((1 - d.lightness) * (h - 1));
             if (d.ringed) g.fill(x - 1, y - 1, x + 1, y + 1, ARGB.multiplyAlpha(Theme.STRONG, opacity));
-            else g.fill(x, y, x + 1, y + 1, ARGB.multiplyAlpha(0xFF000000 | d.rgb, opacity * (ringCount > 0 ? 0.5f : 1)));
+            else
+                g.fill(
+                        x,
+                        y,
+                        x + 1,
+                        y + 1,
+                        ARGB.multiplyAlpha(0xFF000000 | d.rgb, opacity * (ringCount > 0 ? 0.5f : 1)));
         }
         HueWindow view = window();
         int frame = ARGB.multiplyAlpha(Theme.ACCENT, opacity);
         int vx = m.x() + (int) Math.round(view.start() * w), vw = Math.max(3, (int) Math.round(view.width() * w) + 2);
-        int vy = m.y() + (int) Math.round((1 - centreY - 0.5 / zoom) * h), vh = Math.max(3, (int) Math.round(h / zoom) + 2);
+        int vy = m.y() + (int) Math.round((1 - centreY - 0.5 / zoom) * h),
+                vh = Math.max(3, (int) Math.round(h / zoom) + 2);
         g.enableScissor(m.x(), m.y(), m.right(), m.bottom());
         g.outline(vx, vy, vw, vh, frame);
         if (vx + vw > m.right()) g.outline(vx - w, vy, vw, vh, frame);
@@ -394,10 +494,15 @@ public final class ExploreTab extends Tab {
 
     private boolean shown(Dot d, int x0, int y0, int s) {
         int ring = d.ringed ? 3 : 0;
-        return x0 + s + ring > plot.x() && x0 - ring < plot.right() && y0 + s + ring > plot.y() && y0 - ring < plot.bottom();
+        return x0 + s + ring > plot.x()
+                && x0 - ring < plot.right()
+                && y0 + s + ring > plot.y()
+                && y0 - ring < plot.bottom();
     }
 
-    private boolean miniShown() { return zoom > 1 && !dots.isEmpty(); }
+    private boolean miniShown() {
+        return zoom > 1 && !dots.isEmpty();
+    }
 
     private Dot at(double mouseX, double mouseY) {
         int mx = (int) Math.floor(mouseX), my = (int) Math.floor(mouseY);
@@ -407,7 +512,9 @@ public final class ExploreTab extends Tab {
         for (Dot d : dots) {
             int x = screenX(d.hue), y = screenY(d.lightness), s = d.size + grow(), x0 = x - s / 2, y0 = y - s / 2;
             if (!shown(d, x0, y0, s)) continue;
-            int ring = d.ringed ? 3 : 0, ex = Math.max(0, Math.max(x0 - ring - mx, mx - (x0 + s - 1 + ring))), ey = Math.max(0, Math.max(y0 - ring - my, my - (y0 + s - 1 + ring)));
+            int ring = d.ringed ? 3 : 0,
+                    ex = Math.max(0, Math.max(x0 - ring - mx, mx - (x0 + s - 1 + ring))),
+                    ey = Math.max(0, Math.max(y0 - ring - my, my - (y0 + s - 1 + ring)));
             int dx = x - mx, dy = y - my, far = dx * dx + dy * dy;
             if (ex * ex + ey * ey <= REACH * REACH && far < best) {
                 best = far;
@@ -482,8 +589,12 @@ public final class ExploreTab extends Tab {
     }
 
     @Override
-    public boolean charTyped(CharacterEvent e) { return controls.charTyped(e); }
+    public boolean charTyped(CharacterEvent e) {
+        return controls.charTyped(e);
+    }
 
     @Override
-    public boolean typing() { return controls.typing(); }
+    public boolean typing() {
+        return controls.typing();
+    }
 }

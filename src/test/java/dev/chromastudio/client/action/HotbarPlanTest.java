@@ -7,7 +7,9 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class HotbarPlanTest {
-    private static HotbarPlan plan(int slotted, int boxesSlotted, Integer... boxes) { return new HotbarPlan(slotted, List.of(boxes), boxesSlotted); }
+    private static HotbarPlan plan(int slotted, int boxesSlotted, Integer... boxes) {
+        return new HotbarPlan(slotted, List.of(boxes), boxesSlotted);
+    }
 
     @Test
     void nothingPastTheHotbarNeedsNothing() {
@@ -77,7 +79,9 @@ class HotbarPlanTest {
                 assertEquals(rest, spots.stream().distinct().count());
                 final int a = active;
                 assertEquals(true, spots.stream().allMatch(s -> s.hotbar() > a && s.slot() >= 0 && s.slot() < 9));
-                assertEquals(HotbarPlan.axiomHotbars(rest), spots.stream().map(HotbarPlan.Spot::hotbar).distinct().count());
+                assertEquals(
+                        HotbarPlan.axiomHotbars(rest),
+                        spots.stream().map(HotbarPlan.Spot::hotbar).distinct().count());
             }
     }
 }

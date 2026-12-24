@@ -38,7 +38,9 @@ public final class LitematicaBridge {
 
     public static BlockPos originFor(PlacementChoice choice) {
         Minecraft mc = Minecraft.getInstance();
-        if (choice == PlacementChoice.LOOKING_AT && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
+        if (choice == PlacementChoice.LOOKING_AT
+                && mc.hitResult instanceof BlockHitResult hit
+                && hit.getType() == HitResult.Type.BLOCK) {
             return hit.getBlockPos();
         }
         return mc.player != null ? mc.player.blockPosition() : BlockPos.ZERO;
@@ -47,20 +49,28 @@ public final class LitematicaBridge {
     public static Optional<Component> place(Path file, BlockPos origin, String name) {
         if (!isAvailable()) return Optional.of(Component.translatable("export.chromastudio.litematica.missing"));
         Minecraft mc = Minecraft.getInstance();
-        if (!mc.isSameThread()) return mc.submit(() -> place(file, origin, name)).join();
+        if (!mc.isSameThread())
+            return mc.submit(() -> place(file, origin, name)).join();
         if (mc.level == null) return Optional.of(Component.translatable("export.chromastudio.litematica.no_world"));
         try {
-            return Calls.place(file, origin, name) ? Optional.empty()
-                    : Optional.of(Component.translatable("export.chromastudio.litematica.unreadable", file.getFileName().toString()));
+            return Calls.place(file, origin, name)
+                    ? Optional.empty()
+                    : Optional.of(Component.translatable(
+                            "export.chromastudio.litematica.unreadable",
+                            file.getFileName().toString()));
         } catch (Throwable t) {
             ChromaStudioClient.LOGGER.warn("Litematica couldn't place {}", file, t);
-            String why = t.getMessage() == null || t.getMessage().isBlank() ? t.getClass().getSimpleName() : t.getClass().getSimpleName() + ": " + t.getMessage();
+            String why = t.getMessage() == null || t.getMessage().isBlank()
+                    ? t.getClass().getSimpleName()
+                    : t.getClass().getSimpleName() + ": " + t.getMessage();
             return Optional.of(Component.translatable("export.chromastudio.litematica.failed", why));
         }
     }
 
     private static final class Calls {
-        static Path schematicsDir() { return DataManager.getSchematicsBaseDirectory(); }
+        static Path schematicsDir() {
+            return DataManager.getSchematicsBaseDirectory();
+        }
 
         static boolean place(Path file, BlockPos origin, String name) {
             LitematicaSchematic schematic = SchematicHolder.getInstance().getOrLoad(file);

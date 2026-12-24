@@ -20,9 +20,15 @@ final class BuildPreview {
     private boolean overriding;
     private final Drawn drawn = new Drawn();
 
-    BuildPreview(String id) { this.id = id; }
+    BuildPreview(String id) {
+        this.id = id;
+    }
 
-    boolean show(QueuedChanges<BlockState> plan, AxiomMask.Test mask, long[] outlined, QueuedChanges.Plan<BlockState> again) {
+    boolean show(
+            QueuedChanges<BlockState> plan,
+            AxiomMask.Test mask,
+            long[] outlined,
+            QueuedChanges.Plan<BlockState> again) {
         clear();
         try {
             AxiomTools.tools.acquireChunkRenderOverrider(id);
@@ -35,15 +41,20 @@ final class BuildPreview {
         this.again = again;
         this.mask = mask;
         overriding = true;
-        for (QueuedChanges.Change<BlockState> c : plan.changes()) AxiomTools.tools.setBlockRenderOverride(c.x(), c.y(), c.z(), c.next());
+        for (QueuedChanges.Change<BlockState> c : plan.changes())
+            AxiomTools.tools.setBlockRenderOverride(c.x(), c.y(), c.z(), c.next());
         for (long p : outlined) outline.add(BuildSearch.x(p), BuildSearch.y(p), BuildSearch.z(p));
         drawn.start(AxiomTools.frame());
         return true;
     }
 
-    int count() { return queued == null ? 0 : queued.size(); }
+    int count() {
+        return queued == null ? 0 : queued.size();
+    }
 
-    boolean isEmpty() { return count() == 0; }
+    boolean isEmpty() {
+        return count() == 0;
+    }
 
     void clear() {
         outline.clear();
