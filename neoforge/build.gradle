@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
 	id 'net.neoforged.moddev' version '2.0.148'
 	id 'net.ltgt.errorprone'
@@ -57,30 +59,57 @@ repositories {
 	}
 }
 
-neoForge {
-	enable {
-		version = project.neoforge_version
-		disableRecompilation = true
-	}
-	runs {
-		client {
-			client()
-			gameDirectory = rootProject.file('run/neoforge')
-		}
-	}
-	mods {
-		"chromastudio" {
-			sourceSet sourceSets.main
-			sourceSet project(':core').sourceSets.main
-		}
-	}
-}
-
 sourceSets {
 	main {
 		java.srcDir rootProject.file('src/client/java')
 		resources.srcDir rootProject.file('src/main/resources')
 	}
+	startup {
+		java.srcDir rootProject.file('src/startup/java')
+		compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+	}
+}
+
+def startupDir = layout.buildDirectory.dir('startup')
+def startupGame = tasks.register('startupGame', Sync) {
+	into startupDir
+	into('mods') {
+		from tasks.named('jar')
+	}
+}
+
+neoForge {
+	enable {
+		version = project.neoforge_version
+		disableRecompilation = true
+	}
+	mods {
+		chromastudio {
+			sourceSet sourceSets.main
+			sourceSet project(':core').sourceSets.main
+		}
+		startup {
+			sourceSet sourceSets.startup
+		}
+	}
+	runs {
+		configureEach {
+			systemProperty 'renderpearl.vulkan.allowcpudevice', 'true'
+		}
+		client {
+			client()
+			gameDirectory = rootProject.file('run/neoforge')
+			loadedMods = [mods.chromastudio]
+		}
+		startup {
+			client()
+			gameDirectory = startupDir
+			sourceSet = sourceSets.startup
+			loadedMods = [mods.startup]
+			taskBefore startupGame
+		}
+	}
+	addModdingDependenciesTo sourceSets.startup
 }
 
 dependencies {
@@ -104,6 +133,21 @@ dependencies {
 
 jar {
 	from project(':core').sourceSets.main.output
+}
+
+tasks.named('runStartup') {
+	timeout = Duration.ofMinutes(5)
+	doLast {
+		if (!startupDir.get().file('passed').asFile.exists()) throw new GradleException('The game closed before the start-up test passed')
+	}
+}
+
+tasks.register('startupTest') {
+	dependsOn 'runStartup'
+}
+
+tasks.named('check') {
+	dependsOn 'startupClasses'
 }
 
 processResources {
