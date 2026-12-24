@@ -69,19 +69,27 @@ class SchematicExporterTest {
     }
 
     private static Palette six() {
-        return ShareString.decode("chroma1:stone,andesite*3,oak_log[axis=x],red_concrete,oak_stairs[facing=east,half=top],white_wool/Six Blocks");
+        return ShareString.decode(
+                "chroma1:stone,andesite*3,oak_log[axis=x],red_concrete,oak_stairs[facing=east,half=top],white_wool/Six Blocks");
     }
 
-    private static LayoutOptions options(Layout layout, boolean gap) { return new LayoutOptions(layout, 4, 2, 10, gap, 9); }
+    private static LayoutOptions options(Layout layout, boolean gap) {
+        return new LayoutOptions(layout, 4, 2, 10, gap, 9);
+    }
 
-    private static CompoundTag read(Path file) throws IOException { return NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()); }
+    private static CompoundTag read(Path file) throws IOException {
+        return NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
+    }
 
     @Test
     void anEntrysPropertiesAreAppliedByName() {
-        assertEquals(Blocks.STONE.defaultBlockState(), SchematicExporter.stateFor(new PaletteEntry("minecraft:stone", "")));
-        assertEquals(Blocks.OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X),
+        assertEquals(
+                Blocks.STONE.defaultBlockState(), SchematicExporter.stateFor(new PaletteEntry("minecraft:stone", "")));
+        assertEquals(
+                Blocks.OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X),
                 SchematicExporter.stateFor(new PaletteEntry("minecraft:oak_log", "axis=x")));
-        BlockState stairs = SchematicExporter.stateFor(new PaletteEntry("minecraft:oak_stairs", "facing=east,half=top"));
+        BlockState stairs =
+                SchematicExporter.stateFor(new PaletteEntry("minecraft:oak_stairs", "facing=east,half=top"));
         assertEquals(Direction.EAST, stairs.getValue(BlockStateProperties.HORIZONTAL_FACING));
         assertEquals("top", stairs.getValue(BlockStateProperties.HALF).getSerializedName());
     }
@@ -104,7 +112,8 @@ class SchematicExporterTest {
 
         CompoundTag root = read(result.file());
         assertEquals(6, root.getIntOr("Version", 0));
-        assertEquals(SharedConstants.getCurrentVersion().dataVersion().version(), root.getIntOr("MinecraftDataVersion", 0));
+        assertEquals(
+                SharedConstants.getCurrentVersion().dataVersion().version(), root.getIntOr("MinecraftDataVersion", 0));
         CompoundTag meta = root.getCompoundOrEmpty("Metadata");
         assertEquals("Six Blocks", meta.getStringOr("Name", ""));
         assertEquals("Steve", meta.getStringOr("Author", ""));
@@ -126,7 +135,8 @@ class SchematicExporterTest {
         int bits = LitematicBits.bitsFor(palette.size());
         for (int y = 0; y < 4; y++)
             for (int x = 0; x < 11; x++) {
-                BlockState expected = x % 2 == 1 ? Blocks.AIR.defaultBlockState() : SchematicExporter.stateFor(p.entries.get(x / 2));
+                BlockState expected =
+                        x % 2 == 1 ? Blocks.AIR.defaultBlockState() : SchematicExporter.stateFor(p.entries.get(x / 2));
                 assertEquals(expected, state(palette, LitematicBits.get(packed, bits, y * 11 + x)), x + ", " + y);
             }
     }
@@ -134,8 +144,10 @@ class SchematicExporterTest {
     @Test
     void theGameLoadsAnExportedStructure() throws IOException {
         Palette p = six();
-        SchematicExporter.Result result = SchematicExporter.export(p, options(Layout.PATCH_GRID, true), Format.NBT, dir, "Steve");
-        assertEquals("chroma-six-blocks-patch-grid.nbt", result.file().getFileName().toString());
+        SchematicExporter.Result result =
+                SchematicExporter.export(p, options(Layout.PATCH_GRID, true), Format.NBT, dir, "Steve");
+        assertEquals(
+                "chroma-six-blocks-patch-grid.nbt", result.file().getFileName().toString());
         CompoundTag root = read(result.file());
         assertEquals(SharedConstants.getCurrentVersion().dataVersion().version(), root.getIntOr("DataVersion", 0));
         assertEquals(0, root.getListOrEmpty("entities").size());
@@ -146,15 +158,19 @@ class SchematicExporterTest {
         template.load(BuiltInRegistries.BLOCK, root);
         assertEquals(new Vec3i(8, 5, 1), template.getSize());
         StructurePlaceSettings settings = new StructurePlaceSettings();
-        assertEquals(4, template.filterBlocks(BlockPos.ZERO, settings, Blocks.STONE).size());
-        assertEquals(0, template.filterBlocks(BlockPos.ZERO, settings, Blocks.AIR).size());
-        List<StructureTemplate.StructureBlockInfo> logs = template.filterBlocks(BlockPos.ZERO, settings, Blocks.OAK_LOG);
+        assertEquals(
+                4, template.filterBlocks(BlockPos.ZERO, settings, Blocks.STONE).size());
+        assertEquals(
+                0, template.filterBlocks(BlockPos.ZERO, settings, Blocks.AIR).size());
+        List<StructureTemplate.StructureBlockInfo> logs =
+                template.filterBlocks(BlockPos.ZERO, settings, Blocks.OAK_LOG);
         assertEquals(4, logs.size());
         for (StructureTemplate.StructureBlockInfo log : logs) {
             assertEquals(Direction.Axis.X, log.state().getValue(RotatedPillarBlock.AXIS));
             assertTrue(log.pos().getX() >= 6 && log.pos().getY() >= 3, log.pos().toString());
         }
-        List<StructureTemplate.StructureBlockInfo> stairs = template.filterBlocks(BlockPos.ZERO, settings, Blocks.OAK_STAIRS);
+        List<StructureTemplate.StructureBlockInfo> stairs =
+                template.filterBlocks(BlockPos.ZERO, settings, Blocks.OAK_STAIRS);
         assertEquals(SchematicExporter.stateFor(p.entries.get(4)), stairs.get(0).state());
         assertTrue(stairs.get(0).pos().getY() <= 1);
     }
@@ -163,7 +179,8 @@ class SchematicExporterTest {
     void everyLayoutExportsInBothFormats() throws IOException {
         for (Layout layout : Layout.values())
             for (Format format : Format.values()) {
-                SchematicExporter.Result result = SchematicExporter.export(six(), options(layout, false), format, dir, "Steve");
+                SchematicExporter.Result result =
+                        SchematicExporter.export(six(), options(layout, false), format, dir, "Steve");
                 assertTrue(Files.size(result.file()) > 0, result.file().toString());
                 CompoundTag root = read(result.file());
                 if (format == Format.NBT) new StructureTemplate().load(BuiltInRegistries.BLOCK, root);
@@ -176,32 +193,59 @@ class SchematicExporterTest {
 
     @Test
     void aHouseIsBuiltFromEachBlocksOwnShapes() throws IOException {
-        Palette p = ShareString.decode("chroma1:white_terracotta*6,dark_oak_planks*3,oak_log*2,cobblestone*2,light_gray_stained_glass,poppy/Cottage");
+        Palette p = ShareString.decode(
+                "chroma1:white_terracotta*6,dark_oak_planks*3,oak_log*2,cobblestone*2,light_gray_stained_glass,poppy/Cottage");
         p.house.put("wall", "minecraft:white_terracotta");
         p.house.put("roof", "minecraft:dark_oak_planks");
         p.house.put("frame", "minecraft:oak_log");
         p.house.put("base", "minecraft:cobblestone");
-        SchematicExporter.Result result = SchematicExporter.export(p, options(Layout.HOUSE, false), Format.NBT, dir, "Steve");
+        SchematicExporter.Result result =
+                SchematicExporter.export(p, options(Layout.HOUSE, false), Format.NBT, dir, "Steve");
         assertEquals("chroma-cottage-house.nbt", result.file().getFileName().toString());
         assertEquals(List.of("minecraft:poppy"), result.skippedIds());
         StructureTemplate template = new StructureTemplate();
         template.load(BuiltInRegistries.BLOCK, read(result.file()));
         assertEquals(new Vec3i(House.WIDTH, House.HEIGHT, House.DEPTH), template.getSize());
         StructurePlaceSettings settings = new StructurePlaceSettings();
-        for (StructureTemplate.StructureBlockInfo stairs : template.filterBlocks(BlockPos.ZERO, settings, Blocks.DARK_OAK_STAIRS))
-            assertEquals(stairs.pos().getZ() < 4 ? Direction.SOUTH : Direction.NORTH, stairs.state().getValue(BlockStateProperties.HORIZONTAL_FACING), "the roof rises to its ridge");
-        assertEquals(House.WIDTH, template.filterBlocks(BlockPos.ZERO, settings, Blocks.DARK_OAK_SLAB).size());
-        assertEquals(2, template.filterBlocks(BlockPos.ZERO, settings, Blocks.OAK_DOOR).size());
-        assertEquals(1, template.filterBlocks(BlockPos.ZERO, settings, Blocks.COBBLESTONE_STAIRS).size());
-        assertTrue(template.filterBlocks(BlockPos.ZERO, settings, BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("light_gray_stained_glass_pane"))).size() > 4);
-        assertThrows(SchematicExporter.NoBlocksException.class, () -> SchematicExporter.export(ShareString.decode("chroma1:poppy/Flower"), options(Layout.HOUSE, false), dir, "Steve"));
+        for (StructureTemplate.StructureBlockInfo stairs :
+                template.filterBlocks(BlockPos.ZERO, settings, Blocks.DARK_OAK_STAIRS))
+            assertEquals(
+                    stairs.pos().getZ() < 4 ? Direction.SOUTH : Direction.NORTH,
+                    stairs.state().getValue(BlockStateProperties.HORIZONTAL_FACING),
+                    "the roof rises to its ridge");
+        assertEquals(
+                House.WIDTH,
+                template.filterBlocks(BlockPos.ZERO, settings, Blocks.DARK_OAK_SLAB)
+                        .size());
+        assertEquals(
+                2,
+                template.filterBlocks(BlockPos.ZERO, settings, Blocks.OAK_DOOR).size());
+        assertEquals(
+                1,
+                template.filterBlocks(BlockPos.ZERO, settings, Blocks.COBBLESTONE_STAIRS)
+                        .size());
+        assertTrue(template.filterBlocks(
+                                BlockPos.ZERO,
+                                settings,
+                                BuiltInRegistries.BLOCK.getValue(
+                                        Identifier.withDefaultNamespace("light_gray_stained_glass_pane")))
+                        .size()
+                > 4);
+        assertThrows(
+                SchematicExporter.NoBlocksException.class,
+                () -> SchematicExporter.export(
+                        ShareString.decode("chroma1:poppy/Flower"), options(Layout.HOUSE, false), dir, "Steve"));
     }
 
     @Test
     void unknownEntriesAreSkippedAndListed() throws IOException {
-        Palette p = ShareString.decode("chroma1:stone,create:andesite_casing,oak_log[axis=w],andesite[lit=true],dirt*2/Mixed");
-        SchematicExporter.Result result = SchematicExporter.export(p, options(Layout.STRIP, false), Format.NBT, dir, "Steve");
-        assertEquals(List.of("create:andesite_casing", "minecraft:oak_log[axis=w]", "minecraft:andesite[lit=true]"), result.skippedIds());
+        Palette p = ShareString.decode(
+                "chroma1:stone,create:andesite_casing,oak_log[axis=w],andesite[lit=true],dirt*2/Mixed");
+        SchematicExporter.Result result =
+                SchematicExporter.export(p, options(Layout.STRIP, false), Format.NBT, dir, "Steve");
+        assertEquals(
+                List.of("create:andesite_casing", "minecraft:oak_log[axis=w]", "minecraft:andesite[lit=true]"),
+                result.skippedIds());
         StructureTemplate template = new StructureTemplate();
         template.load(BuiltInRegistries.BLOCK, read(result.file()));
         assertEquals(new Vec3i(2, 1, 1), template.getSize());
@@ -210,17 +254,25 @@ class SchematicExporterTest {
     @Test
     void entriesPastTheLayoutsLimitAreListedToo() throws IOException {
         Palette p = new Palette("Long");
-        for (int i = 0; i < 130; i++) p.entries.add(new PaletteEntry(i == 129 ? "minecraft:dirt" : "minecraft:stone", ""));
+        for (int i = 0; i < 130; i++)
+            p.entries.add(new PaletteEntry(i == 129 ? "minecraft:dirt" : "minecraft:stone", ""));
         SchematicExporter.Result result = SchematicExporter.export(p, options(Layout.STRIP, true), dir, "Steve");
         assertEquals(List.of("minecraft:stone", "minecraft:dirt"), result.skippedIds());
     }
 
     @Test
     void aPaletteWithNothingKnownWritesNoFile() throws IOException {
-        SchematicExporter.NoBlocksException e = assertThrows(SchematicExporter.NoBlocksException.class,
-                () -> SchematicExporter.export(ShareString.decode("chroma1:create:andesite_casing/Modded"), options(Layout.STRIP, false), dir, "Steve"));
+        SchematicExporter.NoBlocksException e = assertThrows(
+                SchematicExporter.NoBlocksException.class,
+                () -> SchematicExporter.export(
+                        ShareString.decode("chroma1:create:andesite_casing/Modded"),
+                        options(Layout.STRIP, false),
+                        dir,
+                        "Steve"));
         assertEquals(List.of("create:andesite_casing"), e.skippedIds());
-        assertThrows(SchematicExporter.NoBlocksException.class, () -> SchematicExporter.export(new Palette("Empty"), options(Layout.STRIP, false), dir, "Steve"));
+        assertThrows(
+                SchematicExporter.NoBlocksException.class,
+                () -> SchematicExporter.export(new Palette("Empty"), options(Layout.STRIP, false), dir, "Steve"));
         try (Stream<Path> files = Files.list(dir)) {
             assertEquals(0, files.count());
         }
@@ -228,12 +280,16 @@ class SchematicExporterTest {
 
     @Test
     void aTakenNameGetsANumberAndNothingIsOverwritten() throws IOException {
-        Path first = SchematicExporter.export(six(), options(Layout.STRIP, false), dir, "Steve").file();
+        Path first = SchematicExporter.export(six(), options(Layout.STRIP, false), dir, "Steve")
+                .file();
         byte[] before = Files.readAllBytes(first);
-        Path second = SchematicExporter.export(six(), options(Layout.WALL, false), dir, "Steve").file();
+        Path second = SchematicExporter.export(six(), options(Layout.WALL, false), dir, "Steve")
+                .file();
         Files.writeString(dir.resolve("chroma-six-blocks-strip-2.litematic"), "someone else's");
-        Path third = SchematicExporter.export(six(), options(Layout.STRIP, true), dir, "Alex").file();
-        Path nbt = SchematicExporter.export(six(), options(Layout.STRIP, false), Format.NBT, dir, "Steve").file();
+        Path third = SchematicExporter.export(six(), options(Layout.STRIP, true), dir, "Alex")
+                .file();
+        Path nbt = SchematicExporter.export(six(), options(Layout.STRIP, false), Format.NBT, dir, "Steve")
+                .file();
 
         assertEquals("chroma-six-blocks-strip.litematic", first.getFileName().toString());
         assertEquals("chroma-six-blocks-wall.litematic", second.getFileName().toString());
@@ -250,7 +306,8 @@ class SchematicExporterTest {
     void otherPeoplesTemporaryFilesAndLinksAreLeftAlone() throws IOException {
         Path leftover = dir.resolve("chroma-six-blocks-strip.litematic.tmp");
         Files.writeString(leftover, "a leftover");
-        Path first = SchematicExporter.export(six(), options(Layout.STRIP, false), dir, "Steve").file();
+        Path first = SchematicExporter.export(six(), options(Layout.STRIP, false), dir, "Steve")
+                .file();
         assertEquals("a leftover", Files.readString(leftover));
         byte[] before = Files.readAllBytes(first);
 
@@ -260,7 +317,9 @@ class SchematicExporterTest {
         } catch (IOException | UnsupportedOperationException _) {
             return;
         }
-        Path second = SchematicExporter.export(ShareString.decode("chroma1:dirt/Six Blocks"), options(Layout.STRIP, false), dir, "Alex").file();
+        Path second = SchematicExporter.export(
+                        ShareString.decode("chroma1:dirt/Six Blocks"), options(Layout.STRIP, false), dir, "Alex")
+                .file();
         assertArrayEquals(before, Files.readAllBytes(first));
         assertTrue(Files.isSymbolicLink(link));
         assertFalse(Files.isSymbolicLink(second));
@@ -275,7 +334,8 @@ class SchematicExporterTest {
         Assumptions.assumeTrue(Files.getFileStore(dir).supportsFileAttributeView("posix"));
         Path usual = Files.createFile(dir.resolve("usual.txt"));
         for (Format format : Format.values()) {
-            Path file = SchematicExporter.export(six(), options(Layout.STRIP, false), format, dir, "Steve").file();
+            Path file = SchematicExporter.export(six(), options(Layout.STRIP, false), format, dir, "Steve")
+                    .file();
             assertEquals(Files.getPosixFilePermissions(usual), Files.getPosixFilePermissions(file), format.toString());
         }
     }
@@ -284,19 +344,25 @@ class SchematicExporterTest {
     void theFileNameIsSafe() {
         LayoutOptions strip = LayoutOptions.of(Layout.STRIP), clusters = LayoutOptions.of(Layout.NOISE_CLUSTERS);
         assertEquals("chroma-warm-stone-strip", SchematicExporter.fileName(new Palette("Warm Stone"), strip));
-        assertEquals("chroma-a-b-c-noise-clusters", SchematicExporter.fileName(new Palette("  ../A/b\\\\C?! "), clusters));
+        assertEquals(
+                "chroma-a-b-c-noise-clusters", SchematicExporter.fileName(new Palette("  ../A/b\\\\C?! "), clusters));
         assertEquals("chroma-mid-2-tone-strip", SchematicExporter.fileName(new Palette("Mid-2_tone"), strip));
         assertEquals("chroma-palette-strip", SchematicExporter.fileName(new Palette(""), strip));
         assertEquals("chroma-palette-strip", SchematicExporter.fileName(new Palette("///"), strip));
         assertEquals("chroma-暖色-strip", SchematicExporter.fileName(new Palette("暖色"), strip));
-        assertEquals("chroma-" + "a".repeat(60) + "-strip", SchematicExporter.fileName(new Palette("a".repeat(200)), strip));
+        assertEquals(
+                "chroma-" + "a".repeat(60) + "-strip", SchematicExporter.fileName(new Palette("a".repeat(200)), strip));
     }
 
     @Test
     void anUnnamedPaletteIsNamedAfterItsFile() throws IOException {
-        Path file = SchematicExporter.export(ShareString.decode("chroma1:stone"), options(Layout.STRIP, false), dir, "Steve").file();
+        Path file = SchematicExporter.export(
+                        ShareString.decode("chroma1:stone"), options(Layout.STRIP, false), dir, "Steve")
+                .file();
         assertEquals("chroma-palette-strip.litematic", file.getFileName().toString());
-        assertEquals("chroma-palette-strip", read(file).getCompoundOrEmpty("Metadata").getStringOr("Name", ""));
+        assertEquals(
+                "chroma-palette-strip",
+                read(file).getCompoundOrEmpty("Metadata").getStringOr("Name", ""));
     }
 
     @Test
@@ -318,22 +384,47 @@ class SchematicExporterTest {
     @Test
     void withoutLitematicaPlacingSaysSoAndLeavesTheFile() throws IOException {
         ChromaStudioClient.platform = new Platform(dir);
-        Path file = SchematicExporter.export(six(), options(Layout.STRIP, false), dir, "Steve").file();
+        Path file = SchematicExporter.export(six(), options(Layout.STRIP, false), dir, "Steve")
+                .file();
         assertTrue(LitematicaBridge.place(file, BlockPos.ZERO, "Six").isPresent());
         assertTrue(Files.exists(file));
         assertEquals(PlacementChoice.LOOKING_AT, ModSettings.litematicaPlacement);
     }
 
-    private static List<Integer> xyz(CompoundTag vec) { return List.of(vec.getIntOr("x", 0), vec.getIntOr("y", 0), vec.getIntOr("z", 0)); }
+    private static List<Integer> xyz(CompoundTag vec) {
+        return List.of(vec.getIntOr("x", 0), vec.getIntOr("y", 0), vec.getIntOr("z", 0));
+    }
 
-    private static BlockState state(ListTag palette, int index) { return NbtUtils.readBlockState(BuiltInRegistries.BLOCK, palette.getCompoundOrEmpty(index)); }
+    private static BlockState state(ListTag palette, int index) {
+        return NbtUtils.readBlockState(BuiltInRegistries.BLOCK, palette.getCompoundOrEmpty(index));
+    }
 
     private record Platform(Path gameDir) implements ClientPlatform {
-        @Override public Path configDir() { return gameDir.resolve("config"); }
-        @Override public boolean isModLoaded(String id) { return false; }
-        @Override public boolean isFabric() { return true; }
-        @Override public void modelParts(BlockStateModel model, BlockState state, RandomSource random, List<BlockStateModelPart> out) { }
-        @Override public Material.Baked particleMaterial(BlockStateModel model, BlockState state) { return null; }
-        @Override public void sendChatCommand(String command) { }
+        @Override
+        public Path configDir() {
+            return gameDir.resolve("config");
+        }
+
+        @Override
+        public boolean isModLoaded(String id) {
+            return false;
+        }
+
+        @Override
+        public boolean isFabric() {
+            return true;
+        }
+
+        @Override
+        public void modelParts(
+                BlockStateModel model, BlockState state, RandomSource random, List<BlockStateModelPart> out) {}
+
+        @Override
+        public Material.Baked particleMaterial(BlockStateModel model, BlockState state) {
+            return null;
+        }
+
+        @Override
+        public void sendChatCommand(String command) {}
     }
 }

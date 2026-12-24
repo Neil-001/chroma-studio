@@ -31,7 +31,9 @@ class PaletteBlocksTest {
     void aStateKeepsEveryPropertyThatIsNotTheDefaultAndComesBackTheSame() {
         BlockState log = Blocks.OAK_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X);
         assertEquals(new PaletteEntry("minecraft:oak_log", "axis=x"), PaletteBlocks.of(log));
-        BlockState stairs = Blocks.OAK_STAIRS.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)
+        BlockState stairs = Blocks.OAK_STAIRS
+                .defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)
                 .setValue(BlockStateProperties.WATERLOGGED, true);
         PaletteEntry entry = PaletteBlocks.of(stairs);
         assertEquals("minecraft:oak_stairs", entry.blockId());

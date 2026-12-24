@@ -21,7 +21,15 @@ class AxiomScriptsTest {
     @BeforeAll
     static void loadGame() {
         TestIndex.loadGame();
-        TestIndex.index(Map.of("stone", "block/stone", "oak_planks", "block/oak_planks", "oak_stairs", "block/oak_planks", "lantern", "block/lantern"));
+        TestIndex.index(Map.of(
+                "stone",
+                "block/stone",
+                "oak_planks",
+                "block/oak_planks",
+                "oak_stairs",
+                "block/oak_planks",
+                "lantern",
+                "block/lantern"));
     }
 
     private static List<PaletteEntry> steps(String... ids) {
@@ -32,13 +40,24 @@ class AxiomScriptsTest {
 
     @Test
     void aGradientScriptLeavesOutWhatTheGradientToolLeavesOutAndSaysSo() throws Exception {
-        List<PaletteEntry> tower = steps("brown_concrete_powder", "copper_chain", "terracotta", "jungle_planks", "stripped_oak_log", "birch_planks",
-                "sandstone", "smooth_sandstone", "chest");
+        List<PaletteEntry> tower = steps(
+                "brown_concrete_powder",
+                "copper_chain",
+                "terracotta",
+                "jungle_planks",
+                "stripped_oak_log",
+                "birch_planks",
+                "sandstone",
+                "smooth_sandstone",
+                "chest");
         AxiomBridge.Script script = AxiomScripts.gradient("Tower", tower, AxiomScript.Axis.Y, new BlockPos(68, -53, 6));
         assertFalse(script.text().contains("copper_chain"), script.text());
         assertFalse(script.text().contains("blocks.chest"), script.text());
         assertTrue(script.text().contains("blocks.terracotta or false"), script.text());
-        assertTrue(script.text().contains("$int(Bottom, -53, -64, 319)$") && script.text().contains("$int(Top, -40, -64, 319)$"), script.text());
+        assertTrue(
+                script.text().contains("$int(Bottom, -53, -64, 319)$")
+                        && script.text().contains("$int(Top, -40, -64, 319)$"),
+                script.text());
         List<String> keys = new ArrayList<>();
         keys(script, keys);
         assertTrue(keys.contains("axiom.chromastudio.gradient.done[7, Y]"), keys.toString());
@@ -46,11 +65,13 @@ class AxiomScriptsTest {
         keys.clear();
         keys(AxiomScripts.gradient("Tower", tower.subList(0, 3), AxiomScript.Axis.Y, BlockPos.ZERO), keys);
         assertTrue(keys.contains("axiom.chromastudio.script.left_out[1]"), keys.toString());
-        AxiomBridge.Script two = AxiomScripts.gradient("Tower", tower.subList(2, 4), AxiomScript.Axis.Y, new BlockPos(68, -53, 6));
+        AxiomBridge.Script two =
+                AxiomScripts.gradient("Tower", tower.subList(2, 4), AxiomScript.Axis.Y, new BlockPos(68, -53, 6));
         for (AxiomBridge.Script made : List.of(script, two)) {
             keys.clear();
             keys(made, keys);
-            assertTrue(keys.contains("axiom.chromastudio.script.over[" + AxiomScript.SERVER_LIMIT + "]"), keys.toString());
+            assertTrue(
+                    keys.contains("axiom.chromastudio.script.over[" + AxiomScript.SERVER_LIMIT + "]"), keys.toString());
             assertTrue(keys.contains("axiom.chromastudio.long[]"), keys.toString());
         }
     }
@@ -61,7 +82,8 @@ class AxiomScriptsTest {
         p.entries.addAll(steps("stone", "oak_stairs", "lantern"));
         p.entries.add(new PaletteEntry("missing_mod:block", ""));
         AxiomBridge.Script script = AxiomScripts.scatter(p);
-        assertTrue(script.text().contains("blocks.oak_planks") && script.text().contains("blocks.stone"), script.text());
+        assertTrue(
+                script.text().contains("blocks.oak_planks") && script.text().contains("blocks.stone"), script.text());
         assertFalse(script.text().contains("oak_stairs") || script.text().contains("lantern"), script.text());
         List<String> keys = new ArrayList<>();
         keys(script, keys);
@@ -73,8 +95,14 @@ class AxiomScriptsTest {
     @Test
     void theGradientScriptNamesTheBlocksThatHoldItemsWhichItsOtherChecksMiss() {
         AxiomScript.Kept kept = AxiomScripts.gradientKept();
-        assertTrue(kept.blocks().contains("minecraft:jukebox") && kept.blocks().contains("minecraft:spawner"), kept.toString());
-        assertFalse(kept.blocks().contains("minecraft:barrel") || kept.blocks().contains("minecraft:player_head") || kept.blocks().contains("minecraft:stone"), kept.toString());
+        assertTrue(
+                kept.blocks().contains("minecraft:jukebox") && kept.blocks().contains("minecraft:spawner"),
+                kept.toString());
+        assertFalse(
+                kept.blocks().contains("minecraft:barrel")
+                        || kept.blocks().contains("minecraft:player_head")
+                        || kept.blocks().contains("minecraft:stone"),
+                kept.toString());
         assertTrue(kept.properties().contains("has_bottle_0"), kept.toString());
     }
 
@@ -97,6 +125,9 @@ class AxiomScriptsTest {
 
     @Test
     void aGradientWithFewerThanTwoFullBlocksIsRefused() {
-        assertThrows(AxiomBridge.Refused.class, () -> AxiomScripts.gradient("Chains", steps("copper_chain", "torch", "stone"), AxiomScript.Axis.Y, BlockPos.ZERO));
+        assertThrows(
+                AxiomBridge.Refused.class,
+                () -> AxiomScripts.gradient(
+                        "Chains", steps("copper_chain", "torch", "stone"), AxiomScript.Axis.Y, BlockPos.ZERO));
     }
 }

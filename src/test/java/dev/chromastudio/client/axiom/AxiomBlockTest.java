@@ -23,7 +23,9 @@ class AxiomBlockTest {
     }
 
     @AfterEach
-    void uninstall() { FakeAxiom.uninstall(); }
+    void uninstall() {
+        FakeAxiom.uninstall();
+    }
 
     @Test
     void aFailedReadForgetsTheRememberedBlockAndSaysSo() {

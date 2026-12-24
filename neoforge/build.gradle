@@ -3,6 +3,8 @@ plugins {
 	id 'net.ltgt.errorprone'
 }
 
+evaluationDependsOn ':core'
+
 repositories {
 	maven {
 		name = 'Masa'
@@ -58,7 +60,6 @@ repositories {
 neoForge {
 	enable {
 		version = project.neoforge_version
-		// Skips decompiling Minecraft: that step's 4 GB JVM stalls an 8 GB WSL machine, and the build doesn't use the sources.
 		disableRecompilation = true
 	}
 	runs {
@@ -70,19 +71,21 @@ neoForge {
 	mods {
 		"chromastudio" {
 			sourceSet sourceSets.main
+			sourceSet project(':core').sourceSets.main
 		}
 	}
 }
 
 sourceSets {
 	main {
-		java.srcDir rootProject.file('src/main/java')
 		java.srcDir rootProject.file('src/client/java')
 		resources.srcDir rootProject.file('src/main/resources')
 	}
 }
 
 dependencies {
+	implementation project(':core')
+
 	compileOnly("com.github.Moulberry:AxiomClientAPI:${project.axiom_api_version}") { transitive = false }
 	compileOnly("com.github.moulberry.imgui-java:imgui-java-binding:${project.axiom_imgui_version}") { transitive = false }
 	compileOnly("fi.dy.masa.litematica:litematica-fabric-${project.minecraft_version}:${project.litematica_version}") { transitive = false }
@@ -99,9 +102,14 @@ dependencies {
 	}
 }
 
+jar {
+	from project(':core').sourceSets.main.output
+}
+
 processResources {
-	inputs.property "version", project.version
+	def metadata = [version: project.version]
+	inputs.properties metadata
 	filesMatching("META-INF/neoforge.mods.toml") {
-		expand "version": project.version
+		expand metadata
 	}
 }

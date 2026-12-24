@@ -18,7 +18,15 @@ class GradientStoreTest {
     Path dir;
 
     private static StoredGradient named(String name, int steps) {
-        return new StoredGradient(name, List.of(StoredGradient.Stop.colour(0), StoredGradient.Stop.colour(0xFFFFFF)), steps, "LINEAR", "SHORTEST", false, "", List.of());
+        return new StoredGradient(
+                name,
+                List.of(StoredGradient.Stop.colour(0), StoredGradient.Stop.colour(0xFFFFFF)),
+                steps,
+                "LINEAR",
+                "SHORTEST",
+                false,
+                "",
+                List.of());
     }
 
     @Test
@@ -29,7 +37,9 @@ class GradientStoreTest {
         assertTrue(store.put(named("sunset", 5)));
         assertTrue(store.put(named("Autumn", 4)));
         assertTrue(store.put(named("Sunset", 9)));
-        assertEquals(List.of("Autumn", "Sunset"), store.all().stream().map(StoredGradient::name).toList());
+        assertEquals(
+                List.of("Autumn", "Sunset"),
+                store.all().stream().map(StoredGradient::name).toList());
         assertEquals(9, store.get(" SUNSET ").steps());
 
         GradientStore again = new GradientStore(file);
@@ -38,7 +48,9 @@ class GradientStoreTest {
         assertFalse(again.delete("autumn"));
         assertNull(again.get("Autumn"));
         store.reload();
-        assertEquals(List.of("Sunset"), store.all().stream().map(StoredGradient::name).toList());
+        assertEquals(
+                List.of("Sunset"),
+                store.all().stream().map(StoredGradient::name).toList());
     }
 
     @Test

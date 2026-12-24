@@ -16,17 +16,25 @@ public class AxiomHotbarsTest {
     private static final Component CHANGED = Component.literal("changed");
 
     public static final class Manager {
-        public static int getActiveHotbarIndex() { return 3; }
+        public static int getActiveHotbarIndex() {
+            return 3;
+        }
 
-        public static ItemStack getItemStack(int hotbar, int slot) { return null; }
+        public static ItemStack getItemStack(int hotbar, int slot) {
+            return null;
+        }
 
         public static void setItemStack(int hotbar, int slot, ItemStack stack) {}
     }
 
     public static final class ChangedManager {
-        public static int getActiveHotbarIndex() { return 3; }
+        public static int getActiveHotbarIndex() {
+            return 3;
+        }
 
-        public static ItemStack getItemStack(int index) { return null; }
+        public static ItemStack getItemStack(int index) {
+            return null;
+        }
 
         public static void setItemStack(int index, ItemStack stack) {}
     }
@@ -36,13 +44,18 @@ public class AxiomHotbarsTest {
     }
 
     public static final class Client {
-        public static boolean hasPermission(Permission p) { return p == Permission.PLAYER_HOTBAR; }
+        public static boolean hasPermission(Permission p) {
+            return p == Permission.PLAYER_HOTBAR;
+        }
 
-        public static boolean isAxiomActive() { return true; }
+        public static boolean isAxiomActive() {
+            return true;
+        }
     }
 
     private static AxiomInternals<AxiomHotbars.Handles> internals(String manager) {
-        return new AxiomInternals<>("test hotbars", CHANGED, () -> AxiomHotbars.find(HERE + manager, HERE + "Client", HERE + "Permission"));
+        return new AxiomInternals<>(
+                "test hotbars", CHANGED, () -> AxiomHotbars.find(HERE + manager, HERE + "Client", HERE + "Permission"));
     }
 
     @Test

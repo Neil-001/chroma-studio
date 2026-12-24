@@ -1,11 +1,12 @@
 package dev.chromastudio.client.ui.tabs;
 
-import dev.chromastudio.client.ColourFormat;
 import dev.chromastudio.client.ModSettings;
 import dev.chromastudio.client.ui.Bounds;
 import dev.chromastudio.client.ui.Theme;
 import dev.chromastudio.core.color.Color;
+import dev.chromastudio.core.color.ColourFormat;
 import dev.chromastudio.core.color.Oklch;
+import dev.chromastudio.core.color.TargetModel;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -43,13 +44,18 @@ public final class ColourPicker implements AutoCloseable {
     void layout(Bounds top, Bounds below) {
         layout(top);
         for (int i = 0; i < 3; i++) {
-            sliders[i] = new Bounds(below.x() + LABEL_W, below.y() + i * (SLIDER_H + 2), below.w() - LABEL_W - VALUE_W, SLIDER_H);
+            sliders[i] = new Bounds(
+                    below.x() + LABEL_W, below.y() + i * (SLIDER_H + 2), below.w() - LABEL_W - VALUE_W, SLIDER_H);
         }
     }
 
-    public void layout(Bounds top) { layout(top, 8, false); }
+    public void layout(Bounds top) {
+        layout(top, 8, false);
+    }
 
-    public void layout(Bounds top, int hueW) { layout(top, hueW, true); }
+    public void layout(Bounds top, int hueW) {
+        layout(top, hueW, true);
+    }
 
     private void layout(Bounds top, int hueW, boolean insetMarker) {
         this.insetMarker = insetMarker;
@@ -58,14 +64,17 @@ public final class ColourPicker implements AutoCloseable {
         for (int i = 0; i < 3; i++) sliders[i] = new Bounds(0, 0, 0, 0);
     }
 
-    public boolean dragging() { return dragging != NONE; }
+    public boolean dragging() {
+        return dragging != NONE;
+    }
 
     public void render(GuiGraphicsExtractor g, Font font, float opacity) {
         paint();
         float[] hsv = model.hsv();
         squarePixels.draw(g, square.x(), square.y(), square.w(), square.h(), opacity);
         huePixels.draw(g, hueBar.x(), hueBar.y(), hueBar.w(), hueBar.h(), opacity);
-        int hx = square.x() + Math.round(hsv[1] * (square.w() - 1)), hy = square.y() + Math.round((1 - hsv[2]) * (square.h() - 1));
+        int hx = square.x() + Math.round(hsv[1] * (square.w() - 1)),
+                hy = square.y() + Math.round((1 - hsv[2]) * (square.h() - 1));
         g.outline(hx - 3, hy - 3, 7, 7, 0xFF000000);
         g.outline(hx - 2, hy - 2, 5, 5, 0xFFFFFFFF);
         int by = hueBar.y() + Math.round(hsv[0] / 360f * (hueBar.h() - 1));
@@ -88,7 +97,13 @@ public final class ColourPicker implements AutoCloseable {
             int kx = s.x() + (int) Math.round(at[i] * (s.w() - 1));
             g.fill(kx - 1, s.y() - 1, kx + 2, s.bottom() + 1, 0xFF000000);
             g.fill(kx, s.y() - 1, kx + 1, s.bottom() + 1, 0xFFFFFFFF);
-            g.text(font, values[i], s.right() + VALUE_W - font.width(values[i]), s.y() + 1, ARGB.multiplyAlpha(Theme.TEXT, opacity), false);
+            g.text(
+                    font,
+                    values[i],
+                    s.right() + VALUE_W - font.width(values[i]),
+                    s.y() + 1,
+                    ARGB.multiplyAlpha(Theme.TEXT, opacity),
+                    false);
         }
     }
 
@@ -98,7 +113,9 @@ public final class ColourPicker implements AutoCloseable {
             huePixels = new Pixels(1, SQUARE_PX);
             for (int i = 0; i < 3; i++) sliderPixels[i] = new Pixels(SLIDER_PX, 1);
             int[] hues = new int[SQUARE_PX];
-            for (int y = 0; y < SQUARE_PX; y++) hues[y] = 0xFF000000 | Color.fromHsv(y * 360f / (SQUARE_PX - 1), 1, 1).rgb();
+            for (int y = 0; y < SQUARE_PX; y++)
+                hues[y] = 0xFF000000
+                        | Color.fromHsv(y * 360f / (SQUARE_PX - 1), 1, 1).rgb();
             huePixels.set(hues);
             paintedHue = -1;
             paintedFor = null;
@@ -109,7 +126,9 @@ public final class ColourPicker implements AutoCloseable {
             int[] px = new int[SQUARE_PX * SQUARE_PX];
             for (int y = 0; y < SQUARE_PX; y++)
                 for (int x = 0; x < SQUARE_PX; x++)
-                    px[y * SQUARE_PX + x] = 0xFF000000 | Color.fromHsv(hue, x / (float) (SQUARE_PX - 1), 1 - y / (float) (SQUARE_PX - 1)).rgb();
+                    px[y * SQUARE_PX + x] = 0xFF000000
+                            | Color.fromHsv(hue, x / (float) (SQUARE_PX - 1), 1 - y / (float) (SQUARE_PX - 1))
+                                    .rgb();
             squarePixels.set(px);
         }
         ColourFormat format = ModSettings.colourFormat;
@@ -144,8 +163,11 @@ public final class ColourPicker implements AutoCloseable {
         return switch (format) {
             case OKLCH -> {
                 Oklch lch = model.lch();
-                yield new String[] {String.format(Locale.ROOT, "%.2f", lch.l()), String.format(Locale.ROOT, "%.3f", lch.c()).substring(1),
-                        Math.round(lch.h()) % 360 + "°"};
+                yield new String[] {
+                    String.format(Locale.ROOT, "%.2f", lch.l()),
+                    String.format(Locale.ROOT, "%.3f", lch.c()).substring(1),
+                    Math.round(lch.h()) % 360 + "°"
+                };
             }
             case RGB -> {
                 Color c = model.colour();
@@ -153,7 +175,9 @@ public final class ColourPicker implements AutoCloseable {
             }
             case HSL -> {
                 float[] hsl = model.hsl();
-                yield new String[] {Math.round(hsl[0]) % 360 + "°", Math.round(hsl[1] * 100) + "%", Math.round(hsl[2] * 100) + "%"};
+                yield new String[] {
+                    Math.round(hsl[0]) % 360 + "°", Math.round(hsl[1] * 100) + "%", Math.round(hsl[2] * 100) + "%"
+                };
             }
         };
     }
@@ -253,12 +277,17 @@ public final class ColourPicker implements AutoCloseable {
         return false;
     }
 
-    private static Bounds grown(Bounds s) { return new Bounds(s.x(), s.y() - 1, s.w(), s.h() + 2); }
+    private static Bounds grown(Bounds s) {
+        return new Bounds(s.x(), s.y() - 1, s.w(), s.h() + 2);
+    }
 
     private void moveTo(double mx, double my) {
         float[] hsv = model.hsv();
         if (dragging == SQUARE) {
-            model.setHsv(hsv[0], (float) fraction(mx, square.x(), square.w()), 1 - (float) fraction(my, square.y(), square.h()));
+            model.setHsv(
+                    hsv[0],
+                    (float) fraction(mx, square.x(), square.w()),
+                    1 - (float) fraction(my, square.y(), square.h()));
         } else if (dragging == HUE_BAR) {
             model.setHsv((float) fraction(my, hueBar.y(), hueBar.h()) * 360, hsv[1], hsv[2]);
         } else {
@@ -268,7 +297,9 @@ public final class ColourPicker implements AutoCloseable {
         onChange.accept(false);
     }
 
-    private static double fraction(double at, int start, int length) { return Math.clamp((at - start) / Math.max(1, length - 1), 0, 1); }
+    private static double fraction(double at, int start, int length) {
+        return Math.clamp((at - start) / Math.max(1, length - 1), 0, 1);
+    }
 
     @Override
     public void close() {

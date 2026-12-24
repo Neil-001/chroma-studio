@@ -16,7 +16,11 @@ public final class GradientStore {
     private static GradientStore instance;
 
     public static synchronized GradientStore get() {
-        if (instance == null) instance = new GradientStore(ChromaStudioClient.platform.configDir().resolve("chromastudio").resolve("gradients.json"));
+        if (instance == null)
+            instance = new GradientStore(ChromaStudioClient.platform
+                    .configDir()
+                    .resolve("chromastudio")
+                    .resolve("gradients.json"));
         return instance;
     }
 
@@ -25,7 +29,9 @@ public final class GradientStore {
     private boolean loaded;
     private boolean unreadable;
 
-    public GradientStore(Path file) { this.file = file; }
+    public GradientStore(Path file) {
+        this.file = file;
+    }
 
     private void load() {
         if (loaded) return;
@@ -75,9 +81,11 @@ public final class GradientStore {
             Files.createDirectories(file.getParent());
             if (unreadable) {
                 Path aside = file.resolveSibling(file.getFileName() + ".unreadable");
-                for (int n = 2; Files.exists(aside); n++) aside = file.resolveSibling(file.getFileName() + ".unreadable-" + n);
+                for (int n = 2; Files.exists(aside); n++)
+                    aside = file.resolveSibling(file.getFileName() + ".unreadable-" + n);
                 Files.move(file, aside);
-                ChromaStudioClient.LOGGER.warn("Kept the saved gradients that couldn't be read as {}", aside.getFileName());
+                ChromaStudioClient.LOGGER.warn(
+                        "Kept the saved gradients that couldn't be read as {}", aside.getFileName());
                 unreadable = false;
             }
             Path tmp = file.resolveSibling(file.getFileName() + ".tmp");

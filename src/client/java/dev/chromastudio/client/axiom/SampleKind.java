@@ -12,13 +12,16 @@ import org.jspecify.annotations.Nullable;
 final class SampleKind {
     private SampleKind() {}
 
-    private static final Set<Kind> SHAPES = Set.of(Kind.SLAB, Kind.STAIRS, Kind.WALL, Kind.FENCE, Kind.FENCE_GATE, Kind.TRAPDOOR, Kind.DOOR);
+    private static final Set<Kind> SHAPES =
+            Set.of(Kind.SLAB, Kind.STAIRS, Kind.WALL, Kind.FENCE, Kind.FENCE_GATE, Kind.TRAPDOOR, Kind.DOOR);
 
     static @Nullable String of(BlockIndex index, BlockState state, boolean ground) {
-        if (state.isAir() || state.getBlock() instanceof LiquidBlock || state.getBlock() instanceof EntityBlock) return null;
+        if (state.isAir() || state.getBlock() instanceof LiquidBlock || state.getBlock() instanceof EntityBlock)
+            return null;
         Entry e = index.entryOf(state);
         if (e == null || e.technical() || e.kind() == Kind.FLUID || !ground && groundLike(state)) return null;
-        if (SHAPES.contains(e.kind())) for (Entry m : index.materialSet(e)) if (m.kind() == Kind.FULL && !m.technical()) return m.id();
+        if (SHAPES.contains(e.kind()))
+            for (Entry m : index.materialSet(e)) if (m.kind() == Kind.FULL && !m.technical()) return m.id();
         return e.id();
     }
 
@@ -26,5 +29,7 @@ final class SampleKind {
         return !state.isAir() && !(state.getBlock() instanceof LiquidBlock) && !groundLike(state);
     }
 
-    private static boolean groundLike(BlockState state) { return Kind.of(state) == Kind.PLANT || RecolourPlan.ground(state); }
+    private static boolean groundLike(BlockState state) {
+        return Kind.of(state) == Kind.PLANT || RecolourPlan.ground(state);
+    }
 }
