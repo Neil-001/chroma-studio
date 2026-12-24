@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.agents/hooks/check.sh\"",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}
