@@ -12,6 +12,7 @@ import dev.chromastudio.client.index.TintContext;
 import dev.chromastudio.core.color.Color;
 import dev.chromastudio.core.color.Face;
 import dev.chromastudio.core.color.Metric;
+import dev.chromastudio.core.color.RecentColours;
 import dev.chromastudio.core.color.Scale;
 import java.util.List;
 import net.minecraft.client.Minecraft;

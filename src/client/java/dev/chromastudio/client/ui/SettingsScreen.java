@@ -8,6 +8,7 @@ import dev.chromastudio.client.ThemeChoice;
 import dev.chromastudio.client.axiom.AxiomBridge;
 import dev.chromastudio.client.index.BlockIndex;
 import dev.chromastudio.core.color.Color;
+import dev.chromastudio.core.ui.SettingsFilter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;

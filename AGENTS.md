@@ -6,17 +6,18 @@ Chroma Studio is a client-only Fabric and NeoForge mod for Minecraft Java 1.21.1
 
 Use JDK 21 or newer and run `./gradlew build` after every change. The code compiles for Java 21, which is also what CI and the release workflow build with. Javac warnings fail the build, and IDE warnings stay at zero. Java 21 has no unnamed `_` variables, so name an unused catch parameter `ignored` and give an unused lambda parameter a plain name.
 
-- Add `-Dchroma.timing=true` to `./gradlew :fabric:test` for timing tests. Run `GameIndexTest` when changing what the index lists or how it reads models. Inspect real models with `/chroma debug <block id>`.
+- Add `-Dchroma.timing=true` to `./gradlew test` for timing tests. Run `GameIndexTest` when changing what the index lists or how it reads models. Inspect real models with `/chroma debug <block id>`.
 - To try JEI or REI in a dev client, pass `-Pviewer=jei` or `-Pviewer=rei` and the newer loader API version from `.github/workflows/build.yml`. For a virtual display, unset `WAYLAND_DISPLAY`, since the game opens on a Wayland desktop whenever there is one.
 - Error Prone runs in every compile, and its findings fail the build. The root `build.gradle` lists the checks that are off. Fix a new finding instead of adding its check to that list.
 - `./gradlew spotlessApply` formats Java with Palantir's formatter and removes unused imports. `build` fails on unformatted code. `./gradlew checkstyle` checks the source rules. `.claude/hooks/check.sh` runs both and compiles both loaders when an agent finishes with uncommitted source changes.
 - Keep `disableRecompilation` on in `neoforge/build.gradle`. Decompiling Minecraft starts a 4 GB JVM that stalls an 8 GB machine, and the build doesn't use the sources.
-- Test new core logic. Check the source of reference values before changing them. Verify visual fixes preserve other behaviour, for example by comparing pixels.
+- Test new `core` logic. Check the source of reference values before changing them. Verify visual fixes preserve other behaviour, for example by comparing pixels.
 
 ## Boundaries
 
 - Read a package's `AGENTS.md` before editing it. Record conventions and decisions the code can't explain. Name the class and keep the note to a sentence or two. Java and Gradle files have no comments, apart from Javadoc in `dev.chromastudio.api`. Checkstyle enforces that and fails a source tree that names a package the rules below keep out of it.
-- Keep `dev.chromastudio.core` independent of Minecraft. Route shared client hooks through `ClientPlatform` and wire them into both loaders. Keep loader imports in their own source trees and mixin configs in the metadata of the loader that needs them. Neither jar may add server entrypoints, payloads or registry entries.
+- Put logic that needs nothing from the game in the `core` module. It compiles without Minecraft, NullAway checks its nulls, and `./gradlew :core:test` runs its tests in seconds. Both loaders copy its classes into their jars. Keep `gson_version` at the version the game ships.
+- Route shared client hooks through `ClientPlatform` and wire them into both loaders. Keep loader imports in their own source trees and mixin configs in the metadata of the loader that needs them. Neither jar may add server entrypoints, payloads or registry entries.
 - Only `dev.chromastudio.api` follows semantic versioning. Changing a signature or its meaning requires a new major version. `ApiSignaturesTest` records the signatures and fails when one changes.
 - Reference Mod Menu, Litematica, MaLiLib, JEI and REI only from classes the optional mod loads or after a `ClientPlatform.isModLoaded` check. Isolate optional repositories with `exclusiveContent` so an outage can't break unrelated dependency lookups.
 - Both loaders need Architectury for REI's signatures. NeoForge compiles against Forgematica and MaFgLib from Modrinth's maven, because Litematica's own Fabric jars carry intermediary names on 1.21.11. They keep Litematica's classes and the `litematica` mod ID. NeoForge's compile-only Fabric Loader dependency resolves REI's `@Environment` annotation.
@@ -57,7 +58,7 @@ Use JDK 21 or newer and run `./gradlew build` after every change. The code compi
 
 ## Changes and releases
 
-Use conventional commit prefixes and short PR bodies. Update the [wiki](https://github.com/Neil-001/chroma-studio/wiki) for player-visible changes. Read `listing/README.md` before editing `listing/`.
+Use conventional commit prefixes and short PR bodies. `git config blame.ignoreRevsFile .git-blame-ignore-revs` hides the formatting commit from `git blame`. Update the [wiki](https://github.com/Neil-001/chroma-studio/wiki) for player-visible changes. Read `listing/README.md` before editing `listing/`.
 
 Develop on `main` for the newest Minecraft version. Port applicable changes to each supported `<line>/stable` branch and record version-specific differences in its `AGENTS.md`. `1.21.1/stable` is this branch ported back.
 
