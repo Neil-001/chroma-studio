@@ -4,7 +4,7 @@ Chroma Studio is a client-only Fabric and NeoForge mod for Minecraft Java 1.21 a
 
 ## Build and test
 
-Use JDK 21 or newer and run `./gradlew build` after every change. The code compiles for Java 21, which is also what CI and the release workflow build with. Javac warnings fail the build, and IDE warnings stay at zero. Java 21 has no unnamed `_` variables, so name an unused catch parameter `ignored` and give an unused lambda parameter a plain name.
+Use JDK 21.0.8 or newer and run `./gradlew build` after every change. The code compiles for Java 21, which is also what CI and the release workflow build with. Javac warnings fail the build, and IDE warnings stay at zero. Java 21 has no unnamed `_` variables, so name an unused catch parameter `ignored` and give an unused lambda parameter a plain name.
 
 - Add `-Dchroma.timing=true` to `./gradlew test` for timing tests. Run `GameIndexTest` when changing what the index lists or how it reads models. Inspect real models with `/chroma debug <block id>`.
 - To try JEI or REI in a dev client, pass `-Pviewer=jei` or `-Pviewer=rei` and the newer loader API version from `.github/workflows/build.yml`. For a virtual display, unset `WAYLAND_DISPLAY`, since the game opens on a Wayland desktop whenever there is one.
