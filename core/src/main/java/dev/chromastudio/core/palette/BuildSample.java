@@ -62,17 +62,13 @@ public final class BuildSample {
     }
 
     public List<Row> rows() {
-        List<Row> known = rows;
-        if (known == null) {
-            List<Row> out = new ArrayList<>();
-            counts.forEach((id, n) -> {
-                if (!removed.contains(id)) out.add(new Row(id, n));
-            });
-            out.sort(Comparator.comparingInt(Row::count).reversed().thenComparing(Row::id));
-            known = List.copyOf(out);
-            rows = known;
-        }
-        return known;
+        if (rows != null) return rows;
+        List<Row> out = new ArrayList<>();
+        counts.forEach((id, n) -> {
+            if (!removed.contains(id)) out.add(new Row(id, n));
+        });
+        out.sort(Comparator.comparingInt(Row::count).reversed().thenComparing(Row::id));
+        return rows = List.copyOf(out);
     }
 
     public int total() {

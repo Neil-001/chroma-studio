@@ -36,7 +36,7 @@ Use JDK 25 and run `./gradlew build` after every change. Javac warnings fail the
 
 ## Changes and releases
 
-Use conventional commit prefixes and short PR bodies. Update the [wiki](https://github.com/Neil-001/chroma-studio/wiki) for player-visible changes. Read `listing/README.md` before editing `listing/`.
+Use conventional commit prefixes and short PR bodies. `git config blame.ignoreRevsFile .git-blame-ignore-revs` hides the formatting commit from `git blame`. Update the [wiki](https://github.com/Neil-001/chroma-studio/wiki) for player-visible changes. Read `listing/README.md` before editing `listing/`.
 
 Develop on `main` for the newest Minecraft version. Port applicable changes to each supported `<line>/stable` branch and record version-specific differences in its `AGENTS.md`.
 

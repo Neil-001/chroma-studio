@@ -64,7 +64,7 @@ public final class HotbarWrites {
     }
 
     public static <T> Restored<T> restore(Hotbars<T> hotbars, List<Was<T>> was) {
-        @Nullable Throwable failed = null;
+        Throwable failed = null;
         for (int i = was.size() - 1; i >= 0; i--) {
             Was<T> w = was.get(i);
             try {
