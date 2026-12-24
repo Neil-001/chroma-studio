@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN" "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<module name="Checker">
+  <module name="SuppressionSingleFilter">
+    <property name="id" value="NoJavadoc"/>
+    <property name="files" value="src[\\/]client[\\/]java[\\/]dev[\\/]chromastudio[\\/]api[\\/]"/>
+  </module>
+  <module name="SuppressionSingleFilter">
+    <property name="id" value="CoreBoundary"/>
+    <property name="files" value="^(?!.*[\\/]src[\\/]main[\\/]java[\\/]dev[\\/]chromastudio[\\/]core[\\/])"/>
+  </module>
+  <module name="SuppressionSingleFilter">
+    <property name="id" value="LoaderBoundary"/>
+    <property name="files" value="[\\/](fabric|neoforge)[\\/]src[\\/]|[\\/]src[\\/]test[\\/]"/>
+  </module>
+  <module name="SuppressionSingleFilter">
+    <property name="id" value="AxiomBoundary"/>
+    <property name="files" value="[\\/]dev[\\/]chromastudio[\\/]client[\\/]axiom[\\/]|[\\/]src[\\/]test[\\/]"/>
+  </module>
+  <module name="RegexpSingleline">
+    <property name="id" value="CoreBoundary"/>
+    <property name="fileExtensions" value="java"/>
+    <property name="format" value="\b(net\.minecraft|com\.mojang)\b"/>
+    <property name="message" value="dev.chromastudio.core stays independent of Minecraft."/>
+  </module>
+  <module name="RegexpSingleline">
+    <property name="id" value="LoaderBoundary"/>
+    <property name="fileExtensions" value="java"/>
+    <property name="format" value="\b(net\.fabricmc|net\.neoforged)\b"/>
+    <property name="message" value="Loader classes belong in the source tree of that loader, reached through ClientPlatform."/>
+  </module>
+  <module name="RegexpSingleline">
+    <property name="id" value="AxiomBoundary"/>
+    <property name="fileExtensions" value="java"/>
+    <property name="format" value="\b(com\.moulberry|imgui\.moulberry92)\b"/>
+    <property name="message" value="Axiom classes belong in dev.chromastudio.client.axiom, entered through AxiomBridge."/>
+  </module>
+  <module name="RegexpSingleline">
+    <property name="id" value="NoGradleComments"/>
+    <property name="fileExtensions" value="gradle"/>
+    <property name="format" value="^\s*(//|/?\*)|\s//\s"/>
+    <property name="message" value="No comments. Make the build script say it, or add a note to AGENTS.md."/>
+  </module>
+  <module name="TreeWalker">
+    <module name="AvoidStarImport"/>
+    <module name="UnusedImports"/>
+    <module name="IllegalTokenText">
+      <property name="id" value="NoComments"/>
+      <property name="tokens" value="COMMENT_CONTENT"/>
+      <property name="format" value="\A(?!\*)"/>
+      <property name="message" value="No comments. Make the code say it, or add a note to AGENTS.md."/>
+    </module>
+    <module name="IllegalTokenText">
+      <property name="id" value="NoJavadoc"/>
+      <property name="tokens" value="COMMENT_CONTENT"/>
+      <property name="format" value="\A\*"/>
+      <property name="message" value="Javadoc belongs only in the public API."/>
+    </module>
+  </module>
+</module>
