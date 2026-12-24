@@ -23,18 +23,32 @@ public final class BlockPainter {
     private static final int SMOOTH = 2;
     private static final double SIDE_LIGHT = 0.62, FRONT_LIGHT = 0.82, SOLID = 0.95;
 
-    private record Quad(float[] x, float[] y, float[] z, float[] u, float[] v, Textures.Frame texture, int tint, double light) {
-        double far() { return (z[0] + z[1] + z[2] + z[3]) / 4; }
+    private record Quad(
+            float[] x, float[] y, float[] z, float[] u, float[] v, Textures.Frame texture, int tint, double light) {
+        double far() {
+            return (z[0] + z[1] + z[2] + z[3]) / 4;
+        }
     }
 
     private final Map<BlockState, List<BakedQuad>> models = new IdentityHashMap<>();
     private final Map<String, Textures.@Nullable Frame> textures = new HashMap<>();
     private final TintContext tint;
 
-    private BlockPainter(TintContext tint) { this.tint = tint; }
+    private BlockPainter(TintContext tint) {
+        this.tint = tint;
+    }
 
-    public static int[] paint(@Nullable BlockState[] cells, int sizeX, int sizeZ, double yaw, double pitch, int width, int height, TintContext tint) {
-        return new BlockPainter(tint).draw(cells, sizeX, sizeZ, Math.toRadians(yaw), Math.toRadians(pitch), width * SMOOTH, height * SMOOTH);
+    public static int[] paint(
+            @Nullable BlockState[] cells,
+            int sizeX,
+            int sizeZ,
+            double yaw,
+            double pitch,
+            int width,
+            int height,
+            TintContext tint) {
+        return new BlockPainter(tint)
+                .draw(cells, sizeX, sizeZ, Math.toRadians(yaw), Math.toRadians(pitch), width * SMOOTH, height * SMOOTH);
     }
 
     private int[] draw(@Nullable BlockState[] cells, int sizeX, int sizeZ, double yaw, double pitch, int w, int h) {
@@ -42,7 +56,8 @@ public final class BlockPainter {
         for (int i = 0; i < cells.length; i++) {
             BlockState state = cells[i];
             if (state == null) continue;
-            for (BakedQuad q : models.computeIfAbsent(state, BlockPainter::model)) add(quads, q, state, i % sizeX, i / (sizeX * sizeZ), i / sizeX % sizeZ, yaw, pitch);
+            for (BakedQuad q : models.computeIfAbsent(state, BlockPainter::model))
+                add(quads, q, state, i % sizeX, i / (sizeX * sizeZ), i / sizeX % sizeZ, yaw, pitch);
         }
         float left = Float.MAX_VALUE, right = -left, low = left, high = -left;
         for (Quad q : quads)
@@ -52,7 +67,9 @@ public final class BlockPainter {
                 low = Math.min(low, q.y[i]);
                 high = Math.max(high, q.y[i]);
             }
-        float scale = 0.92f * Math.min(w / (right - left), h / (high - low)), midX = (left + right) / 2, midY = (low + high) / 2;
+        float scale = 0.92f * Math.min(w / (right - left), h / (high - low)),
+                midX = (left + right) / 2,
+                midY = (low + high) / 2;
         for (Quad q : quads)
             for (int i = 0; i < 4; i++) {
                 q.x[i] = w / 2f + (q.x[i] - midX) * scale;
@@ -71,7 +88,14 @@ public final class BlockPainter {
         List<BlockModelPart> parts = new ArrayList<>();
         List<BakedQuad> out = new ArrayList<>();
         try {
-            ChromaStudioClient.platform.modelParts(Minecraft.getInstance().getModelManager().getBlockModelShaper().getBlockModel(state), state, RandomSource.create(42L), parts);
+            ChromaStudioClient.platform.modelParts(
+                    Minecraft.getInstance()
+                            .getModelManager()
+                            .getBlockModelShaper()
+                            .getBlockModel(state),
+                    state,
+                    RandomSource.create(42L),
+                    parts);
             for (BlockModelPart part : parts) {
                 for (Direction side : Direction.values()) out.addAll(part.getQuads(side));
                 out.addAll(part.getQuads(null));
@@ -83,32 +107,52 @@ public final class BlockPainter {
         return out;
     }
 
-    private void add(List<Quad> quads, BakedQuad q, BlockState state, int cx, int cy, int cz, double yaw, double pitch) {
-        Vector3f normal = new Vector3f(q.position(1)).sub(q.position(0)).cross(new Vector3f(q.position(2)).sub(q.position(0)));
+    private void add(
+            List<Quad> quads, BakedQuad q, BlockState state, int cx, int cy, int cz, double yaw, double pitch) {
+        Vector3f normal =
+                new Vector3f(q.position(1)).sub(q.position(0)).cross(new Vector3f(q.position(2)).sub(q.position(0)));
         if (normal.lengthSquared() == 0) return;
         normal.normalize();
         if (turned(normal.x, normal.y, normal.z, yaw, pitch)[2] >= -1e-4) return;
         TextureAtlasSprite sprite = q.sprite();
-        Textures.Frame texture = textures.computeIfAbsent(sprite.contents().name().toString(), ignored -> Textures.read(Minecraft.getInstance().getResourceManager(), sprite.contents().name(), false));
+        Textures.Frame texture = textures.computeIfAbsent(
+                sprite.contents().name().toString(),
+                ignored -> Textures.read(
+                        Minecraft.getInstance().getResourceManager(),
+                        sprite.contents().name(),
+                        false));
         if (texture == null) return;
         float[] x = new float[4], y = new float[4], z = new float[4], u = new float[4], v = new float[4];
         for (int i = 0; i < 4; i++) {
-            float[] at = turned(q.position(i).x() + cx, q.position(i).y() + cy, q.position(i).z() + cz, yaw, pitch);
+            float[] at = turned(
+                    q.position(i).x() + cx,
+                    q.position(i).y() + cy,
+                    q.position(i).z() + cz,
+                    yaw,
+                    pitch);
             x[i] = at[0];
             y[i] = at[1];
             z[i] = at[2];
             u[i] = (UVPair.unpackU(q.packedUV(i)) - sprite.getU0()) / (sprite.getU1() - sprite.getU0()) * Textures.SIDE;
             v[i] = (UVPair.unpackV(q.packedUV(i)) - sprite.getV0()) / (sprite.getV1() - sprite.getV0()) * Textures.SIDE;
         }
-        TintSource source = q.isTinted() ? TintSource.of(Minecraft.getInstance().getBlockColors(), q.tintIndex()) : null;
+        TintSource source =
+                q.isTinted() ? TintSource.of(Minecraft.getInstance().getBlockColors(), q.tintIndex()) : null;
         int colour = source == null ? TintContext.NO_TINT : tint.colour(source, state);
-        double light = q.lightEmission() > 0 ? 1 : Math.abs(normal.x) * SIDE_LIGHT + Math.abs(normal.y) + Math.abs(normal.z) * FRONT_LIGHT;
-        quads.add(new Quad(x, y, z, u, v, texture, colour == TintContext.NO_TINT ? 0xFFFFFF : colour, Math.min(1, light)));
+        double light = q.lightEmission() > 0
+                ? 1
+                : Math.abs(normal.x) * SIDE_LIGHT + Math.abs(normal.y) + Math.abs(normal.z) * FRONT_LIGHT;
+        quads.add(new Quad(
+                x, y, z, u, v, texture, colour == TintContext.NO_TINT ? 0xFFFFFF : colour, Math.min(1, light)));
     }
 
     private static float[] turned(float x, float y, float z, double yaw, double pitch) {
         double x1 = x * Math.cos(yaw) + z * Math.sin(yaw), z1 = z * Math.cos(yaw) - x * Math.sin(yaw);
-        return new float[] {(float) -x1, (float) -(y * Math.cos(pitch) + z1 * Math.sin(pitch)), (float) (z1 * Math.cos(pitch) - y * Math.sin(pitch))};
+        return new float[] {
+            (float) -x1,
+            (float) -(y * Math.cos(pitch) + z1 * Math.sin(pitch)),
+            (float) (z1 * Math.cos(pitch) - y * Math.sin(pitch))
+        };
     }
 
     private static void fill(Quad q, int[] out, float[] depth, int w, int h, boolean solid) {
@@ -119,18 +163,22 @@ public final class BlockPainter {
     private static void triangle(Quad q, int a, int b, int c, int[] out, float[] depth, int w, int h, boolean solid) {
         float area = (q.x[b] - q.x[a]) * (q.y[c] - q.y[a]) - (q.x[c] - q.x[a]) * (q.y[b] - q.y[a]);
         if (Math.abs(area) < 1e-6) return;
-        int x0 = Math.max(0, (int) Math.floor(Math.min(q.x[a], Math.min(q.x[b], q.x[c])))), x1 = Math.min(w - 1, (int) Math.ceil(Math.max(q.x[a], Math.max(q.x[b], q.x[c]))));
-        int y0 = Math.max(0, (int) Math.floor(Math.min(q.y[a], Math.min(q.y[b], q.y[c])))), y1 = Math.min(h - 1, (int) Math.ceil(Math.max(q.y[a], Math.max(q.y[b], q.y[c]))));
+        int x0 = Math.max(0, (int) Math.floor(Math.min(q.x[a], Math.min(q.x[b], q.x[c])))),
+                x1 = Math.min(w - 1, (int) Math.ceil(Math.max(q.x[a], Math.max(q.x[b], q.x[c]))));
+        int y0 = Math.max(0, (int) Math.floor(Math.min(q.y[a], Math.min(q.y[b], q.y[c])))),
+                y1 = Math.min(h - 1, (int) Math.ceil(Math.max(q.y[a], Math.max(q.y[b], q.y[c]))));
         for (int y = y0; y <= y1; y++)
             for (int x = x0; x <= x1; x++) {
                 float px = x + 0.5f, py = y + 0.5f;
                 float wb = ((px - q.x[a]) * (q.y[c] - q.y[a]) - (q.x[c] - q.x[a]) * (py - q.y[a])) / area;
-                float wc = ((q.x[b] - q.x[a]) * (py - q.y[a]) - (px - q.x[a]) * (q.y[b] - q.y[a])) / area, wa = 1 - wb - wc;
+                float wc = ((q.x[b] - q.x[a]) * (py - q.y[a]) - (px - q.x[a]) * (q.y[b] - q.y[a])) / area,
+                        wa = 1 - wb - wc;
                 if (wa < 0 || wb < 0 || wc < 0) continue;
                 float z = wa * q.z[a] + wb * q.z[b] + wc * q.z[c];
                 int at = y * w + x;
                 if (z >= depth[at] - 1e-4f) continue;
-                int tx = Math.clamp((int) (wa * q.u[a] + wb * q.u[b] + wc * q.u[c]), 0, Textures.SIDE - 1), ty = Math.clamp((int) (wa * q.v[a] + wb * q.v[b] + wc * q.v[c]), 0, Textures.SIDE - 1);
+                int tx = Math.clamp((int) (wa * q.u[a] + wb * q.u[b] + wc * q.u[c]), 0, Textures.SIDE - 1),
+                        ty = Math.clamp((int) (wa * q.v[a] + wb * q.v[b] + wc * q.v[c]), 0, Textures.SIDE - 1);
                 float alpha = q.texture.alpha()[ty * Textures.SIDE + tx];
                 if (alpha <= 0 || alpha >= SOLID != solid) continue;
                 int colour = lit(q.texture.rgb()[ty * Textures.SIDE + tx], q.tint, q.light);
@@ -145,14 +193,17 @@ public final class BlockPainter {
 
     private static int lit(int rgb, int tint, double light) {
         int out = 0;
-        for (int shift = 0; shift <= 16; shift += 8) out |= (int) ((rgb >> shift & 0xFF) * (tint >> shift & 0xFF) / 255.0 * light) << shift;
+        for (int shift = 0; shift <= 16; shift += 8)
+            out |= (int) ((rgb >> shift & 0xFF) * (tint >> shift & 0xFF) / 255.0 * light) << shift;
         return out;
     }
 
     private static int over(int rgb, float alpha, int under) {
         float below = (under >>> 24) / 255f, total = alpha + below * (1 - alpha);
         int out = Math.round(total * 255) << 24;
-        for (int shift = 0; shift <= 16; shift += 8) out |= Math.round(((rgb >> shift & 0xFF) * alpha + (under >> shift & 0xFF) * below * (1 - alpha)) / total) << shift;
+        for (int shift = 0; shift <= 16; shift += 8)
+            out |= Math.round(((rgb >> shift & 0xFF) * alpha + (under >> shift & 0xFF) * below * (1 - alpha)) / total)
+                    << shift;
         return out;
     }
 

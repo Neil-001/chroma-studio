@@ -54,19 +54,23 @@ final class Textures {
                 if (whole == 0) rest = Math.max(rest, TextureStats.ALPHA_CUTOFF);
                 int x0 = i % SIDE * per, y0 = i / SIDE * per;
                 for (int n = 0; n < whole; n++) argb[(y0 + n / per) * side + x0 + n % per] = 0xFF000000 | rgb[i];
-                if (rest >= TextureStats.ALPHA_CUTOFF && whole < per * per) argb[(y0 + whole / per) * side + x0 + whole % per] = rest << 24 | rgb[i];
+                if (rest >= TextureStats.ALPHA_CUTOFF && whole < per * per)
+                    argb[(y0 + whole / per) * side + x0 + whole % per] = rest << 24 | rgb[i];
             }
             return TextureStats.of(argb, side, side);
         }
     }
 
     static Frame read(ResourceManager resources, Identifier sprite, boolean averageFrames) {
-        Identifier file = Identifier.fromNamespaceAndPath(sprite.getNamespace(), "textures/" + sprite.getPath() + ".png");
+        Identifier file =
+                Identifier.fromNamespaceAndPath(sprite.getNamespace(), "textures/" + sprite.getPath() + ".png");
         Optional<Resource> found = resources.getResource(file);
         if (found.isEmpty()) return null;
-        try (InputStream in = found.get().open(); NativeImage image = NativeImage.read(in)) {
+        try (InputStream in = found.get().open();
+                NativeImage image = NativeImage.read(in)) {
             int w = image.getWidth(), h = image.getHeight();
-            Optional<AnimationMetadataSection> animation = found.get().metadata().getSection(AnimationMetadataSection.TYPE);
+            Optional<AnimationMetadataSection> animation =
+                    found.get().metadata().getSection(AnimationMetadataSection.TYPE);
             if (animation.isEmpty()) return Frame.of(reduce(image, List.of(new int[] {0, 0, 1}), w, h), false);
 
             FrameSize size = animation.get().calculateFrameSize(w, h);
@@ -77,7 +81,8 @@ final class Textures {
             int frameTime = animation.get().defaultFrameTime();
             if (animation.get().frames().isPresent()) {
                 for (AnimationFrame f : animation.get().frames().get()) {
-                    if (f.index() < count) frames.add(new int[] {f.index() % columns * fw, f.index() / columns * fh, f.timeOr(frameTime)});
+                    if (f.index() < count)
+                        frames.add(new int[] {f.index() % columns * fw, f.index() / columns * fh, f.timeOr(frameTime)});
                 }
             } else {
                 for (int i = 0; i < count; i++) frames.add(new int[] {i % columns * fw, i / columns * fh, frameTime});
@@ -119,7 +124,9 @@ final class Textures {
         return cells;
     }
 
-    static double linear(int channel) { return LINEAR[channel]; }
+    static double linear(int channel) {
+        return LINEAR[channel];
+    }
 
     private static int encode(double linear) {
         double v = Math.clamp(linear, 0.0, 1.0);

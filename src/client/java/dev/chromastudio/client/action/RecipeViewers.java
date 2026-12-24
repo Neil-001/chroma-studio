@@ -14,9 +14,13 @@ public final class RecipeViewers {
 
     static volatile Object jeiRuntime;
 
-    public static boolean available() { return loaded("jei") || loaded("roughlyenoughitems") || loaded("emi"); }
+    public static boolean available() {
+        return loaded("jei") || loaded("roughlyenoughitems") || loaded("emi");
+    }
 
-    private static boolean loaded(String id) { return ChromaStudioClient.platform.isModLoaded(id); }
+    private static boolean loaded(String id) {
+        return ChromaStudioClient.platform.isModLoaded(id);
+    }
 
     public static boolean show(ItemStack stack) {
         if (stack.isEmpty()) return false;
@@ -33,21 +37,28 @@ public final class RecipeViewers {
     private static final class Jei {
         static boolean show(Object runtime, ItemStack stack) {
             IJeiRuntime jei = (IJeiRuntime) runtime;
-            jei.getRecipesGui().show(jei.getJeiHelpers().getFocusFactory().createFocus(RecipeIngredientRole.OUTPUT, VanillaTypes.ITEM_STACK, stack));
+            jei.getRecipesGui()
+                    .show(jei.getJeiHelpers()
+                            .getFocusFactory()
+                            .createFocus(RecipeIngredientRole.OUTPUT, VanillaTypes.ITEM_STACK, stack));
             return true;
         }
     }
 
     private static final class Rei {
         static boolean show(ItemStack stack) {
-            return ViewSearchBuilder.builder().addRecipesFor(EntryStacks.of(stack)).open();
+            return ViewSearchBuilder.builder()
+                    .addRecipesFor(EntryStacks.of(stack))
+                    .open();
         }
     }
 
     private static final class Emi {
         static boolean show(ItemStack stack) throws ReflectiveOperationException {
             Class<?> ingredient = Class.forName("dev.emi.emi.api.stack.EmiIngredient");
-            Object emiStack = Class.forName("dev.emi.emi.api.stack.EmiStack").getMethod("of", ItemStack.class).invoke(null, stack);
+            Object emiStack = Class.forName("dev.emi.emi.api.stack.EmiStack")
+                    .getMethod("of", ItemStack.class)
+                    .invoke(null, stack);
             Method display = Class.forName("dev.emi.emi.api.EmiApi").getMethod("displayRecipes", ingredient);
             display.invoke(null, emiStack);
             return true;

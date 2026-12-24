@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.chromastudio.core.hotbar.OverflowMode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -13,7 +14,9 @@ import org.junit.jupiter.api.io.TempDir;
 
 class ModSettingsTest {
     @AfterEach
-    void restore() { ModSettings.reset(); }
+    void restore() {
+        ModSettings.reset();
+    }
 
     private static void assertDefaults() {
         assertEquals(ModSettings.CENTRED, ModSettings.windowX);
@@ -79,8 +82,12 @@ class ModSettingsTest {
 
     @Test
     void aFileFromBeforeThePaletteBrushLoadsWithNothingLost() {
-        assertTrue(ModSettings.read("{\"windowX\": 30, \"windowY\": 40, \"windowW\": 500, \"windowH\": 300, \"fullscreen\": true, \"resultCount\": 20}"));
-        assertEquals(List.of(30, 40, 500, 300), List.of(ModSettings.windowX, ModSettings.windowY, ModSettings.windowW, ModSettings.windowH));
+        assertTrue(
+                ModSettings.read(
+                        "{\"windowX\": 30, \"windowY\": 40, \"windowW\": 500, \"windowH\": 300, \"fullscreen\": true, \"resultCount\": 20}"));
+        assertEquals(
+                List.of(30, 40, 500, 300),
+                List.of(ModSettings.windowX, ModSettings.windowY, ModSettings.windowW, ModSettings.windowH));
         assertTrue(ModSettings.fullscreen);
         assertEquals(20, ModSettings.resultCount);
         assertEquals("build", ModSettings.brushFrom);
@@ -90,7 +97,9 @@ class ModSettingsTest {
 
     @Test
     void badValuesGetTheirDefaults() {
-        assertTrue(ModSettings.read("{\"windowX\": -5, \"windowY\": 1.5, \"windowW\": 100, \"windowH\": \"tall\", \"fullscreen\": 1, \"unknown\": true}"));
+        assertTrue(
+                ModSettings.read(
+                        "{\"windowX\": -5, \"windowY\": 1.5, \"windowW\": 100, \"windowH\": \"tall\", \"fullscreen\": 1, \"unknown\": true}"));
         assertDefaults();
         assertTrue(ModSettings.read("{\"windowW\": 500}"), "the rest are missing");
         assertEquals(500, ModSettings.windowW);
@@ -151,7 +160,9 @@ class ModSettingsTest {
         assertEquals(OverflowMode.NEVER, ModSettings.hotbarOverflowMode);
         assertTrue(ModSettings.read("{\"hotbarOverflow\": \"yes\"}"), "not an on or off, so the default");
         assertEquals(OverflowMode.NEVER, ModSettings.hotbarOverflowMode);
-        assertTrue(ModSettings.read("{\"hotbarOverflow\": true, \"hotbarOverflowMode\": \"WHEN_FULL\"}"), "the new key wins");
+        assertTrue(
+                ModSettings.read("{\"hotbarOverflow\": true, \"hotbarOverflowMode\": \"WHEN_FULL\"}"),
+                "the new key wins");
         assertEquals(OverflowMode.WHEN_FULL, ModSettings.hotbarOverflowMode);
         assertFalse(ModSettings.write().contains("\"hotbarOverflow\""), "the old key isn't written back");
         assertTrue(ModSettings.write().contains("\"hotbarOverflowMode\": \"WHEN_FULL\""));
@@ -163,7 +174,11 @@ class ModSettingsTest {
         assertTrue(ModSettings.read("{\"filterFullCube\": false, \"filterSurvival\": true, \"carefulPicks\": false}"));
         assertTrue(ModSettings.filterSurvival, "a filter the player set stays");
         assertEquals("FULL", ModSettings.filterKind);
-        assertTrue(ModSettings.leaveFalls && ModSettings.leaveChanges && ModSettings.leaveReacts && !ModSettings.leaveMixed && !ModSettings.leaveGaps);
+        assertTrue(ModSettings.leaveFalls
+                && ModSettings.leaveChanges
+                && ModSettings.leaveReacts
+                && !ModSettings.leaveMixed
+                && !ModSettings.leaveGaps);
         assertTrue(ModSettings.read("{\"filterKind\": \"ALL\", \"leaveFalls\": false}"));
         assertEquals(ModSettings.ALL_KINDS, ModSettings.filterKind);
         assertFalse(ModSettings.leaveFalls);

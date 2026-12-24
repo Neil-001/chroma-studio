@@ -14,19 +14,26 @@ import net.minecraft.network.chat.Component;
 final class AxiomIcons {
     private AxiomIcons() {}
 
-    static final char PALETTE_BRUSH = '\ue924', EYEDROPPER = '\ue927', GRADIENT = '\ue907', SHADE_BRUSH = '\ue926', SAMPLER = '\ue923';
+    static final char PALETTE_BRUSH = '\ue924',
+            EYEDROPPER = '\ue927',
+            GRADIENT = '\ue907',
+            SHADE_BRUSH = '\ue926',
+            SAMPLER = '\ue923';
 
     private record Handles(Class<?> tool, MethodHandle tools, MethodHandle keybinds, Method iconChar, Method name) {}
 
-    static final AxiomInternals<Handles> INTERNALS = new AxiomInternals<>("Axiom's tool icons", Component.empty(), () -> {
-        Class<?> tool = Class.forName("com.moulberry.axiom.tools.Tool");
-        Class<?> manager = Class.forName("com.moulberry.axiom.tools.ToolManager");
-        MethodHandle tools = MethodHandles.publicLookup().findStatic(manager, "getTools", MethodType.methodType(List.class));
-        MethodHandle keybinds = MethodHandles.publicLookup().findStaticGetter(manager, "keybindMap", Map.class);
-        Method icon = tool.getMethod("iconChar");
-        if (icon.getReturnType() != char.class) throw new NoSuchMethodException("Tool.iconChar doesn't return a char");
-        return new Handles(tool, tools, keybinds, icon, tool.getMethod("name"));
-    });
+    static final AxiomInternals<Handles> INTERNALS =
+            new AxiomInternals<>("Axiom's tool icons", Component.empty(), () -> {
+                Class<?> tool = Class.forName("com.moulberry.axiom.tools.Tool");
+                Class<?> manager = Class.forName("com.moulberry.axiom.tools.ToolManager");
+                MethodHandle tools =
+                        MethodHandles.publicLookup().findStatic(manager, "getTools", MethodType.methodType(List.class));
+                MethodHandle keybinds = MethodHandles.publicLookup().findStaticGetter(manager, "keybindMap", Map.class);
+                Method icon = tool.getMethod("iconChar");
+                if (icon.getReturnType() != char.class)
+                    throw new NoSuchMethodException("Tool.iconChar doesn't return a char");
+                return new Handles(tool, tools, keybinds, icon, tool.getMethod("name"));
+            });
 
     static void give(GuardedTool added, char icon) {
         if (INTERNALS.reason().isPresent()) return;
@@ -38,11 +45,14 @@ final class AxiomIcons {
             for (int i = tools.size() - 1; i >= 0; i--) {
                 Object entry = tools.get(i);
                 if (!h.tool.isInstance(entry) || !name.equals(h.name.invoke(entry))) continue;
-                if (((Map<?, ?>) h.keybinds.invoke()).containsKey(entry)) throw new IllegalStateException("Axiom keys the entry for " + name);
-                Object swapped = Proxy.newProxyInstance(h.tool.getClassLoader(), new Class<?>[] {h.tool}, new WithIcon(entry, icon, h.iconChar, added));
+                if (((Map<?, ?>) h.keybinds.invoke()).containsKey(entry))
+                    throw new IllegalStateException("Axiom keys the entry for " + name);
+                Object swapped = Proxy.newProxyInstance(
+                        h.tool.getClassLoader(), new Class<?>[] {h.tool}, new WithIcon(entry, icon, h.iconChar, added));
                 tools.set(i, swapped);
                 try {
-                    if (tools.get(i) != swapped || !name.equals(h.name.invoke(swapped))) throw new IllegalStateException("Axiom's tool list didn't take the entry for " + name);
+                    if (tools.get(i) != swapped || !name.equals(h.name.invoke(swapped)))
+                        throw new IllegalStateException("Axiom's tool list didn't take the entry for " + name);
                 } catch (Throwable t) {
                     tools.set(i, entry);
                     throw t;

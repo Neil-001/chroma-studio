@@ -23,10 +23,14 @@ final class AxiomMask {
 
     private record Fixed(boolean allows, boolean failed) implements Test {
         @Override
-        public boolean allows(int x, int y, int z) { return allows; }
+        public boolean allows(int x, int y, int z) {
+            return allows;
+        }
 
         @Override
-        public Map<Long, Boolean> answers() { return Map.of(); }
+        public Map<Long, Boolean> answers() {
+            return Map.of();
+        }
     }
 
     static boolean differ(Test a, Test b) {
@@ -38,7 +42,8 @@ final class AxiomMask {
         return false;
     }
 
-    static boolean aloneChanged(QueuedChanges<BlockState> plan, Test before, Test now, QueuedChanges.Plan<BlockState> again) {
+    static boolean aloneChanged(
+            QueuedChanges<BlockState> plan, Test before, Test now, QueuedChanges.Plan<BlockState> again) {
         Map<Long, Boolean> was = before.answers(), fresh = now.answers();
         boolean[] unknown = {false};
         QueuedChanges<BlockState> redone = again.make(new QueuedChanges.Mask() {
@@ -51,28 +56,42 @@ final class AxiomMask {
             }
 
             @Override
-            public boolean failed() { return false; }
+            public boolean failed() {
+                return false;
+            }
         });
         return !unknown[0] && plan.sameAs(redone);
     }
 
     private static final Test FAILED = new Fixed(false, true);
 
-    private record Handles(MethodHandle destMask, MethodHandle context, MethodHandle setPosition, MethodHandle test, MethodHandle luaError) {}
+    private record Handles(
+            MethodHandle destMask,
+            MethodHandle context,
+            MethodHandle setPosition,
+            MethodHandle test,
+            MethodHandle luaError) {}
 
     private static final String MANAGER = "com.moulberry.axiom.mask.MaskManager";
 
-    static final AxiomInternals<Handles> INTERNALS = new AxiomInternals<>("Axiom's tool masks",
-            Component.translatable("axiom.chromastudio.mask.unknown"), () -> {
+    static final AxiomInternals<Handles> INTERNALS = new AxiomInternals<>(
+            "Axiom's tool masks", Component.translatable("axiom.chromastudio.mask.unknown"), () -> {
                 MethodHandles.Lookup lookup = MethodHandles.publicLookup();
                 Class<?> manager = Class.forName(MANAGER);
                 Class<?> element = Class.forName("com.moulberry.axiom.mask.MaskElement");
                 Class<?> context = Class.forName("com.moulberry.axiom.mask.MaskContext");
-                return new Handles(lookup.findStatic(manager, "getDestMask", MethodType.methodType(element)),
+                return new Handles(
+                        lookup.findStatic(manager, "getDestMask", MethodType.methodType(element)),
                         lookup.findConstructor(context, MethodType.methodType(void.class, Level.class)),
-                        lookup.findVirtual(context, "setPosition", MethodType.methodType(void.class, int.class, int.class, int.class)),
+                        lookup.findVirtual(
+                                context,
+                                "setPosition",
+                                MethodType.methodType(void.class, int.class, int.class, int.class)),
                         lookup.findVirtual(element, "test", MethodType.methodType(boolean.class, context)),
-                        lookup.findStaticGetter(Class.forName("com.moulberry.axiom.editor.windows.global_mask.ToolMaskWindow"), "luaExecutionError", String.class));
+                        lookup.findStaticGetter(
+                                Class.forName("com.moulberry.axiom.editor.windows.global_mask.ToolMaskWindow"),
+                                "luaExecutionError",
+                                String.class));
             });
 
     private record Script(MethodHandle inUse, MethodHandle script, MethodHandle lastCompile) {}
@@ -82,7 +101,8 @@ final class AxiomMask {
         Class<?> manager = Class.forName(MANAGER);
         Class<?> window = Class.forName("com.moulberry.axiom.editor.windows.global_mask.ToolMaskWindow");
         MethodHandles.Lookup inWindow = MethodHandles.privateLookupIn(window, MethodHandles.lookup());
-        return new Script(lookup.findStaticGetter(manager, "useLuaScript", boolean.class),
+        return new Script(
+                lookup.findStaticGetter(manager, "useLuaScript", boolean.class),
                 lookup.findStaticGetter(manager, "luaScript", String.class),
                 inWindow.findStaticGetter(window, "lastLuaCompile", long.class));
     });
@@ -124,12 +144,14 @@ final class AxiomMask {
 
     private record Window(Object toolMasks, MethodHandle isOpen) {}
 
-    static final AxiomInternals<Window> WINDOW = new AxiomInternals<>("Axiom's Tool Masks window", Component.empty(), () -> {
-        MethodHandles.Lookup lookup = MethodHandles.publicLookup();
-        Class<?> type = Class.forName("com.moulberry.axiom.editor.EditorWindowType");
-        return new Window(lookup.findStaticGetter(type, "TOOL_MASKS", type).invoke(),
-                lookup.findVirtual(type, "isOpen", MethodType.methodType(boolean.class)));
-    });
+    static final AxiomInternals<Window> WINDOW =
+            new AxiomInternals<>("Axiom's Tool Masks window", Component.empty(), () -> {
+                MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+                Class<?> type = Class.forName("com.moulberry.axiom.editor.EditorWindowType");
+                return new Window(
+                        lookup.findStaticGetter(type, "TOOL_MASKS", type).invoke(),
+                        lookup.findVirtual(type, "isOpen", MethodType.methodType(boolean.class)));
+            });
 
     static Optional<Boolean> windowClosed() {
         if (WINDOW.reason().isPresent()) return Optional.empty();
@@ -146,18 +168,26 @@ final class AxiomMask {
         if (INTERNALS.reason().isEmpty()) {
             String error = errorThatApplies();
             if (error != null) return Optional.of(AxiomNames.text("axiom.chromastudio.mask.lua"));
-            return scriptInvalid() ? Optional.of(Component.translatable("axiom.chromastudio.mask.lua_invalid")) : Optional.empty();
+            return scriptInvalid()
+                    ? Optional.of(Component.translatable("axiom.chromastudio.mask.lua_invalid"))
+                    : Optional.empty();
         }
-        return Optional.of(Component.translatable(INTERNALS.found() ? "axiom.chromastudio.mask.failed" : "axiom.chromastudio.mask.unknown"));
+        return Optional.of(Component.translatable(
+                INTERNALS.found() ? "axiom.chromastudio.mask.failed" : "axiom.chromastudio.mask.unknown"));
     }
 
     static Optional<String> detail() {
         String error = errorThatApplies();
         if (error != null) return Optional.of(error);
-        return scriptInvalid() ? Optional.of(Component.translatable("axiom.chromastudio.mask.lua_invalid.tip").getString()) : Optional.empty();
+        return scriptInvalid()
+                ? Optional.of(Component.translatable("axiom.chromastudio.mask.lua_invalid.tip")
+                        .getString())
+                : Optional.empty();
     }
 
-    private static @Nullable String errorThatApplies() { return windowClosed().orElse(false) ? null : luaError(); }
+    private static @Nullable String errorThatApplies() {
+        return windowClosed().orElse(false) ? null : luaError();
+    }
 
     private static @Nullable String luaError() {
         if (INTERNALS.reason().isPresent()) return null;
@@ -207,10 +237,18 @@ final class AxiomMask {
             }
 
             @Override
-            public boolean failed() { return threw || errored || INTERNALS.reason().isPresent() || errorThatApplies() != null || scriptInvalid(); }
+            public boolean failed() {
+                return threw
+                        || errored
+                        || INTERNALS.reason().isPresent()
+                        || errorThatApplies() != null
+                        || scriptInvalid();
+            }
 
             @Override
-            public Map<Long, Boolean> answers() { return Collections.unmodifiableMap(asked); }
+            public Map<Long, Boolean> answers() {
+                return Collections.unmodifiableMap(asked);
+            }
         };
     }
 }

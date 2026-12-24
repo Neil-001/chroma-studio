@@ -42,7 +42,9 @@ class AxiomPlanTest {
     }
 
     @AfterEach
-    void uninstall() { FakeAxiom.uninstall(); }
+    void uninstall() {
+        FakeAxiom.uninstall();
+    }
 
     private static Palette palette(String... ids) {
         Palette p = new Palette("Test");
@@ -51,18 +53,20 @@ class AxiomPlanTest {
     }
 
     private void box(int x, int y, int z) {
-        for (int i = 0; i < x; i++) for (int j = 0; j < y; j++) for (int k = 0; k < z; k++) axiom.level.put(i, j, k, oak);
+        for (int i = 0; i < x; i++)
+            for (int j = 0; j < y; j++) for (int k = 0; k < z; k++) axiom.level.put(i, j, k, oak);
     }
 
     private BuildPreview recolour(Palette to) throws Exception {
         QueuedChanges<BlockState> made = AxiomChanges.queue(axiom.level);
-        PaletteBrushTool.WholeBuild w = PaletteBrushTool.wholeBuild(axiom.level, BlockPos.ZERO, to, null, true, Recolour.Mode.CLOSEST,
-                AxiomMask.now(axiom.level), made);
+        PaletteBrushTool.WholeBuild w = PaletteBrushTool.wholeBuild(
+                axiom.level, BlockPos.ZERO, to, null, true, Recolour.Mode.CLOSEST, AxiomMask.now(axiom.level), made);
         BuildPreview preview = new BuildPreview("test");
         preview.show(made, AxiomMask.now(axiom.level), w.outlined(), mask -> {
             QueuedChanges<BlockState> redone = AxiomChanges.queue(axiom.level);
             try {
-                PaletteBrushTool.wholeBuild(axiom.level, BlockPos.ZERO, to, null, true, Recolour.Mode.CLOSEST, mask, redone);
+                PaletteBrushTool.wholeBuild(
+                        axiom.level, BlockPos.ZERO, to, null, true, Recolour.Mode.CLOSEST, mask, redone);
             } catch (AxiomBridge.Refused ignored) {
                 return redone;
             }
@@ -93,14 +97,28 @@ class AxiomPlanTest {
 
     private BuildPreview gradient(int length) {
         BlockPos first = BlockPos.ZERO, second = new BlockPos(length - 1, 0, 0);
-        List<BlockState> steps = List.of(oak, spruce, TestIndex.block("dark_oak_planks").defaultBlockState());
+        List<BlockState> steps =
+                List.of(oak, spruce, TestIndex.block("dark_oak_planks").defaultBlockState());
         QueuedChanges<BlockState> made = AxiomChanges.queue(axiom.level);
-        GradientTool.Laid laid = GradientTool.lay(axiom.level, GradientTool.search(axiom.level, first, second, first, true, 64), steps, false, 75,
-                AxiomMask.now(axiom.level), made);
+        GradientTool.Laid laid = GradientTool.lay(
+                axiom.level,
+                GradientTool.search(axiom.level, first, second, first, true, 64),
+                steps,
+                false,
+                75,
+                AxiomMask.now(axiom.level),
+                made);
         BuildPreview preview = new BuildPreview("test");
         preview.show(made, AxiomMask.now(axiom.level), laid.outlined(), mask -> {
             QueuedChanges<BlockState> redone = AxiomChanges.queue(axiom.level);
-            GradientTool.lay(axiom.level, GradientTool.search(axiom.level, first, second, first, true, 64), steps, false, 75, mask, redone);
+            GradientTool.lay(
+                    axiom.level,
+                    GradientTool.search(axiom.level, first, second, first, true, 64),
+                    steps,
+                    false,
+                    75,
+                    mask,
+                    redone);
             return redone;
         });
         return preview;
@@ -134,8 +152,9 @@ class AxiomPlanTest {
             long t3 = System.nanoTime();
             assertTrue(g.apply().isEmpty());
             long t4 = System.nanoTime();
-            System.out.printf("50,000 blocks, round %d: recolour preview %d ms, Apply %d ms; gradient preview %d ms, Apply %d ms%n", round,
-                    (t1 - t0) / 1_000_000, (t2 - t1) / 1_000_000, (t3 - t2) / 1_000_000, (t4 - t3) / 1_000_000);
+            System.out.printf(
+                    "50,000 blocks, round %d: recolour preview %d ms, Apply %d ms; gradient preview %d ms, Apply %d ms%n",
+                    round, (t1 - t0) / 1_000_000, (t2 - t1) / 1_000_000, (t3 - t2) / 1_000_000, (t4 - t3) / 1_000_000);
         }
     }
 }

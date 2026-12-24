@@ -6,5 +6,7 @@ import dev.chromastudio.client.ui.SettingsScreen;
 
 public class ModMenuIntegration implements ModMenuApi {
     @Override
-    public ConfigScreenFactory<?> getModConfigScreenFactory() { return SettingsScreen::new; }
+    public ConfigScreenFactory<?> getModConfigScreenFactory() {
+        return SettingsScreen::new;
+    }
 }

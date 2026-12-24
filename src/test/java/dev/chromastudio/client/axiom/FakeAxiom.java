@@ -58,17 +58,23 @@ final class FakeAxiom {
     static final class Level extends ClientLevel {
         private Map<BlockPos, BlockState> blocks;
 
-        private Level() { super(null, null, null, null, 0, 0, null, false, 0, 0); }
+        private Level() {
+            super(null, null, null, null, 0, 0, null, false, 0, 0);
+        }
 
         private Map<BlockPos, BlockState> blocks() {
             if (blocks == null) blocks = new HashMap<>();
             return blocks;
         }
 
-        void put(int x, int y, int z, BlockState s) { blocks().put(new BlockPos(x, y, z), s); }
+        void put(int x, int y, int z, BlockState s) {
+            blocks().put(new BlockPos(x, y, z), s);
+        }
 
         @Override
-        public BlockState getBlockState(BlockPos pos) { return blocks().getOrDefault(pos.immutable(), Blocks.AIR.defaultBlockState()); }
+        public BlockState getBlockState(BlockPos pos) {
+            return blocks().getOrDefault(pos.immutable(), Blocks.AIR.defaultBlockState());
+        }
     }
 
     final Level level = make(Level.class);
@@ -78,7 +84,9 @@ final class FakeAxiom {
     final List<CustomTool> registered = new ArrayList<>();
     final WorldRender rc = new WorldRender(null, 0, new PoseStack(), new Matrix4f());
 
-    void render(CustomTool tool) { tool.render(rc.camera(), 0, rc.nanos(), rc.poseStack(), rc.projection()); }
+    void render(CustomTool tool) {
+        tool.render(rc.camera(), 0, rc.nanos(), rc.poseStack(), rc.projection());
+    }
 
     static FakeAxiom install() {
         TestIndex.loadGame();
@@ -153,7 +161,9 @@ final class FakeAxiom {
         }
     }
 
-    private static void setStatic(Class<?> type, String name, Object value) { set(type, null, name, value); }
+    private static void setStatic(Class<?> type, String name, Object value) {
+        set(type, null, name, value);
+    }
 
     CustomTool register(CustomTool tool, char icon) {
         AxiomTools.add(registered::add, tool, icon);
@@ -177,7 +187,9 @@ final class FakeAxiom {
         };
     }
 
-    static Component refusal(String why) { return Component.translatable("axiom.chromastudio.refused." + why); }
+    static Component refusal(String why) {
+        return Component.translatable("axiom.chromastudio.refused." + why);
+    }
 
     static Component readout() {
         try {
@@ -230,7 +242,11 @@ final class FakeAxiom {
         }
 
         @Override
-        public BlockHitResult raycastBlock() { return hit == null ? null : new BlockHitResult(Vec3.atCenterOf(hit), net.minecraft.core.Direction.UP, hit, false); }
+        public BlockHitResult raycastBlock() {
+            return hit == null
+                    ? null
+                    : new BlockHitResult(Vec3.atCenterOf(hit), net.minecraft.core.Direction.UP, hit, false);
+        }
 
         @Override
         public BlockState getActiveBlock() {
@@ -239,20 +255,30 @@ final class FakeAxiom {
         }
 
         @Override
-        public Vec3 getLookDirection() { return Vec3.ZERO; }
+        public Vec3 getLookDirection() {
+            return Vec3.ZERO;
+        }
 
         @Override
-        public boolean isMouseDown(int button) { return down && button == BrushStroke.USE_TOOL; }
+        public boolean isMouseDown(int button) {
+            return down && button == BrushStroke.USE_TOOL;
+        }
 
         @Override
-        public ForkJoinPool getSharedPoolThreadExecutor() { return ForkJoinPool.commonPool(); }
+        public ForkJoinPool getSharedPoolThreadExecutor() {
+            return ForkJoinPool.commonPool();
+        }
 
         @Override
-        public ExecutorService getSharedSingleThreadExecutor() { throw new UnsupportedOperationException(); }
+        public ExecutorService getSharedSingleThreadExecutor() {
+            throw new UnsupportedOperationException();
+        }
 
         @Override
         public void acquireChunkRenderOverrider(String id) {
-            if (!overriding.isEmpty()) throw new Error("Chunk render overrider is already locked by " + overriding.iterator().next());
+            if (!overriding.isEmpty())
+                throw new Error("Chunk render overrider is already locked by "
+                        + overriding.iterator().next());
             overriding.add(id);
         }
 
@@ -268,35 +294,51 @@ final class FakeAxiom {
         }
 
         @Override
-        public void setBlockRenderOverride(int x, int y, int z, BlockState state) { overrides.put(new BlockPos(x, y, z), state); }
+        public void setBlockRenderOverride(int x, int y, int z, BlockState state) {
+            overrides.put(new BlockPos(x, y, z), state);
+        }
     }
 
     private static final class Blocks3 implements BlockRegion {
         final Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
 
         @Override
-        public void clear() { blocks.clear(); }
+        public void clear() {
+            blocks.clear();
+        }
 
         @Override
         public void render(Camera camera, Vec3 at, PoseStack pose, Matrix4f projection, float opacity, float pulse) {}
 
         @Override
-        public void addBlockIfNotPresent(int x, int y, int z, BlockState s) { blocks.putIfAbsent(new BlockPos(x, y, z), s); }
+        public void addBlockIfNotPresent(int x, int y, int z, BlockState s) {
+            blocks.putIfAbsent(new BlockPos(x, y, z), s);
+        }
 
         @Override
-        public void addBlock(int x, int y, int z, BlockState s) { blocks.put(new BlockPos(x, y, z), s); }
+        public void addBlock(int x, int y, int z, BlockState s) {
+            blocks.put(new BlockPos(x, y, z), s);
+        }
 
         @Override
-        public BlockPos min() { return BlockPos.ZERO; }
+        public BlockPos min() {
+            return BlockPos.ZERO;
+        }
 
         @Override
-        public BlockPos max() { return BlockPos.ZERO; }
+        public BlockPos max() {
+            return BlockPos.ZERO;
+        }
 
         @Override
-        public boolean isEmpty() { return blocks.isEmpty(); }
+        public boolean isEmpty() {
+            return blocks.isEmpty();
+        }
 
         @Override
-        public int count() { return blocks.size(); }
+        public int count() {
+            return blocks.size();
+        }
     }
 
     private static final class Positions implements BooleanRegion {
@@ -306,32 +348,46 @@ final class FakeAxiom {
         public void render(Camera camera, Vec3 at, PoseStack pose, Matrix4f projection, long nanos, int effects) {}
 
         @Override
-        public void forEach(TriIntConsumer each) { for (BlockPos p : in) each.accept(p.getX(), p.getY(), p.getZ()); }
+        public void forEach(TriIntConsumer each) {
+            for (BlockPos p : in) each.accept(p.getX(), p.getY(), p.getZ());
+        }
 
         @Override
-        public boolean add(int x, int y, int z) { return in.add(new BlockPos(x, y, z)); }
+        public boolean add(int x, int y, int z) {
+            return in.add(new BlockPos(x, y, z));
+        }
 
         @Override
         public void close() {}
 
         @Override
-        public void clear() { in.clear(); }
+        public void clear() {
+            in.clear();
+        }
 
         @Override
-        public boolean contains(int x, int y, int z) { return in.contains(new BlockPos(x, y, z)); }
+        public boolean contains(int x, int y, int z) {
+            return in.contains(new BlockPos(x, y, z));
+        }
     }
 
     private static final class Regions implements RegionProvider {
         @Override
-        public BlockRegion createBlock() { return new Blocks3(); }
+        public BlockRegion createBlock() {
+            return new Blocks3();
+        }
 
         @Override
-        public BooleanRegion createBoolean() { return new Positions(); }
+        public BooleanRegion createBoolean() {
+            return new Positions();
+        }
     }
 
     private final class Pathers implements ToolPatherProvider {
         @Override
-        public ToolPatherPoint createPoint(boolean unique) { throw new UnsupportedOperationException(); }
+        public ToolPatherPoint createPoint(boolean unique) {
+            throw new UnsupportedOperationException();
+        }
 
         @Override
         public ToolPatherUnique createUnique(int radius, BallShape shape) {
@@ -345,22 +401,33 @@ final class FakeAxiom {
 
     private static final class Platform implements ClientPlatform {
         @Override
-        public Path configDir() { return Path.of("build", "fake-axiom"); }
+        public Path configDir() {
+            return Path.of("build", "fake-axiom");
+        }
 
         @Override
-        public Path gameDir() { return Path.of("build", "fake-axiom"); }
+        public Path gameDir() {
+            return Path.of("build", "fake-axiom");
+        }
 
         @Override
-        public boolean isModLoaded(String id) { return id.equals("axiom"); }
+        public boolean isModLoaded(String id) {
+            return id.equals("axiom");
+        }
 
         @Override
-        public boolean isFabric() { return true; }
+        public boolean isFabric() {
+            return true;
+        }
 
         @Override
-        public void modelParts(BlockStateModel model, BlockState state, RandomSource random, List<BlockModelPart> out) {}
+        public void modelParts(
+                BlockStateModel model, BlockState state, RandomSource random, List<BlockModelPart> out) {}
 
         @Override
-        public TextureAtlasSprite particleIcon(BlockStateModel model, BlockState state) { return null; }
+        public TextureAtlasSprite particleIcon(BlockStateModel model, BlockState state) {
+            return null;
+        }
 
         @Override
         public void submitPicture(GuiGraphics g, PictureInPictureRenderState state) {}

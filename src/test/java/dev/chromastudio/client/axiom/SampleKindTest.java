@@ -45,15 +45,25 @@ class SampleKindTest {
         index = TestIndex.index(blocks);
     }
 
-    private static String kind(BlockState s) { return SampleKind.of(index, s, false); }
+    private static String kind(BlockState s) {
+        return SampleKind.of(index, s, false);
+    }
 
     @Test
     void stairsSlabsAndWallsCountAsTheirMaterialWhicheverWayTheyFace() {
         assertEquals("minecraft:stone_bricks", kind(Blocks.STONE_BRICKS.defaultBlockState()));
-        assertEquals("minecraft:stone_bricks", kind(Blocks.STONE_BRICK_STAIRS.defaultBlockState()
-                .setValue(StairBlock.FACING, Direction.WEST).setValue(StairBlock.HALF, Half.TOP)));
-        assertEquals("minecraft:stone_bricks", kind(Blocks.STONE_BRICK_SLAB.defaultBlockState()
-                .setValue(SlabBlock.TYPE, SlabType.TOP).setValue(BlockStateProperties.WATERLOGGED, true)));
+        assertEquals(
+                "minecraft:stone_bricks",
+                kind(Blocks.STONE_BRICK_STAIRS
+                        .defaultBlockState()
+                        .setValue(StairBlock.FACING, Direction.WEST)
+                        .setValue(StairBlock.HALF, Half.TOP)));
+        assertEquals(
+                "minecraft:stone_bricks",
+                kind(Blocks.STONE_BRICK_SLAB
+                        .defaultBlockState()
+                        .setValue(SlabBlock.TYPE, SlabType.TOP)
+                        .setValue(BlockStateProperties.WATERLOGGED, true)));
         assertEquals("minecraft:stone_bricks", kind(Blocks.STONE_BRICK_WALL.defaultBlockState()));
         assertEquals("minecraft:oak_planks", kind(Blocks.OAK_STAIRS.defaultBlockState()));
         assertEquals("minecraft:oak_planks", kind(Blocks.OAK_DOOR.defaultBlockState()));

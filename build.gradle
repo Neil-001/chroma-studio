@@ -1,5 +1,35 @@
 plugins {
+	id 'base'
+	id 'checkstyle'
+	id 'com.diffplug.spotless' version '8.12.0'
 	id 'net.ltgt.errorprone' version '5.2.0' apply false
+}
+
+repositories {
+	mavenCentral()
+}
+
+checkstyle {
+	toolVersion = checkstyle_version
+}
+
+spotless {
+	java {
+		target 'src/**/*.java', '*/src/**/*.java'
+		palantirJavaFormat(palantir_format_version)
+	}
+}
+
+tasks.register('checkstyle', Checkstyle) {
+	source = fileTree(rootDir) {
+		include '*.gradle', '*/build.gradle', 'src/**/*.java', '*/src/**/*.java'
+	}
+	classpath = files()
+	reports.html.required = false
+}
+
+tasks.named('check') {
+	dependsOn 'checkstyle'
 }
 
 subprojects {
@@ -19,6 +49,20 @@ subprojects {
 		java {
 			sourceCompatibility = JavaVersion.VERSION_21
 			targetCompatibility = JavaVersion.VERSION_21
+		}
+
+		dependencies {
+			testImplementation "org.junit.jupiter:junit-jupiter:${rootProject.junit_version}"
+			testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+		}
+
+		tasks.withType(Test).configureEach {
+			useJUnitPlatform()
+			systemProperty 'chroma.timing', System.getProperty('chroma.timing', 'false')
+			testLogging {
+				events 'failed'
+				exceptionFormat = 'full'
+			}
 		}
 	}
 

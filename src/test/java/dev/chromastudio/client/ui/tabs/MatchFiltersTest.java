@@ -1,5 +1,12 @@
 package dev.chromastudio.client.ui.tabs;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import dev.chromastudio.client.FaceChoice;
 import dev.chromastudio.client.ModSettings;
 import dev.chromastudio.client.index.Kind;
@@ -17,12 +24,12 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 class MatchFiltersTest {
     @BeforeEach
     @AfterEach
-    void defaults() { ModSettings.reset(); }
+    void defaults() {
+        ModSettings.reset();
+    }
 
     @Test
     void aFreshTabStartsFromTheSettings() {
@@ -130,17 +137,32 @@ class MatchFiltersTest {
         MatchFilters f = new MatchFilters();
         assertEquals(new MatchFilters().state(), f.state());
         assertEquals(0, f.besidesKind());
-        List<Runnable> changes = List.of(() -> f.kind = Kind.SLAB, () -> f.fullCube = true, () -> f.solid = true, () -> f.opaque = true,
-                () -> f.sameTexture = true, () -> f.tinted = Tri.ONLY, () -> f.creativeOnly = Tri.EXCLUDE, () -> f.lightSource = Tri.EXCLUDE,
-                () -> f.technical = true, () -> f.blockEntityRendered = true, () -> f.namespaces.put("create", Tri.EXCLUDE), () -> f.tone = Tone.COOL,
-                () -> f.lightnessMin = 0.1, () -> f.lightnessMax = 0.9, () -> f.chromaMin = 0.01, () -> f.chromaMax = 0.3, () -> f.badges.add(Badge.BUSY),
+        List<Runnable> changes = List.of(
+                () -> f.kind = Kind.SLAB,
+                () -> f.fullCube = true,
+                () -> f.solid = true,
+                () -> f.opaque = true,
+                () -> f.sameTexture = true,
+                () -> f.tinted = Tri.ONLY,
+                () -> f.creativeOnly = Tri.EXCLUDE,
+                () -> f.lightSource = Tri.EXCLUDE,
+                () -> f.technical = true,
+                () -> f.blockEntityRendered = true,
+                () -> f.namespaces.put("create", Tri.EXCLUDE),
+                () -> f.tone = Tone.COOL,
+                () -> f.lightnessMin = 0.1,
+                () -> f.lightnessMax = 0.9,
+                () -> f.chromaMin = 0.01,
+                () -> f.chromaMax = 0.3,
+                () -> f.badges.add(Badge.BUSY),
                 () -> f.quirksOut.add(Quirk.GAPS));
         for (int i = 0; i < changes.size(); i++) {
             List<Object> before = f.state();
             changes.get(i).run();
             assertNotEquals(before, f.state(), "change " + i);
         }
-        assertEquals(f.extras() + 3, f.besidesKind(), "the cube, solid and opaque chips count beside those behind More");
+        assertEquals(
+                f.extras() + 3, f.besidesKind(), "the cube, solid and opaque chips count beside those behind More");
         f.kind = null;
         assertEquals(f.extras() + 3, f.besidesKind(), "the kind doesn't count: the tab shows it");
     }
@@ -175,7 +197,8 @@ class MatchFiltersTest {
         ModSettings.filterKind = ModSettings.ALL_KINDS;
         assertTrue(f.followSettings());
         assertNull(f.kind);
-        assertEquals(Set.of(Quirk.CHANGES, Quirk.REACTS, Quirk.MIXED), f.quirksOut, "another setting leaves these alone");
+        assertEquals(
+                Set.of(Quirk.CHANGES, Quirk.REACTS, Quirk.MIXED), f.quirksOut, "another setting leaves these alone");
     }
 
     @Test

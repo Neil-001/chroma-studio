@@ -45,25 +45,57 @@ import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 public enum Quirk {
-    FALLS, CHANGES, REACTS, GAPS, MIXED;
+    FALLS,
+    CHANGES,
+    REACTS,
+    GAPS,
+    MIXED;
 
     static final double FILLED_FROM = 0.25;
     static final double SAME_UP_TO = 0.08;
 
     private static final Set<Kind> THIN = EnumSet.of(Kind.PANE, Kind.DOOR);
     private static final List<Class<?>> FALLING = List.of(Fallable.class, ScaffoldingBlock.class);
-    private static final List<Class<?>> CHANGING = List.of(CoralBlock.class, IceBlock.class, SpreadingSnowyDirtBlock.class, NyliumBlock.class,
-            BuddingAmethystBlock.class, SnowLayerBlock.class, SpongeBlock.class, ChorusFlowerBlock.class, SaplingBlock.class, CropBlock.class);
-    private static final List<Class<?>> REACTING = List.of(EntityBlock.class, PistonBaseBlock.class, RedstoneLampBlock.class, CopperBulbBlock.class, NoteBlock.class,
-            TntBlock.class, BaseRailBlock.class, TripWireBlock.class, InfestedBlock.class, RespawnAnchorBlock.class, RedStoneOreBlock.class, SlimeBlock.class,
-            HoneyBlock.class, PowderSnowBlock.class, AbstractCandleBlock.class, CraftingTableBlock.class, CartographyTableBlock.class, LoomBlock.class,
-            GrindstoneBlock.class, StonecutterBlock.class);
+    private static final List<Class<?>> CHANGING = List.of(
+            CoralBlock.class,
+            IceBlock.class,
+            SpreadingSnowyDirtBlock.class,
+            NyliumBlock.class,
+            BuddingAmethystBlock.class,
+            SnowLayerBlock.class,
+            SpongeBlock.class,
+            ChorusFlowerBlock.class,
+            SaplingBlock.class,
+            CropBlock.class);
+    private static final List<Class<?>> REACTING = List.of(
+            EntityBlock.class,
+            PistonBaseBlock.class,
+            RedstoneLampBlock.class,
+            CopperBulbBlock.class,
+            NoteBlock.class,
+            TntBlock.class,
+            BaseRailBlock.class,
+            TripWireBlock.class,
+            InfestedBlock.class,
+            RespawnAnchorBlock.class,
+            RedStoneOreBlock.class,
+            SlimeBlock.class,
+            HoneyBlock.class,
+            PowderSnowBlock.class,
+            AbstractCandleBlock.class,
+            CraftingTableBlock.class,
+            CartographyTableBlock.class,
+            LoomBlock.class,
+            GrindstoneBlock.class,
+            StonecutterBlock.class);
 
     public static Set<Quirk> ofState(BlockState state) {
         Set<Quirk> found = EnumSet.noneOf(Quirk.class);
         Block block = state.getBlock();
         if (is(block, FALLING)) found.add(FALLS);
-        if (is(block, CHANGING) || block instanceof WeatheringCopper copper && copper.getAge() != WeatheringCopper.WeatherState.OXIDIZED) found.add(CHANGES);
+        if (is(block, CHANGING)
+                || block instanceof WeatheringCopper copper
+                        && copper.getAge() != WeatheringCopper.WeatherState.OXIDIZED) found.add(CHANGES);
         if (!(block instanceof ShelfBlock) && (is(block, REACTING) || signals(state))) found.add(REACTS);
         return found;
     }
@@ -78,12 +110,15 @@ public enum Quirk {
             means.add(stats.mean(Scale.T1).oklab());
         }
         if (filled < FILLED_FROM) found.add(GAPS);
-        if (!THIN.contains(Kind.of(state))) for (Oklab a : means) for (Oklab b : means) if (a.distance(b) > SAME_UP_TO) found.add(MIXED);
+        if (!THIN.contains(Kind.of(state)))
+            for (Oklab a : means) for (Oklab b : means) if (a.distance(b) > SAME_UP_TO) found.add(MIXED);
         return Collections.unmodifiableSet(found);
     }
 
     @SuppressWarnings("deprecation")
-    private static boolean signals(BlockState state) { return state.isSignalSource(); }
+    private static boolean signals(BlockState state) {
+        return state.isSignalSource();
+    }
 
     private static boolean is(Block block, List<Class<?>> types) {
         for (Class<?> type : types) if (type.isInstance(block)) return true;

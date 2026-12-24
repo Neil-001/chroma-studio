@@ -25,20 +25,53 @@ public final class DioramaPip extends PictureInPictureRenderer<DioramaPip.State>
     private static final float FOV = 50;
     private static final float FIT = 0.85f;
 
-    public record State(int x0, int y0, int x1, int y1, float scale, ScreenRectangle scissorArea, ScreenRectangle bounds,
-                        int width, int height, int depth, BlockState[] cells, float yaw, float pitch, boolean perspective) implements PictureInPictureRenderState {}
+    public record State(
+            int x0,
+            int y0,
+            int x1,
+            int y1,
+            float scale,
+            ScreenRectangle scissorArea,
+            ScreenRectangle bounds,
+            int width,
+            int height,
+            int depth,
+            BlockState[] cells,
+            float yaw,
+            float pitch,
+            boolean perspective)
+            implements PictureInPictureRenderState {}
 
-    public static void submit(GuiGraphics g, int x, int y, int w, int h, float scale, int width, int height, int depth, BlockState[] cells, float yaw, float pitch, boolean perspective) {
+    public static void submit(
+            GuiGraphics g,
+            int x,
+            int y,
+            int w,
+            int h,
+            float scale,
+            int width,
+            int height,
+            int depth,
+            BlockState[] cells,
+            float yaw,
+            float pitch,
+            boolean perspective) {
         ScreenRectangle area = new ScreenRectangle(x, y, w, h);
-        ChromaStudioClient.platform.submitPicture(g, new State(x, y, x + w, y + h, scale, area, area, width, height, depth, cells, yaw, pitch, perspective));
+        ChromaStudioClient.platform.submitPicture(
+                g,
+                new State(x, y, x + w, y + h, scale, area, area, width, height, depth, cells, yaw, pitch, perspective));
     }
 
     private PerspectiveProjectionMatrixBuffer perspective;
 
-    public DioramaPip(MultiBufferSource.BufferSource buffers) { super(buffers); }
+    public DioramaPip(MultiBufferSource.BufferSource buffers) {
+        super(buffers);
+    }
 
     @Override
-    public Class<State> getRenderStateClass() { return State.class; }
+    public Class<State> getRenderStateClass() {
+        return State.class;
+    }
 
     @Override
     protected void renderToTexture(State state, PoseStack pose) {
@@ -83,8 +116,12 @@ public final class DioramaPip extends PictureInPictureRenderer<DioramaPip.State>
     }
 
     @Override
-    protected float getTranslateY(int height, int guiScale) { return height / 2f; }
+    protected float getTranslateY(int height, int guiScale) {
+        return height / 2f;
+    }
 
     @Override
-    protected String getTextureLabel() { return "chroma studio diorama"; }
+    protected String getTextureLabel() {
+        return "chroma studio diorama";
+    }
 }

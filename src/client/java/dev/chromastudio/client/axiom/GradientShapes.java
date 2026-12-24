@@ -29,7 +29,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 final class GradientShapes {
-    private static final Set<Kind> SHAPES = Set.of(Kind.SLAB, Kind.STAIRS, Kind.WALL, Kind.FENCE, Kind.FENCE_GATE, Kind.TRAPDOOR, Kind.PANE);
+    private static final Set<Kind> SHAPES =
+            Set.of(Kind.SLAB, Kind.STAIRS, Kind.WALL, Kind.FENCE, Kind.FENCE_GATE, Kind.TRAPDOOR, Kind.PANE);
 
     private final BlockIndex index = BlockIndex.get();
     private final Face face;
@@ -37,7 +38,9 @@ final class GradientShapes {
     private final Map<List<Object>, UnaryOperator<BlockState>> changes = new HashMap<>();
     private final Map<Kind, Candidates> candidates = new EnumMap<>(Kind.class);
 
-    GradientShapes() { this(PaletteBlocks.queryFace(), PaletteBlocks.tint()); }
+    GradientShapes() {
+        this(PaletteBlocks.queryFace(), PaletteBlocks.tint());
+    }
 
     GradientShapes(Face face, TintContext tint) {
         this.face = face;
@@ -53,10 +56,12 @@ final class GradientShapes {
         return e != null && SHAPES.contains(e.kind());
     }
 
-    @Nullable BlockState apply(BlockState step, BlockState here) {
+    @Nullable
+    BlockState apply(BlockState step, BlockState here) {
         Entry e = index.entryOf(here);
         if (e == null || !SHAPES.contains(e.kind()) || here.getBlock() instanceof EntityBlock) return null;
-        return changes.computeIfAbsent(List.of(step, here.getBlock()), ignored -> change(step, here, e)).apply(here);
+        return changes.computeIfAbsent(List.of(step, here.getBlock()), ignored -> change(step, here, e))
+                .apply(here);
     }
 
     private UnaryOperator<BlockState> change(BlockState step, BlockState here, Entry hereEntry) {
@@ -64,9 +69,14 @@ final class GradientShapes {
         Entry stepEntry = index.entryOf(step);
         if (stepEntry == null) return state -> null;
         if (kind == Kind.PANE && (stepEntry.kind() != Kind.GLASS || !glassPane(hereEntry))) return state -> null;
-        Optional<Entry> own = kind == Kind.PANE ? Optional.ofNullable(glassPair(stepEntry))
-                : index.materialSet(stepEntry).stream().filter(m -> m.kind() == kind).findFirst();
-        BlockState to = own.isEmpty() ? borrowed(kind, step) : kind == Kind.PANE ? own.get().block().defaultBlockState() : step;
+        Optional<Entry> own = kind == Kind.PANE
+                ? Optional.ofNullable(glassPair(stepEntry))
+                : index.materialSet(stepEntry).stream()
+                        .filter(m -> m.kind() == kind)
+                        .findFirst();
+        BlockState to = own.isEmpty()
+                ? borrowed(kind, step)
+                : kind == Kind.PANE ? own.get().block().defaultBlockState() : step;
         if (to == null) return state -> null;
         if (own.map(Entry::block).orElse(to.getBlock()) == here.getBlock()) return UnaryOperator.identity();
         try {
@@ -83,7 +93,9 @@ final class GradientShapes {
 
     static @Nullable Entry glassPair(Entry e) {
         String id = e.id();
-        String want = e.kind() == Kind.GLASS ? id + "_pane" : glassPane(e) && id.endsWith("_pane") ? id.substring(0, id.length() - "_pane".length()) : null;
+        String want = e.kind() == Kind.GLASS
+                ? id + "_pane"
+                : glassPane(e) && id.endsWith("_pane") ? id.substring(0, id.length() - "_pane".length()) : null;
         if (want == null) return null;
         for (Entry m : BlockIndex.get().entries()) if (m.id().equals(want)) return m;
         return null;
@@ -100,7 +112,8 @@ final class GradientShapes {
         List<Recolour.Look> looks = new ArrayList<>();
         for (Entry e : index.entries()) {
             Block b = e.block();
-            if (e.kind() != kind || b instanceof EntityBlock || b instanceof Fallable || b instanceof WeatheringCopper) continue;
+            if (e.kind() != kind || b instanceof EntityBlock || b instanceof Fallable || b instanceof WeatheringCopper)
+                continue;
             if (kind == Kind.PANE && !glassPane(e)) continue;
             Optional<Color> colour = index.colourOf(b.defaultBlockState(), face, tint);
             if (colour.isEmpty()) continue;
@@ -110,7 +123,8 @@ final class GradientShapes {
         return new Candidates(states, looks.isEmpty() ? null : new Recolour(looks, List.of(), Recolour.Mode.CLOSEST));
     }
 
-    private record Candidates(List<BlockState> states, @Nullable Recolour closest) {}
+    private record Candidates(
+            List<BlockState> states, @Nullable Recolour closest) {}
 
     private @Nullable BlockState borrowed(Kind kind, BlockState step) {
         Candidates c = candidates.computeIfAbsent(kind, this::candidates);
