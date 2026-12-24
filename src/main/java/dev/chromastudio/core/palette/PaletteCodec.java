@@ -13,7 +13,8 @@ import java.util.regex.Pattern;
 public final class PaletteCodec {
     public static final int FORMAT = 1;
 
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+    private static final Gson GSON =
+            new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     private static final Pattern HEX = Pattern.compile("#[0-9A-Fa-f]{6}");
 
@@ -56,8 +57,13 @@ public final class PaletteCodec {
         if (!root.isJsonObject()) throw new UnreadablePalette(UnreadablePalette.Reason.NOT_PALETTE);
         JsonObject o = root.getAsJsonObject();
         JsonElement format = o.get("format");
-        if (format == null || !format.isJsonPrimitive() || !format.getAsJsonPrimitive().isNumber()) throw new UnreadablePalette(UnreadablePalette.Reason.NO_FORMAT);
-        if (format.getAsDouble() != FORMAT) throw new UnreadablePalette(UnreadablePalette.Reason.OTHER_FORMAT, format.getAsString(), String.valueOf(FORMAT));
+        if (format == null
+                || !format.isJsonPrimitive()
+                || !format.getAsJsonPrimitive().isNumber())
+            throw new UnreadablePalette(UnreadablePalette.Reason.NO_FORMAT);
+        if (format.getAsDouble() != FORMAT)
+            throw new UnreadablePalette(
+                    UnreadablePalette.Reason.OTHER_FORMAT, format.getAsString(), String.valueOf(FORMAT));
 
         Palette p = new Palette(string(o.get("name"), ""));
         p.notes = string(o.get("notes"), "");
@@ -72,10 +78,12 @@ public final class PaletteCodec {
                 if (!(element instanceof JsonObject entry)) continue;
                 String block = string(entry.get("block"), "");
                 if (block.isBlank()) continue;
-                PaletteEntry e = new PaletteEntry(block, string(entry.get("properties"), ""), weight(entry.get("weight")));
+                PaletteEntry e =
+                        new PaletteEntry(block, string(entry.get("properties"), ""), weight(entry.get("weight")));
                 p.entries.add(e);
                 String colour = string(entry.get("colour"), "");
-                if (HEX.matcher(colour).matches()) p.colours.put(e.idWithProperties(), Integer.parseInt(colour.substring(1), 16));
+                if (HEX.matcher(colour).matches())
+                    p.colours.put(e.idWithProperties(), Integer.parseInt(colour.substring(1), 16));
             }
         }
         if (o.get("house") instanceof JsonObject house) {

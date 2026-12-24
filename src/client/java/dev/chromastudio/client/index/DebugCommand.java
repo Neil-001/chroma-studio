@@ -32,10 +32,12 @@ public final class DebugCommand {
         String name = text.trim().toLowerCase(Locale.ROOT);
         Identifier id = Identifier.tryParse(name);
         Optional<Block> block = id == null ? Optional.empty() : BuiltInRegistries.BLOCK.getOptional(id);
-        if (block.isEmpty()) return say(Component.translatable("command.chromastudio.debug.unknown_block", text.trim()));
+        if (block.isEmpty())
+            return say(Component.translatable("command.chromastudio.debug.unknown_block", text.trim()));
         if (!BlockIndex.get().ready()) return say(Component.translatable("command.chromastudio.debug.not_ready"));
         List<Entry> entries = BlockIndex.get().statesOf(block.get());
-        if (entries.isEmpty()) return say(Component.translatable("command.chromastudio.debug.not_indexed", id.toString()));
+        if (entries.isEmpty())
+            return say(Component.translatable("command.chromastudio.debug.not_indexed", id.toString()));
         for (Entry e : entries) {
             for (String line : describe(e, TintContext.HERE)) {
                 say(Component.literal(line));
@@ -67,10 +69,17 @@ public final class DebugCommand {
         for (Face f : Entry.SIDES) {
             TextureStats stats = e.face(f, tint);
             int colour = e.tint(f, tint);
-            lines.add(String.format(Locale.ROOT, "  %-5s %s: mean %s at 16 (%s), %s at 1, spread %.3f %s, coverage %.2f, tint %s",
-                    f.name().toLowerCase(Locale.ROOT), String.join(" + ", e.textures(f)),
-                    stats.mean(Scale.T16).hex(), colours(stats.distribution(Scale.T16)), stats.mean(Scale.T1).hex(),
-                    stats.spread(), stats.badge(), stats.coverage(),
+            lines.add(String.format(
+                    Locale.ROOT,
+                    "  %-5s %s: mean %s at 16 (%s), %s at 1, spread %.3f %s, coverage %.2f, tint %s",
+                    f.name().toLowerCase(Locale.ROOT),
+                    String.join(" + ", e.textures(f)),
+                    stats.mean(Scale.T16).hex(),
+                    colours(stats.distribution(Scale.T16)),
+                    stats.mean(Scale.T1).hex(),
+                    stats.spread(),
+                    stats.badge(),
+                    stats.coverage(),
                     colour == TintContext.NO_TINT ? "none" : Color.ofRgb(colour).hex()));
         }
         return lines;

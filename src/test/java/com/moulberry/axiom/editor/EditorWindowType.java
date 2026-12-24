@@ -6,5 +6,7 @@ public enum EditorWindowType {
     @SuppressWarnings("ImmutableEnumChecker")
     public boolean open = true;
 
-    public boolean isOpen() { return open; }
+    public boolean isOpen() {
+        return open;
+    }
 }

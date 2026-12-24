@@ -48,9 +48,16 @@ public final class Mixes {
                     Color mixed = mixed(a.colour, ratio[0], b.colour, ratio[1]);
                     double d = metric.distance(target, mixed);
                     if (d > allowed || best != null && d >= best.deltaE) continue;
-                    best = ratio[0] >= ratio[1] ? new Mix(a, b, ratio[0], ratio[1], mixed, d, apart) : new Mix(b, a, ratio[1], ratio[0], mixed, d, apart);
+                    best = ratio[0] >= ratio[1]
+                            ? new Mix(a, b, ratio[0], ratio[1], mixed, d, apart)
+                            : new Mix(b, a, ratio[1], ratio[0], mixed, d, apart);
                 }
-                if (best != null) found.add(new Scored(best, best.deltaE / metric.justNoticeable() + apart / contrast + Math.abs(a.spread - b.spread) / NEAR));
+                if (best != null)
+                    found.add(new Scored(
+                            best,
+                            best.deltaE / metric.justNoticeable()
+                                    + apart / contrast
+                                    + Math.abs(a.spread - b.spread) / NEAR));
             }
         }
         found.sort(Comparator.comparingDouble(Scored::score));
@@ -72,7 +79,10 @@ public final class Mixes {
         return Math.sqrt(l * l + x * x + y * y);
     }
 
-    static Color mixed(Color a, int ofA, Color b, int ofB) { return Distribution.of(List.of(a, b), List.of((double) ofA, (double) ofB)).mean(); }
+    static Color mixed(Color a, int ofA, Color b, int ofB) {
+        return Distribution.of(List.of(a, b), List.of((double) ofA, (double) ofB))
+                .mean();
+    }
 
     public static boolean[] tile(int ofMost, int ofLeast) {
         Integer[] order = new Integer[TILE_W * TILE_H];

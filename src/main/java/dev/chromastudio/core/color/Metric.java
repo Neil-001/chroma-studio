@@ -28,7 +28,9 @@ public enum Metric {
         };
     }
 
-    public double justNoticeable() { return justNoticeable; }
+    public double justNoticeable() {
+        return justNoticeable;
+    }
 
     public static double cie76(Lab x, Lab y) {
         double dl = x.l() - y.l(), da = x.a() - y.a(), db = x.b() - y.b();
@@ -60,8 +62,11 @@ public enum Metric {
             else meanH = (meanH - 360) / 2;
         }
 
-        double t = 1 - 0.17 * cosDegrees(meanH - 30) + 0.24 * cosDegrees(2 * meanH)
-                + 0.32 * cosDegrees(3 * meanH + 6) - 0.20 * cosDegrees(4 * meanH - 63);
+        double t = 1
+                - 0.17 * cosDegrees(meanH - 30)
+                + 0.24 * cosDegrees(2 * meanH)
+                + 0.32 * cosDegrees(3 * meanH + 6)
+                - 0.20 * cosDegrees(4 * meanH - 63);
         double turn = 30 * Math.exp(-Math.pow((meanH - 275) / 25, 2));
         double meanCp7 = Math.pow(meanCp, 7);
         double rc = 2 * Math.sqrt(meanCp7 / (meanCp7 + POW_25_7));

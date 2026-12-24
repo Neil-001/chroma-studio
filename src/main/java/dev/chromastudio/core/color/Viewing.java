@@ -9,7 +9,9 @@ public final class Viewing {
 
     private Viewing() {}
 
-    public static Scale scaleFor(double distanceBlocks, double verticalFovDegrees) { return scaleFor(distanceBlocks, SCREEN_HEIGHT, verticalFovDegrees); }
+    public static Scale scaleFor(double distanceBlocks, double verticalFovDegrees) {
+        return scaleFor(distanceBlocks, SCREEN_HEIGHT, verticalFovDegrees);
+    }
 
     public static Scale scaleFor(double distanceBlocks, int windowHeightPx, double verticalFovDegrees) {
         double texels = pixelsPerBlock(distanceBlocks, windowHeightPx, verticalFovDegrees) / PIXELS_PER_RESOLVED_TEXEL;
@@ -28,7 +30,9 @@ public final class Viewing {
         return marks;
     }
 
-    public static double pixelsPerBlock(double distanceBlocks, double verticalFovDegrees) { return pixelsPerBlock(distanceBlocks, SCREEN_HEIGHT, verticalFovDegrees); }
+    public static double pixelsPerBlock(double distanceBlocks, double verticalFovDegrees) {
+        return pixelsPerBlock(distanceBlocks, SCREEN_HEIGHT, verticalFovDegrees);
+    }
 
     private static double pixelsPerBlock(double distanceBlocks, int windowHeightPx, double verticalFovDegrees) {
         if (distanceBlocks <= 0) return Double.POSITIVE_INFINITY;

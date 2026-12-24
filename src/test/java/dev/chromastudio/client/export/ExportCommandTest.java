@@ -18,28 +18,42 @@ import org.junit.jupiter.api.io.TempDir;
 class ExportCommandTest {
     @Test
     void aShareStringAloneLeavesTheRestToTheSettings() {
-        assertEquals(new Request("chroma1:stone,andesite*3,oak_log[axis=y]/Name", null, null, false),
+        assertEquals(
+                new Request("chroma1:stone,andesite*3,oak_log[axis=y]/Name", null, null, false),
                 ExportCommand.parse(" chroma1:stone,andesite*3,oak_log[axis=y]/Name "));
     }
 
     @Test
     void aLayoutAFormatAndPlaceFollowInAnyOrder() {
         assertEquals(new Request("chroma1:stone", Layout.WALL, null, false), ExportCommand.parse("chroma1:stone wall"));
-        assertEquals(new Request("chroma1:stone", Layout.PATCH_GRID, Format.NBT, false), ExportCommand.parse("chroma1:stone patch_grid nbt"));
-        assertEquals(new Request("chroma1:stone", Layout.NOISE_CLUSTERS, Format.LITEMATIC, true), ExportCommand.parse("chroma1:stone LITEMATIC place Noise-Clusters"));
-        assertEquals(new Request("chroma1:stone", null, Format.NBT, true), ExportCommand.parse("chroma1:stone nbt  place"));
+        assertEquals(
+                new Request("chroma1:stone", Layout.PATCH_GRID, Format.NBT, false),
+                ExportCommand.parse("chroma1:stone patch_grid nbt"));
+        assertEquals(
+                new Request("chroma1:stone", Layout.NOISE_CLUSTERS, Format.LITEMATIC, true),
+                ExportCommand.parse("chroma1:stone LITEMATIC place Noise-Clusters"));
+        assertEquals(
+                new Request("chroma1:stone", null, Format.NBT, true), ExportCommand.parse("chroma1:stone nbt  place"));
     }
 
     @Test
     void aNameKeepsItsSpaces() {
-        assertEquals(new Request("chroma1:stone/Warm  grey stone", Layout.DITHER, null, false), ExportCommand.parse("chroma1:stone/Warm  grey stone dither"));
-        assertEquals(new Request("chroma1:stone/Castle wall", Layout.STRIP, null, false), ExportCommand.parse("chroma1:stone/Castle wall strip"));
+        assertEquals(
+                new Request("chroma1:stone/Warm  grey stone", Layout.DITHER, null, false),
+                ExportCommand.parse("chroma1:stone/Warm  grey stone dither"));
+        assertEquals(
+                new Request("chroma1:stone/Castle wall", Layout.STRIP, null, false),
+                ExportCommand.parse("chroma1:stone/Castle wall strip"));
     }
 
     @Test
     void quotesKeepANameThatEndsInAnOption() {
-        assertEquals(new Request("chroma1:stone/Castle wall", null, null, false), ExportCommand.parse("\"chroma1:stone/Castle wall\""));
-        assertEquals(new Request("chroma1:stone/Castle wall", Layout.STRIP, Format.NBT, false), ExportCommand.parse("\"chroma1:stone/Castle wall\" strip nbt"));
+        assertEquals(
+                new Request("chroma1:stone/Castle wall", null, null, false),
+                ExportCommand.parse("\"chroma1:stone/Castle wall\""));
+        assertEquals(
+                new Request("chroma1:stone/Castle wall", Layout.STRIP, Format.NBT, false),
+                ExportCommand.parse("\"chroma1:stone/Castle wall\" strip nbt"));
         assertInstanceOf(Component.class, ExportCommand.parse("\"chroma1:stone/Castle wall\" tall nbt"));
         assertInstanceOf(Component.class, ExportCommand.parse("\"chroma1:stone/Castle wall"));
     }
@@ -57,8 +71,12 @@ class ExportCommandTest {
         assertEquals("tall thin", unknownOption("chroma1:stone,andesite*3 tall thin place"));
         assertEquals("tall", unknownOption("chroma1:stone, andesite tall wall"));
         assertEquals("tall", unknownOption("\"chroma1:stone/Castle wall\" tall nbt"));
-        assertEquals(new Request("chroma1:stone/Castle tall", null, Format.NBT, false), ExportCommand.parse("chroma1:stone/Castle tall nbt"));
-        assertEquals(new Request("chroma1:stone, andesite", Layout.WALL, null, false), ExportCommand.parse("chroma1:stone, andesite wall"));
+        assertEquals(
+                new Request("chroma1:stone/Castle tall", null, Format.NBT, false),
+                ExportCommand.parse("chroma1:stone/Castle tall nbt"));
+        assertEquals(
+                new Request("chroma1:stone, andesite", Layout.WALL, null, false),
+                ExportCommand.parse("chroma1:stone, andesite wall"));
         assertEquals(new Request("stone tall", null, Format.NBT, false), ExportCommand.parse("stone tall nbt"));
     }
 

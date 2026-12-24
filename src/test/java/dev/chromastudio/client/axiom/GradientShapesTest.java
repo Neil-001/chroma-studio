@@ -60,13 +60,20 @@ class GradientShapesTest {
         TestIndex.index(blocks);
     }
 
-    private static Block block(String path) { return TestIndex.block(path); }
+    private static Block block(String path) {
+        return TestIndex.block(path);
+    }
 
-    private static GradientShapes shapes() { return new GradientShapes(Face.NORTH, TintContext.none()); }
+    private static GradientShapes shapes() {
+        return new GradientShapes(Face.NORTH, TintContext.none());
+    }
 
     @Test
     void aStairTakesItsStepsMaterialFacingTheSameWay() {
-        BlockState stair = block("stone_brick_stairs").defaultBlockState().setValue(StairBlock.FACING, Direction.EAST).setValue(StairBlock.HALF, Half.TOP);
+        BlockState stair = block("stone_brick_stairs")
+                .defaultBlockState()
+                .setValue(StairBlock.FACING, Direction.EAST)
+                .setValue(StairBlock.HALF, Half.TOP);
         BlockState out = shapes().apply(block("sandstone").defaultBlockState(), stair);
         assertNotNull(out);
         assertEquals(block("sandstone_stairs"), out.getBlock());
@@ -90,7 +97,10 @@ class GradientShapesTest {
         assertNotNull(dark);
         assertEquals(block("deepslate_tile_stairs"), dark.getBlock());
         assertEquals(Direction.WEST, dark.getValue(StairBlock.FACING));
-        assertEquals(block("sandstone_stairs"), shapes().apply(block("white_concrete").defaultBlockState(), stair).getBlock());
+        assertEquals(
+                block("sandstone_stairs"),
+                shapes().apply(block("white_concrete").defaultBlockState(), stair)
+                        .getBlock());
     }
 
     @Test
@@ -113,8 +123,15 @@ class GradientShapesTest {
         assertNotNull(out);
         assertEquals(block("black_stained_glass_pane"), out.getBlock());
         assertEquals(true, out.getValue(IronBarsBlock.EAST));
-        assertEquals(block("white_stained_glass_pane"), shapes.apply(block("white_stained_glass").defaultBlockState(), pane).getBlock());
-        assertEquals(block("white_stained_glass"), GradientShapes.glassPair(BlockIndex.get().entryOf(block("white_stained_glass_pane").defaultBlockState())).block());
+        assertEquals(
+                block("white_stained_glass_pane"),
+                shapes.apply(block("white_stained_glass").defaultBlockState(), pane)
+                        .getBlock());
+        assertEquals(
+                block("white_stained_glass"),
+                GradientShapes.glassPair(BlockIndex.get()
+                                .entryOf(block("white_stained_glass_pane").defaultBlockState()))
+                        .block());
         assertNull(shapes.apply(block("black_concrete").defaultBlockState(), pane));
         assertNull(shapes.apply(block("stone_bricks").defaultBlockState(), pane));
     }
@@ -144,13 +161,19 @@ class GradientShapesTest {
 
     @Test
     void wallsAndFencesKeepTheirConnections() {
-        BlockState wall = block("stone_brick_wall").defaultBlockState().setValue(WallBlock.NORTH, WallSide.TALL).setValue(WallBlock.UP, false);
+        BlockState wall = block("stone_brick_wall")
+                .defaultBlockState()
+                .setValue(WallBlock.NORTH, WallSide.TALL)
+                .setValue(WallBlock.UP, false);
         BlockState newWall = shapes().apply(block("cobblestone").defaultBlockState(), wall);
         assertNotNull(newWall);
         assertEquals(block("cobblestone_wall"), newWall.getBlock());
         assertEquals(WallSide.TALL, newWall.getValue(WallBlock.NORTH));
         assertEquals(false, newWall.getValue(WallBlock.UP));
-        BlockState fence = block("oak_fence").defaultBlockState().setValue(FenceBlock.EAST, true).setValue(FenceBlock.SOUTH, true);
+        BlockState fence = block("oak_fence")
+                .defaultBlockState()
+                .setValue(FenceBlock.EAST, true)
+                .setValue(FenceBlock.SOUTH, true);
         BlockState newFence = shapes().apply(block("spruce_planks").defaultBlockState(), fence);
         assertNotNull(newFence);
         assertEquals(block("spruce_fence"), newFence.getBlock());
@@ -164,6 +187,7 @@ class GradientShapesTest {
         GradientShapes shapes = shapes();
         BlockState stair = block("stone_brick_stairs").defaultBlockState().setValue(StairBlock.FACING, Direction.SOUTH);
         assertEquals(stair, shapes.apply(block("stone_bricks").defaultBlockState(), stair));
-        assertNull(shapes.apply(block("sandstone").defaultBlockState(), block("oak_door").defaultBlockState()));
+        assertNull(shapes.apply(
+                block("sandstone").defaultBlockState(), block("oak_door").defaultBlockState()));
     }
 }

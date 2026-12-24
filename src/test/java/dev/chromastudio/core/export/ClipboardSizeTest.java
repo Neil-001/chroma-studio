@@ -37,7 +37,8 @@ class ClipboardSizeTest {
 
     private static Palette big(int entries) {
         Palette p = new Palette("big");
-        for (int i = 0; i < entries; i++) p.entries.add(new PaletteEntry("somemod:block_with_a_long_name_" + i, "facing=north,half=top", 3));
+        for (int i = 0; i < entries; i++)
+            p.entries.add(new PaletteEntry("somemod:block_with_a_long_name_" + i, "facing=north,half=top", 3));
         return p;
     }
 

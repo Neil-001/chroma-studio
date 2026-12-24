@@ -57,8 +57,13 @@ final class IndexBuilder {
     private final Map<String, Sampled> sampled = new HashMap<>();
     private final Map<BlockStateModel, Look> byModel = new IdentityHashMap<>();
 
-    IndexBuilder(BlockStateModelSet models, FluidStateModelSet fluids, BlockColors colours, ResourceManager resources,
-                 Map<String, Textures.Frame> frames, IndexOptions options) {
+    IndexBuilder(
+            BlockStateModelSet models,
+            FluidStateModelSet fluids,
+            BlockColors colours,
+            ResourceManager resources,
+            Map<String, Textures.Frame> frames,
+            IndexOptions options) {
         this.models = models;
         this.fluids = fluids;
         this.colours = colours;
@@ -77,11 +82,21 @@ final class IndexBuilder {
         String id = BuiltInRegistries.BLOCK.getKey(block).toString();
         Map<String, Entry> kept = new LinkedHashMap<>();
         for (BlockState state : states) {
-            if (state != byDefault && state.getOptionalValue(BlockStateProperties.WATERLOGGED).orElse(false)) continue;
-            Look look = liquid ? fluidLook(state) : byModel.computeIfAbsent(models.get(state), model -> modelLook(model, state));
+            if (state != byDefault
+                    && state.getOptionalValue(BlockStateProperties.WATERLOGGED).orElse(false)) continue;
+            Look look = liquid
+                    ? fluidLook(state)
+                    : byModel.computeIfAbsent(models.get(state), model -> modelLook(model, state));
             Entry entry = kept.get(look.key);
             if (entry == null && kept.size() < Math.max(1, options.statesCap())) {
-                entry = new Entry(state, id, properties(state, byDefault), technical, solid(state), look.drawn, layers(state, look.faces));
+                entry = new Entry(
+                        state,
+                        id,
+                        properties(state, byDefault),
+                        technical,
+                        solid(state),
+                        look.drawn,
+                        layers(state, look.faces));
                 kept.put(look.key, entry);
             }
             byState.put(state, entry != null ? entry : kept.values().iterator().next());
@@ -98,14 +113,16 @@ final class IndexBuilder {
     static String properties(BlockState state, BlockState byDefault) {
         List<String> out = new ArrayList<>();
         state.getValues().forEach(v -> {
-            if (!v.value().equals(byDefault.getValue(v.property()))) out.add(v.property().getName() + "=" + v.valueName());
+            if (!v.value().equals(byDefault.getValue(v.property())))
+                out.add(v.property().getName() + "=" + v.valueName());
         });
         return String.join(",", out);
     }
 
     private static boolean solid(BlockState state) {
         try {
-            return !state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+            return !state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)
+                    .isEmpty();
         } catch (RuntimeException _) {
             return true;
         }
@@ -120,10 +137,12 @@ final class IndexBuilder {
             for (BakedQuad q : part.getQuads(null)) add(faces, q);
         }
         boolean drawn = faces.stream().anyMatch(f -> !f.isEmpty());
-        TextureAtlasSprite particle = ChromaStudioClient.platform.particleMaterial(model, state).sprite();
+        TextureAtlasSprite particle =
+                ChromaStudioClient.platform.particleMaterial(model, state).sprite();
         Identifier name = particle.contents().name();
         int tintIndex = -1;
-        for (Map<Tex, Double> face : faces) for (Tex t : face.keySet()) if (t.sprite.equals(name)) tintIndex = Math.max(tintIndex, t.tintIndex);
+        for (Map<Tex, Double> face : faces)
+            for (Tex t : face.keySet()) if (t.sprite.equals(name)) tintIndex = Math.max(tintIndex, t.tintIndex);
         for (Map<Tex, Double> face : faces) if (face.isEmpty()) face.put(new Tex(name, tintIndex), 1.0);
         return new Look(faces, drawn);
     }
@@ -144,14 +163,17 @@ final class IndexBuilder {
         int tintIndex = tintSource(model) == null ? -1 : 0;
         List<Map<Tex, Double>> faces = emptyFaces();
         for (Direction side : DIRECTIONS) {
-            TextureAtlasSprite sprite = (side.getAxis().isVertical() ? model.stillMaterial() : model.flowingMaterial()).sprite();
+            TextureAtlasSprite sprite =
+                    (side.getAxis().isVertical() ? model.stillMaterial() : model.flowingMaterial()).sprite();
             faces.get(side.ordinal()).put(new Tex(sprite.contents().name(), tintIndex), 1.0);
         }
         return new Look(faces, true);
     }
 
     @SuppressWarnings("deprecation")
-    private static BlockTintSource tintSource(FluidModel model) { return model.tintSource(); }
+    private static BlockTintSource tintSource(FluidModel model) {
+        return model.tintSource();
+    }
 
     private static List<Map<Tex, Double>> emptyFaces() {
         List<Map<Tex, Double>> faces = new ArrayList<>();
@@ -165,7 +187,9 @@ final class IndexBuilder {
             List<FaceLayers.Layer> layers = new ArrayList<>();
             faces.get(i).forEach((tex, area) -> {
                 Sampled plain = sampled(tex.sprite);
-                if (plain != null) layers.add(new FaceLayers.Layer(tex.sprite.toString(), plain, tex.tintIndex, tintSource(state, tex.tintIndex), area));
+                if (plain != null)
+                    layers.add(new FaceLayers.Layer(
+                            tex.sprite.toString(), plain, tex.tintIndex, tintSource(state, tex.tintIndex), area));
             });
             if (layers.isEmpty()) layers.add(new FaceLayers.Layer("map colour", mapColour(state), -1, null, 1));
             return new FaceLayers(layers);

@@ -24,13 +24,43 @@ public final class DioramaPip extends PictureInPictureRenderer<DioramaPip.State>
     private static final float FOV = 50;
     private static final float FIT = 0.85f;
 
-    public record State(int x0, int y0, int x1, int y1, float scale, ScreenRectangle scissorArea, ScreenRectangle bounds,
-                        int width, int height, int depth, BlockState[] cells, float yaw, float pitch, boolean perspective) implements PictureInPictureRenderState {}
+    public record State(
+            int x0,
+            int y0,
+            int x1,
+            int y1,
+            float scale,
+            ScreenRectangle scissorArea,
+            ScreenRectangle bounds,
+            int width,
+            int height,
+            int depth,
+            BlockState[] cells,
+            float yaw,
+            float pitch,
+            boolean perspective)
+            implements PictureInPictureRenderState {}
 
-    public static void submit(int x, int y, int w, int h, float scale, int width, int height, int depth, BlockState[] cells, float yaw, float pitch, boolean perspective) {
+    public static void submit(
+            int x,
+            int y,
+            int w,
+            int h,
+            float scale,
+            int width,
+            int height,
+            int depth,
+            BlockState[] cells,
+            float yaw,
+            float pitch,
+            boolean perspective) {
         ScreenRectangle area = new ScreenRectangle(x, y, w, h);
-        Minecraft.getInstance().gameRenderer.gameRenderState().guiRenderState
-                .addPicturesInPictureState(new State(x, y, x + w, y + h, scale, area, area, width, height, depth, cells, yaw, pitch, perspective));
+        Minecraft.getInstance()
+                .gameRenderer
+                .gameRenderState()
+                .guiRenderState
+                .addPicturesInPictureState(new State(
+                        x, y, x + w, y + h, scale, area, area, width, height, depth, cells, yaw, pitch, perspective));
     }
 
     private final BlockModelRenderState model = new BlockModelRenderState();
@@ -38,7 +68,9 @@ public final class DioramaPip extends PictureInPictureRenderer<DioramaPip.State>
     private ProjectionMatrixBuffer perspective;
 
     @Override
-    public Class<State> getRenderStateClass() { return State.class; }
+    public Class<State> getRenderStateClass() {
+        return State.class;
+    }
 
     @Override
     protected void renderToTexture(State state, PoseStack pose, SubmitNodeCollector out) {
@@ -66,7 +98,12 @@ public final class DioramaPip extends PictureInPictureRenderer<DioramaPip.State>
         float halfW = placed.m30(), halfH = placed.m31();
         float distance = halfH / (float) Math.tan(Math.toRadians(FOV / 2)) / FIT;
         Matrix4f lens = new Matrix4f()
-                .setPerspective((float) Math.toRadians(FOV), halfW / halfH, distance * 20, distance / 20, RenderSystem.getDevice().getDeviceInfo().isZZeroToOne())
+                .setPerspective(
+                        (float) Math.toRadians(FOV),
+                        halfW / halfH,
+                        distance * 20,
+                        distance / 20,
+                        RenderSystem.getDevice().getDeviceInfo().isZZeroToOne())
                 .translate(0, 0, -distance)
                 .scale(1, -1, 1)
                 .translate(-halfW, -halfH, 0);
@@ -82,8 +119,12 @@ public final class DioramaPip extends PictureInPictureRenderer<DioramaPip.State>
     }
 
     @Override
-    protected float getTranslateY(int height, int guiScale) { return height / 2f; }
+    protected float getTranslateY(int height, int guiScale) {
+        return height / 2f;
+    }
 
     @Override
-    protected String getTextureLabel() { return "chroma studio diorama"; }
+    protected String getTextureLabel() {
+        return "chroma studio diorama";
+    }
 }

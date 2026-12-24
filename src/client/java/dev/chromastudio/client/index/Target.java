@@ -18,7 +18,9 @@ public final class Target {
         this.texture = texture;
     }
 
-    public static Target of(Color c) { return new Target(c, null); }
+    public static Target of(Color c) {
+        return new Target(c, null);
+    }
 
     public static Target of(Entry e, Face f, TintContext tint) {
         TextureStats stats = e.face(f, tint);
@@ -30,9 +32,15 @@ public final class Target {
         return new Target(stats.mean(Scale.T1), stats);
     }
 
-    public Distribution distribution(Scale s) { return texture == null ? flat : texture.distribution(s); }
+    public Distribution distribution(Scale s) {
+        return texture == null ? flat : texture.distribution(s);
+    }
 
-    public Color colour() { return colour; }
+    public Color colour() {
+        return colour;
+    }
 
-    public boolean flat() { return texture == null; }
+    public boolean flat() {
+        return texture == null;
+    }
 }

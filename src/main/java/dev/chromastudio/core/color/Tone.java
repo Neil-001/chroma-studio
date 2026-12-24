@@ -1,7 +1,9 @@
 package dev.chromastudio.core.color;
 
 public enum Tone {
-    WARM, COOL, NEUTRAL;
+    WARM,
+    COOL,
+    NEUTRAL;
 
     public static final double MIN_CHROMA = 0.03;
 

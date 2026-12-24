@@ -11,7 +11,8 @@ public final class TextureStats {
     private final double spread;
     private final double[] fullAlpha;
 
-    private TextureStats(int[][] pixels, Distribution[] distributions, Color mean, double coverage, double[] fullAlpha) {
+    private TextureStats(
+            int[][] pixels, Distribution[] distributions, Color mean, double coverage, double[] fullAlpha) {
         this.fullAlpha = fullAlpha;
         this.spread = spread(pixels[Scale.T16.ordinal()], fullAlpha);
         this.pixels = pixels;
@@ -24,7 +25,8 @@ public final class TextureStats {
         if (w < 16 || h < 16 || w % 16 != 0 || h % 16 != 0) {
             throw new IllegalArgumentException("Texture sides must be multiples of 16, not " + w + " by " + h);
         }
-        if (argb.length != w * h) throw new IllegalArgumentException("Expected " + w * h + " pixels, not " + argb.length);
+        if (argb.length != w * h)
+            throw new IllegalArgumentException("Expected " + w * h + " pixels, not " + argb.length);
 
         int bw = w / 16, bh = h / 16;
         double[][] grid = new double[256][4];
@@ -53,7 +55,8 @@ public final class TextureStats {
             pixels[s.ordinal()] = packed(grid);
             distributions[s.ordinal()] = Distribution.ofPixels(pixels[s.ordinal()], alpha);
         }
-        return new TextureStats(pixels, distributions, Color.ofRgb(pixels[Scale.T1.ordinal()][0]), grid[0][3], fullAlpha);
+        return new TextureStats(
+                pixels, distributions, Color.ofRgb(pixels[Scale.T1.ordinal()][0]), grid[0][3], fullAlpha);
     }
 
     private static double[][] halved(double[][] grid, int side) {
@@ -100,17 +103,29 @@ public final class TextureStats {
         return Math.sqrt(squares / total);
     }
 
-    public Color mean(Scale s) { return mean; }
+    public Color mean(Scale s) {
+        return mean;
+    }
 
-    public Distribution distribution(Scale s) { return distributions[s.ordinal()]; }
+    public Distribution distribution(Scale s) {
+        return distributions[s.ordinal()];
+    }
 
-    public double coverage() { return coverage; }
+    public double coverage() {
+        return coverage;
+    }
 
-    public double spread() { return spread; }
+    public double spread() {
+        return spread;
+    }
 
-    public Badge badge() { return Badge.of(spread); }
+    public Badge badge() {
+        return Badge.of(spread);
+    }
 
-    public int[] pixels(Scale s) { return pixels[s.ordinal()].clone(); }
+    public int[] pixels(Scale s) {
+        return pixels[s.ordinal()].clone();
+    }
 
     public TextureStats tinted(int rgb) {
         int[][] tintedPixels = new int[SCALES.length][];

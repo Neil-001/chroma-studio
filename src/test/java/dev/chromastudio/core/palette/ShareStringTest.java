@@ -22,35 +22,47 @@ class ShareStringTest {
 
     @Test
     void theSpecExample() {
-        assertRoundTrip("chroma1:stone,andesite*3,oak_log[axis=y]/Name", palette("Name",
-                new PaletteEntry("minecraft:stone", ""),
-                new PaletteEntry("minecraft:andesite", "", 3),
-                new PaletteEntry("minecraft:oak_log", "axis=y")));
+        assertRoundTrip(
+                "chroma1:stone,andesite*3,oak_log[axis=y]/Name",
+                palette(
+                        "Name",
+                        new PaletteEntry("minecraft:stone", ""),
+                        new PaletteEntry("minecraft:andesite", "", 3),
+                        new PaletteEntry("minecraft:oak_log", "axis=y")));
     }
 
     @Test
     void plainEntriesWithNoName() {
-        assertRoundTrip("chroma1:stone,andesite", palette("",
-                new PaletteEntry("minecraft:stone", ""), new PaletteEntry("minecraft:andesite", "")));
+        assertRoundTrip(
+                "chroma1:stone,andesite",
+                palette("", new PaletteEntry("minecraft:stone", ""), new PaletteEntry("minecraft:andesite", "")));
     }
 
     @Test
     void otherNamespacesAreKept() {
-        assertRoundTrip("chroma1:create:andesite_casing*2,stone", palette("",
-                new PaletteEntry("create:andesite_casing", "", 2), new PaletteEntry("minecraft:stone", "")));
+        assertRoundTrip(
+                "chroma1:create:andesite_casing*2,stone",
+                palette(
+                        "",
+                        new PaletteEntry("create:andesite_casing", "", 2),
+                        new PaletteEntry("minecraft:stone", "")));
     }
 
     @Test
     void severalPropertiesAndAWeightTogether() {
-        assertRoundTrip("chroma1:oak_stairs[facing=north,half=top]*4,furnace[lit=true]/Kiln", palette("Kiln",
-                new PaletteEntry("minecraft:oak_stairs", "facing=north,half=top", 4),
-                new PaletteEntry("minecraft:furnace", "lit=true")));
+        assertRoundTrip(
+                "chroma1:oak_stairs[facing=north,half=top]*4,furnace[lit=true]/Kiln",
+                palette(
+                        "Kiln",
+                        new PaletteEntry("minecraft:oak_stairs", "facing=north,half=top", 4),
+                        new PaletteEntry("minecraft:furnace", "lit=true")));
     }
 
     @Test
     void aNameMayHoldAnything() {
-        assertRoundTrip("chroma1:stone/Walls, floors/ceilings * [old]: v2", palette("Walls, floors/ceilings * [old]: v2",
-                new PaletteEntry("minecraft:stone", "")));
+        assertRoundTrip(
+                "chroma1:stone/Walls, floors/ceilings * [old]: v2",
+                palette("Walls, floors/ceilings * [old]: v2", new PaletteEntry("minecraft:stone", "")));
         assertRoundTrip("chroma1:stone//", palette("/", new PaletteEntry("minecraft:stone", "")));
     }
 
@@ -79,11 +91,17 @@ class ShareStringTest {
     void whitespaceAroundIsAccepted() {
         Palette p = ShareString.decode("  \n chroma1:stone, andesite*2/Name \t\n");
         assertEquals("Name", p.name);
-        assertEquals(List.of(new PaletteEntry("minecraft:stone", ""), new PaletteEntry("minecraft:andesite", "", 2)), p.entries);
+        assertEquals(
+                List.of(new PaletteEntry("minecraft:stone", ""), new PaletteEntry("minecraft:andesite", "", 2)),
+                p.entries);
     }
 
     private static void assertRefused(String s, UnreadablePalette.Reason reason) {
-        assertEquals(reason, assertThrows(UnreadablePalette.class, () -> ShareString.decode(s)).reason(), s);
+        assertEquals(
+                reason,
+                assertThrows(UnreadablePalette.class, () -> ShareString.decode(s))
+                        .reason(),
+                s);
     }
 
     @Test

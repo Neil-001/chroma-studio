@@ -22,14 +22,17 @@ public final class ChromaCommand {
     public static <S> LiteralArgumentBuilder<S> build() {
         LiteralArgumentBuilder<S> root = LiteralArgumentBuilder.literal("chroma");
         for (Subcommand sub : SUBCOMMANDS) sub.attach(root);
-        return root.then(RequiredArgumentBuilder.<S, Object>argument("target", new TargetArgument()).executes(ctx -> {
-            ChromaScreen.pendingTarget = ctx.getArgument("target", Object.class);
-            ChromaStudioClient.openWindowSoon("match");
-            return 1;
-        }));
+        return root.then(RequiredArgumentBuilder.<S, Object>argument("target", new TargetArgument())
+                .executes(ctx -> {
+                    ChromaScreen.pendingTarget = ctx.getArgument("target", Object.class);
+                    ChromaStudioClient.openWindowSoon("match");
+                    return 1;
+                }));
     }
 
-    public static void say(Component message) { Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(message); }
+    public static void say(Component message) {
+        Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(message);
+    }
 
     static Object parse(String text, Predicate<String> blockExists) {
         String s = text.trim().toLowerCase(Locale.ROOT);

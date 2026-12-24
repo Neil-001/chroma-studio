@@ -12,12 +12,12 @@ final class SettingsFilter {
 
     static boolean matches(String search, String text) {
         String in = text.toLowerCase(Locale.ROOT);
-        for (String word : search.toLowerCase(Locale.ROOT).trim().split("\\s+"))
-            if (!in.contains(word)) return false;
+        for (String word : search.toLowerCase(Locale.ROOT).trim().split("\\s+")) if (!in.contains(word)) return false;
         return true;
     }
 
-    static Map<String, List<String>> filter(Map<String, List<String>> groups, String search, Function<String, String> text) {
+    static Map<String, List<String>> filter(
+            Map<String, List<String>> groups, String search, Function<String, String> text) {
         Map<String, List<String>> shown = new LinkedHashMap<>();
         for (var group : groups.entrySet()) {
             List<String> rows = new ArrayList<>();
