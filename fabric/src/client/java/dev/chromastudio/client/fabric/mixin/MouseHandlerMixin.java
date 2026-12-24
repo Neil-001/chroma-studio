@@ -9,6 +9,13 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(MouseHandler.class)
 abstract class MouseHandlerMixin {
-    @ModifyExpressionValue(method = "onScroll", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/ScrollWheelHandler;onMouseScroll(DD)Lorg/joml/Vector2i;"))
-    Vector2i chromastudio$takeForShades(Vector2i wheel) { return ShadeScroll.scrolled(wheel.y == 0 ? -wheel.x : wheel.y) ? new Vector2i() : wheel; }
+    @ModifyExpressionValue(
+            method = "onScroll",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lnet/minecraft/client/ScrollWheelHandler;onMouseScroll(DD)Lorg/joml/Vector2i;"))
+    Vector2i chromastudio$takeForShades(Vector2i wheel) {
+        return ShadeScroll.scrolled(wheel.y == 0 ? -wheel.x : wheel.y) ? new Vector2i() : wheel;
+    }
 }

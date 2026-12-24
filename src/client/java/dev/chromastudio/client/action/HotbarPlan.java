@@ -9,7 +9,8 @@ public record HotbarPlan(int slotted, List<Integer> boxes, int boxesSlotted) {
 
     public static HotbarPlan of(OverflowMode mode, int rest, int free) {
         if (rest <= 0) return new HotbarPlan(0, List.of(), 0);
-        if (mode == OverflowMode.NEVER || mode == OverflowMode.WHEN_FULL && rest <= free) return new HotbarPlan(Math.min(rest, free), List.of(), 0);
+        if (mode == OverflowMode.NEVER || mode == OverflowMode.WHEN_FULL && rest <= free)
+            return new HotbarPlan(Math.min(rest, free), List.of(), 0);
         int count = 1;
         if (mode == OverflowMode.ALWAYS) count = (rest + BOX - 1) / BOX;
         else while (Math.max(0, free - count) + count * BOX < rest) count++;
@@ -27,7 +28,11 @@ public record HotbarPlan(int slotted, List<Integer> boxes, int boxesSlotted) {
         return List.copyOf(spots);
     }
 
-    public static int axiomHotbars(int rest) { return (Math.max(0, rest) + 8) / 9; }
+    public static int axiomHotbars(int rest) {
+        return (Math.max(0, rest) + 8) / 9;
+    }
 
-    public int boxed() { return boxes.stream().mapToInt(Integer::intValue).sum(); }
+    public int boxed() {
+        return boxes.stream().mapToInt(Integer::intValue).sum();
+    }
 }

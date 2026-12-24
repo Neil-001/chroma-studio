@@ -25,9 +25,13 @@ abstract class PanelTab extends Tab {
     private int noteColour;
     private long noteUntil;
 
-    protected PanelTab(String id) { super(id); }
+    protected PanelTab(String id) {
+        super(id);
+    }
 
-    static Font font() { return Minecraft.getInstance().font; }
+    static Font font() {
+        return Minecraft.getInstance().font;
+    }
 
     static String fit(String text, int width) {
         Font font = font();
@@ -64,7 +68,9 @@ abstract class PanelTab extends Tab {
         rebuild();
     }
 
-    protected final boolean dialogOpen() { return dialog != null; }
+    protected final boolean dialogOpen() {
+        return dialog != null;
+    }
 
     final void say(Component text, int colour) {
         note = text;
@@ -72,11 +78,17 @@ abstract class PanelTab extends Tab {
         noteUntil = Util.getMillis() + 5000;
     }
 
-    final void say(Component text) { say(text, TEXT); }
+    final void say(Component text) {
+        say(text, TEXT);
+    }
 
-    protected final Component note() { return note != null && Util.getMillis() < noteUntil ? note : null; }
+    protected final Component note() {
+        return note != null && Util.getMillis() < noteUntil ? note : null;
+    }
 
-    protected final int noteColour() { return noteColour; }
+    protected final int noteColour() {
+        return noteColour;
+    }
 
     @Override
     public final void render(GuiGraphics g, Bounds b, int mouseX, int mouseY, float delta) {
@@ -92,13 +104,33 @@ abstract class PanelTab extends Tab {
 
     protected void drawOver(GuiGraphics g, Bounds b, int mouseX, int mouseY, float delta) {}
 
-    protected boolean clicked(MouseButtonEvent e, boolean doubled) { return false; }
-    protected boolean released(MouseButtonEvent e) { return false; }
-    protected boolean dragged(MouseButtonEvent e, double dx, double dy) { return false; }
-    protected boolean scrolled(double x, double y, double h, double v) { return false; }
-    protected boolean pressed(KeyEvent e) { return false; }
-    protected boolean typed(CharacterEvent e) { return false; }
-    protected boolean typingElsewhere() { return false; }
+    protected boolean clicked(MouseButtonEvent e, boolean doubled) {
+        return false;
+    }
+
+    protected boolean released(MouseButtonEvent e) {
+        return false;
+    }
+
+    protected boolean dragged(MouseButtonEvent e, double dx, double dy) {
+        return false;
+    }
+
+    protected boolean scrolled(double x, double y, double h, double v) {
+        return false;
+    }
+
+    protected boolean pressed(KeyEvent e) {
+        return false;
+    }
+
+    protected boolean typed(CharacterEvent e) {
+        return false;
+    }
+
+    protected boolean typingElsewhere() {
+        return false;
+    }
 
     @Override
     public final boolean mouseClicked(MouseButtonEvent e, boolean doubled) {
@@ -144,7 +176,9 @@ abstract class PanelTab extends Tab {
         return true;
     }
 
-    protected boolean dismissPanel() { return false; }
+    protected boolean dismissPanel() {
+        return false;
+    }
 
     @Override
     public final boolean charTyped(CharacterEvent e) {
@@ -153,7 +187,9 @@ abstract class PanelTab extends Tab {
     }
 
     @Override
-    public final boolean typing() { return dialog != null ? dialog.widgets.typing() : widgets.typing() || typingElsewhere(); }
+    public final boolean typing() {
+        return dialog != null ? dialog.widgets.typing() : widgets.typing() || typingElsewhere();
+    }
 
     @Override
     public void tick() {

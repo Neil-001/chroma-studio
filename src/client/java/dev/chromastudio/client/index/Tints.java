@@ -45,8 +45,11 @@ public final class Tints {
 
     static TintContext biome(ResourceKey<Biome> key) {
         return (source, state) -> {
-            Optional<Holder.Reference<Biome>> biome = registries().lookupOrThrow(Registries.BIOME).get(key);
-            return biome.isEmpty() ? TintContext.NO_TINT : colour(source, state, new OneBiome(biome.get().value()), SPOT);
+            Optional<Holder.Reference<Biome>> biome =
+                    registries().lookupOrThrow(Registries.BIOME).get(key);
+            return biome.isEmpty()
+                    ? TintContext.NO_TINT
+                    : colour(source, state, new OneBiome(biome.get().value()), SPOT);
         };
     }
 
@@ -89,13 +92,44 @@ public final class Tints {
     }
 
     private record OneBiome(Biome biome) implements BlockAndTintGetter {
-        @Override public int getBlockTint(BlockPos pos, ColorResolver resolver) { return resolver.getColor(biome, pos.getX(), pos.getZ()); }
-        @Override public float getShade(Direction direction, boolean shaded) { return EmptyBlockAndTintGetter.INSTANCE.getShade(direction, shaded); }
-        @Override public LevelLightEngine getLightEngine() { return EmptyBlockAndTintGetter.INSTANCE.getLightEngine(); }
-        @Override public BlockEntity getBlockEntity(BlockPos pos) { return EmptyBlockAndTintGetter.INSTANCE.getBlockEntity(pos); }
-        @Override public BlockState getBlockState(BlockPos pos) { return EmptyBlockAndTintGetter.INSTANCE.getBlockState(pos); }
-        @Override public FluidState getFluidState(BlockPos pos) { return EmptyBlockAndTintGetter.INSTANCE.getFluidState(pos); }
-        @Override public int getHeight() { return EmptyBlockAndTintGetter.INSTANCE.getHeight(); }
-        @Override public int getMinY() { return EmptyBlockAndTintGetter.INSTANCE.getMinY(); }
+        @Override
+        public int getBlockTint(BlockPos pos, ColorResolver resolver) {
+            return resolver.getColor(biome, pos.getX(), pos.getZ());
+        }
+
+        @Override
+        public float getShade(Direction direction, boolean shaded) {
+            return EmptyBlockAndTintGetter.INSTANCE.getShade(direction, shaded);
+        }
+
+        @Override
+        public LevelLightEngine getLightEngine() {
+            return EmptyBlockAndTintGetter.INSTANCE.getLightEngine();
+        }
+
+        @Override
+        public BlockEntity getBlockEntity(BlockPos pos) {
+            return EmptyBlockAndTintGetter.INSTANCE.getBlockEntity(pos);
+        }
+
+        @Override
+        public BlockState getBlockState(BlockPos pos) {
+            return EmptyBlockAndTintGetter.INSTANCE.getBlockState(pos);
+        }
+
+        @Override
+        public FluidState getFluidState(BlockPos pos) {
+            return EmptyBlockAndTintGetter.INSTANCE.getFluidState(pos);
+        }
+
+        @Override
+        public int getHeight() {
+            return EmptyBlockAndTintGetter.INSTANCE.getHeight();
+        }
+
+        @Override
+        public int getMinY() {
+            return EmptyBlockAndTintGetter.INSTANCE.getMinY();
+        }
     }
 }

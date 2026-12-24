@@ -9,7 +9,8 @@ import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.Test;
 
 class CommandRepliesTest {
-    private static final String REPLACED = "commands.item.entity.set.success.single", GAVE = "commands.give.success.single";
+    private static final String REPLACED = "commands.item.entity.set.success.single",
+            GAVE = "commands.give.success.single";
 
     @Test
     void oneReplyIsHiddenForEachCommandSent() {
@@ -27,7 +28,8 @@ class CommandRepliesTest {
 
     @Test
     void theGameStillHasEveryReply() {
-        for (String key : CommandReplies.SUCCESS) assertTrue(Language.getInstance().has(key), key);
+        for (String key : CommandReplies.SUCCESS)
+            assertTrue(Language.getInstance().has(key), key);
     }
 
     @Test
@@ -45,6 +47,8 @@ class CommandRepliesTest {
     void onlyAPlainSystemLineInChatIsAReply() {
         assertFalse(HotbarFill.hidesFeedback(Component.translatable(REPLACED), false), "nothing was sent");
         assertFalse(HotbarFill.hidesFeedback(Component.literal("Replaced a slot"), false));
-        assertFalse(HotbarFill.hidesFeedback(Component.translatable(REPLACED), true), "a line above the hotbar is never a command's reply");
+        assertFalse(
+                HotbarFill.hidesFeedback(Component.translatable(REPLACED), true),
+                "a line above the hotbar is never a command's reply");
     }
 }

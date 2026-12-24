@@ -37,9 +37,13 @@ public final class QueuedChanges<S> {
     private final Map<Long, Change<S>> changes = new LinkedHashMap<>();
     private final Map<Long, S> left = new LinkedHashMap<>();
 
-    public QueuedChanges(Origin origin) { this.origin = Objects.requireNonNull(origin); }
+    public QueuedChanges(Origin origin) {
+        this.origin = Objects.requireNonNull(origin);
+    }
 
-    public Origin origin() { return origin; }
+    public Origin origin() {
+        return origin;
+    }
 
     public void add(int x, int y, int z, S was, S next) {
         long p = BuildSearch.pack(x, y, z);
@@ -52,15 +56,24 @@ public final class QueuedChanges<S> {
         if (!changes.containsKey(p)) left.putIfAbsent(p, was);
     }
 
-    public boolean isEmpty() { return changes.isEmpty(); }
+    public boolean isEmpty() {
+        return changes.isEmpty();
+    }
 
-    public int size() { return changes.size(); }
+    public int size() {
+        return changes.size();
+    }
 
-    public Iterable<Change<S>> changes() { return Collections.unmodifiableCollection(changes.values()); }
+    public Iterable<Change<S>> changes() {
+        return Collections.unmodifiableCollection(changes.values());
+    }
 
-    public boolean sameAs(QueuedChanges<S> other) { return changes.equals(other.changes) && left.equals(other.left); }
+    public boolean sameAs(QueuedChanges<S> other) {
+        return changes.equals(other.changes) && left.equals(other.left);
+    }
 
-    public Refusal check(Supplier<Origin> now, BooleanSupplier editorOn, Supplier<? extends Mask> masks, Plan<S> again) {
+    public Refusal check(
+            Supplier<Origin> now, BooleanSupplier editorOn, Supplier<? extends Mask> masks, Plan<S> again) {
         if (changes.isEmpty()) return Refusal.EMPTY;
         Refusal where = where(now.get(), editorOn.getAsBoolean());
         if (where != Refusal.NONE) return where;

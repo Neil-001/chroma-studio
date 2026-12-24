@@ -18,9 +18,13 @@ final class ReedSolomon {
         }
     }
 
-    private static int times(int a, int b) { return a == 0 || b == 0 ? 0 : POWER[LOG[a] + LOG[b]]; }
+    private static int times(int a, int b) {
+        return a == 0 || b == 0 ? 0 : POWER[LOG[a] + LOG[b]];
+    }
 
-    private static int over(int a, int b) { return a == 0 ? 0 : POWER[LOG[a] + LONGEST - LOG[b]]; }
+    private static int over(int a, int b) {
+        return a == 0 ? 0 : POWER[LOG[a] + LONGEST - LOG[b]];
+    }
 
     static byte[] parity(byte[] data, int count) {
         int[] generator = {1};
@@ -72,7 +76,8 @@ final class ReedSolomon {
         if (2 * errors > parity) return false;
 
         int[] evaluator = new int[parity];
-        for (int i = 0; i < parity; i++) for (int j = 0; j <= i && j < locator.length; j++) evaluator[i] ^= times(locator[j], syndromes[i - j]);
+        for (int i = 0; i < parity; i++)
+            for (int j = 0; j <= i && j < locator.length; j++) evaluator[i] ^= times(locator[j], syndromes[i - j]);
         int found = 0;
         for (int at = 0; at < n; at++) {
             int inverse = (LONGEST - (n - 1 - at)) % LONGEST;

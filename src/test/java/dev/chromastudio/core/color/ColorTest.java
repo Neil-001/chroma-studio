@@ -34,12 +34,26 @@ class ColorTest {
 
     @Test
     void oklabOfGreys() {
-        assertOklab(Math.cbrt(Math.pow((99 / 255.0 + 0.055) / 1.055, 2.4)), 0, 0, Color.ofRgb(0x636363).oklab(), 1e-4);
+        assertOklab(
+                Math.cbrt(Math.pow((99 / 255.0 + 0.055) / 1.055, 2.4)),
+                0,
+                0,
+                Color.ofRgb(0x636363).oklab(),
+                1e-4);
         assertEquals(0.5, Color.ofRgb(0x636363).oklab().l(), 0.002);
-        assertOklab(Math.cbrt(Math.pow((188 / 255.0 + 0.055) / 1.055, 2.4)), 0, 0, Color.ofRgb(0xBCBCBC).oklab(), 1e-4);
+        assertOklab(
+                Math.cbrt(Math.pow((188 / 255.0 + 0.055) / 1.055, 2.4)),
+                0,
+                0,
+                Color.ofRgb(0xBCBCBC).oklab(),
+                1e-4);
         assertEquals(0.795, Color.ofRgb(0xBCBCBC).oklab().l(), 0.002);
-        assertOklab(Math.cbrt(55 / 255.0 / 12.92 > 0.0031308 ? Math.pow((55 / 255.0 + 0.055) / 1.055, 2.4) : 0), 0, 0,
-                Color.ofRgb(0x373737).oklab(), 1e-4);
+        assertOklab(
+                Math.cbrt(55 / 255.0 / 12.92 > 0.0031308 ? Math.pow((55 / 255.0 + 0.055) / 1.055, 2.4) : 0),
+                0,
+                0,
+                Color.ofRgb(0x373737).oklab(),
+                1e-4);
     }
 
     @Test
@@ -72,7 +86,9 @@ class ColorTest {
         assertEquals(0, Color.ofRgb(0x808080).oklch().h());
         assertEquals(350, new Oklch(0.5, 0.1, -10).h(), 1e-9);
         assertEquals(10, new Oklch(0.5, 0.1, 370).h(), 1e-9);
-        assertEquals(new Oklch(0.5, 0.1, 40), new Oklch(0.2, 0.3, 80).withL(0.5).withC(0.1).withHue(40));
+        assertEquals(
+                new Oklch(0.5, 0.1, 40),
+                new Oklch(0.2, 0.3, 80).withL(0.5).withC(0.1).withHue(40));
     }
 
     @Test
@@ -131,8 +147,10 @@ class ColorTest {
     void hsvAndHslByHand() {
         assertArrayEquals(new float[] {30.12f, 1f, 1f}, Color.ofRgb(0xFF8000).hsv(), 0.01f);
         assertArrayEquals(new float[] {30.12f, 1f, 0.5f}, Color.ofRgb(0xFF8000).hsl(), 0.01f);
-        assertArrayEquals(new float[] {180f, 0.5f, 0.502f}, Color.ofRgb(0x408080).hsv(), 0.001f);
-        assertArrayEquals(new float[] {180f, 0.3333f, 0.3765f}, Color.ofRgb(0x408080).hsl(), 0.001f);
+        assertArrayEquals(
+                new float[] {180f, 0.5f, 0.502f}, Color.ofRgb(0x408080).hsv(), 0.001f);
+        assertArrayEquals(
+                new float[] {180f, 0.3333f, 0.3765f}, Color.ofRgb(0x408080).hsl(), 0.001f);
         assertArrayEquals(new float[] {0f, 0f, 0.502f}, Color.ofRgb(0x808080).hsv(), 0.001f);
         assertArrayEquals(new float[] {300f, 1f, 1f}, Color.ofRgb(0xFF00FF).hsv(), 0.001f);
 
@@ -181,6 +199,7 @@ class ColorTest {
 
     @Test
     void facesFollowTheGamesDirectionOrder() {
-        assertArrayEquals(new Face[] {Face.DOWN, Face.UP, Face.NORTH, Face.SOUTH, Face.WEST, Face.EAST, Face.ANY}, Face.values());
+        assertArrayEquals(
+                new Face[] {Face.DOWN, Face.UP, Face.NORTH, Face.SOUTH, Face.WEST, Face.EAST, Face.ANY}, Face.values());
     }
 }

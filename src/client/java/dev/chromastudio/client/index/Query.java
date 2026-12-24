@@ -12,9 +12,13 @@ import java.util.Set;
 
 public final class Query {
     public enum Tri {
-        ANY, ONLY, EXCLUDE;
+        ANY,
+        ONLY,
+        EXCLUDE;
 
-        boolean allows(boolean value) { return this == ANY || (this == ONLY) == value; }
+        boolean allows(boolean value) {
+            return this == ANY || (this == ONLY) == value;
+        }
     }
 
     public Face face = Face.ANY;
@@ -38,24 +42,49 @@ public final class Query {
     public final Set<Quirk> quirksExcluded = EnumSet.noneOf(Quirk.class);
     public final Set<Badge> badges = EnumSet.noneOf(Badge.class);
 
-    public Query face(Face f) { face = f; return this; }
+    public Query face(Face f) {
+        face = f;
+        return this;
+    }
 
-    public Query scale(Scale s) { scale = s; return this; }
+    public Query scale(Scale s) {
+        scale = s;
+        return this;
+    }
 
-    public Query metric(Metric m) { metric = m; return this; }
+    public Query metric(Metric m) {
+        metric = m;
+        return this;
+    }
 
-    public Query shading(boolean on) { shading = on; return this; }
+    public Query shading(boolean on) {
+        shading = on;
+        return this;
+    }
 
-    public Query tint(TintContext t) { tint = t; return this; }
+    public Query tint(TintContext t) {
+        tint = t;
+        return this;
+    }
 
-    public Query limit(int n) { limit = n; return this; }
+    public Query limit(int n) {
+        limit = n;
+        return this;
+    }
 
-    boolean scores(Face f) { return face == Face.ANY ? faces.isEmpty() || faces.contains(f) : face == f; }
+    boolean scores(Face f) {
+        return face == Face.ANY ? faces.isEmpty() || faces.contains(f) : face == f;
+    }
 
     boolean keeps(Entry e) {
         if (!kinds.isEmpty() && !kinds.contains(e.kind())) return false;
-        if (fullCube && !e.fullCube() || solid && !e.solid() || opaque && !e.opaque() || sameTexture && !e.sameTextureAllRound()) return false;
-        if (!tinted.allows(e.tinted()) || !creativeOnly.allows(e.creativeOnly()) || !lightSource.allows(e.lightSource())) return false;
+        if (fullCube && !e.fullCube()
+                || solid && !e.solid()
+                || opaque && !e.opaque()
+                || sameTexture && !e.sameTextureAllRound()) return false;
+        if (!tinted.allows(e.tinted())
+                || !creativeOnly.allows(e.creativeOnly())
+                || !lightSource.allows(e.lightSource())) return false;
         if (!technical && e.technical()) return false;
         if (!blockEntityRendered && e.blockEntityRendered()) return false;
         if (!quirksExcluded.isEmpty() && !Collections.disjoint(quirksExcluded, e.quirks())) return false;
@@ -66,7 +95,11 @@ public final class Query {
 
     boolean keeps(Sampled face) {
         if (!badges.isEmpty() && !badges.contains(face.stats.badge())) return false;
-        if (tone == null && lightnessMin <= 0 && lightnessMax >= 1 && chromaMin <= 0 && chromaMax == Double.POSITIVE_INFINITY) return true;
+        if (tone == null
+                && lightnessMin <= 0
+                && lightnessMax >= 1
+                && chromaMin <= 0
+                && chromaMax == Double.POSITIVE_INFINITY) return true;
         var lch = face.stats.mean(scale).oklch();
         if (tone != null && Tone.of(lch) != tone) return false;
         return lch.l() >= lightnessMin && lch.l() <= lightnessMax && lch.c() >= chromaMin && lch.c() <= chromaMax;

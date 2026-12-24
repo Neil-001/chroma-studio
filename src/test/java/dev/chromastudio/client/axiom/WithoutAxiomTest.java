@@ -37,11 +37,21 @@ class WithoutAxiomTest {
     @BeforeAll
     static void loadGame() {
         TestIndex.loadGame();
-        TestIndex.index(Map.of("stone", "block/stone", "oak_planks", "block/oak_planks", "oak_stairs", "block/oak_planks", "lantern", "block/lantern"));
+        TestIndex.index(Map.of(
+                "stone",
+                "block/stone",
+                "oak_planks",
+                "block/oak_planks",
+                "oak_stairs",
+                "block/oak_planks",
+                "lantern",
+                "block/lantern"));
     }
 
     private static final class NoAxiom extends ClassLoader {
-        NoAxiom() { super(WithoutAxiomTest.class.getClassLoader()); }
+        NoAxiom() {
+            super(WithoutAxiomTest.class.getClassLoader());
+        }
 
         @Override
         protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
@@ -71,7 +81,8 @@ class WithoutAxiomTest {
         try {
             return m.invoke(null, args);
         } catch (InvocationTargetException e) {
-            if (e.getCause() instanceof Exception refused && refused.getClass().getSimpleName().equals("Refused")) return refused;
+            if (e.getCause() instanceof Exception refused
+                    && refused.getClass().getSimpleName().equals("Refused")) return refused;
             throw e;
         }
     }
@@ -86,44 +97,82 @@ class WithoutAxiomTest {
 
     @Test
     void theAxiomClassesAreHidden() {
-        assertThrows(ClassNotFoundException.class, () -> Class.forName("com.moulberry.axiomclientapi.CustomTool", false, new NoAxiom()));
+        assertThrows(
+                ClassNotFoundException.class,
+                () -> Class.forName("com.moulberry.axiomclientapi.CustomTool", false, new NoAxiom()));
         assertThrows(NoClassDefFoundError.class, () -> Class.forName(PACKAGE + "GradientTool", true, new NoAxiom()));
     }
 
     @Test
     void everyScriptIsMadeWithoutAxiomsClasses() throws Exception {
-        Object gradient = call("gradient", new Class<?>[] {String.class, List.class, AxiomScript.Axis.class, BlockPos.class},
-                "Test", palette("stone", "oak_planks").entries, AxiomScript.Axis.Y, BlockPos.ZERO);
+        Object gradient = call(
+                "gradient",
+                new Class<?>[] {String.class, List.class, AxiomScript.Axis.class, BlockPos.class},
+                "Test",
+                palette("stone", "oak_planks").entries,
+                AxiomScript.Axis.Y,
+                BlockPos.ZERO);
         assertEquals("Script", gradient.getClass().getSimpleName(), String.valueOf(gradient));
         Object scatter = call("scatter", new Class<?>[] {Palette.class}, palette("stone", "oak_planks"));
         assertEquals("Script", scatter.getClass().getSimpleName(), String.valueOf(scatter));
-        Object recolour = call("recolour", new Class<?>[] {Palette.class, Palette.class, Recolour.Mode.class}, palette("oak_planks"), null, Recolour.Mode.SHADING);
-        assertFalse(recolour instanceof Throwable t && !t.getClass().getSimpleName().equals("Refused"), String.valueOf(recolour));
+        Object recolour = call(
+                "recolour",
+                new Class<?>[] {Palette.class, Palette.class, Recolour.Mode.class},
+                palette("oak_planks"),
+                null,
+                Recolour.Mode.SHADING);
+        assertFalse(
+                recolour instanceof Throwable t && !t.getClass().getSimpleName().equals("Refused"),
+                String.valueOf(recolour));
     }
 
     private record Platform(boolean isFabric, boolean axiom) implements ClientPlatform {
-        @Override public Path configDir() { return Path.of("build", "without-axiom"); }
-        @Override public Path gameDir() { return configDir(); }
-        @Override public boolean isModLoaded(String id) { return axiom && id.equals("axiom"); }
-        @Override public void modelParts(BlockStateModel model, BlockState state, RandomSource random, List<BlockModelPart> out) { }
-        @Override public TextureAtlasSprite particleIcon(BlockStateModel model, BlockState state) { return null; }
-        @Override public void submitPicture(GuiGraphics g, PictureInPictureRenderState state) { }
-        @Override public void sendChatCommand(String command) { }
+        @Override
+        public Path configDir() {
+            return Path.of("build", "without-axiom");
+        }
+
+        @Override
+        public Path gameDir() {
+            return configDir();
+        }
+
+        @Override
+        public boolean isModLoaded(String id) {
+            return axiom && id.equals("axiom");
+        }
+
+        @Override
+        public void modelParts(
+                BlockStateModel model, BlockState state, RandomSource random, List<BlockModelPart> out) {}
+
+        @Override
+        public TextureAtlasSprite particleIcon(BlockStateModel model, BlockState state) {
+            return null;
+        }
+
+        @Override
+        public void submitPicture(GuiGraphics g, PictureInPictureRenderState state) {}
+
+        @Override
+        public void sendChatCommand(String command) {}
     }
 
     @Test
     void theFeaturesShowOnlyWithAxiomOnFabric() {
         ClientPlatform was = ChromaStudioClient.platform;
         try {
-            for (boolean fabric : List.of(true, false)) for (boolean axiom : List.of(true, false)) {
-                ChromaStudioClient.platform = new Platform(fabric, axiom);
-                assertEquals(fabric && axiom, AxiomBridge.isPresent(), "Fabric " + fabric + ", Axiom " + axiom);
-            }
+            for (boolean fabric : List.of(true, false))
+                for (boolean axiom : List.of(true, false)) {
+                    ChromaStudioClient.platform = new Platform(fabric, axiom);
+                    assertEquals(fabric && axiom, AxiomBridge.isPresent(), "Fabric " + fabric + ", Axiom " + axiom);
+                }
             for (boolean fabric : List.of(true, false)) {
                 ChromaStudioClient.platform = new Platform(fabric, !fabric);
                 int before = ChromaCommand.SUBCOMMANDS.size();
                 AxiomBridge.register();
-                assertEquals(before, ChromaCommand.SUBCOMMANDS.size(), "/chroma axiom registered with Fabric " + fabric);
+                assertEquals(
+                        before, ChromaCommand.SUBCOMMANDS.size(), "/chroma axiom registered with Fabric " + fabric);
             }
         } finally {
             ChromaStudioClient.platform = was;

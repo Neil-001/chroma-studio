@@ -42,8 +42,16 @@ import org.jspecify.annotations.Nullable;
 final class RecolourPlan {
     record Change(PaletteEntry to, BlockState state, List<String> copied) {}
 
-    private static final Set<Kind> SHAPED = Set.of(Kind.FULL, Kind.GLASS, Kind.SLAB, Kind.STAIRS, Kind.WALL, Kind.FENCE,
-            Kind.FENCE_GATE, Kind.TRAPDOOR, Kind.DOOR);
+    private static final Set<Kind> SHAPED = Set.of(
+            Kind.FULL,
+            Kind.GLASS,
+            Kind.SLAB,
+            Kind.STAIRS,
+            Kind.WALL,
+            Kind.FENCE,
+            Kind.FENCE_GATE,
+            Kind.TRAPDOOR,
+            Kind.DOOR);
     private static final Set<Kind> OWN_KIND = Set.of(Kind.PANE, Kind.CARPET, Kind.LIGHT);
 
     private final Map<Block, Change> changes;
@@ -60,7 +68,8 @@ final class RecolourPlan {
         return of(to, from, mode, PaletteBlocks.queryFace(), PaletteBlocks.tint());
     }
 
-    static RecolourPlan of(Palette to, @Nullable Palette from, Recolour.Mode mode, Face face, TintContext tint) throws Refused {
+    static RecolourPlan of(Palette to, @Nullable Palette from, Recolour.Mode mode, Face face, TintContext tint)
+            throws Refused {
         BlockIndex index = BlockIndex.get();
         if (!index.ready()) throw new Refused(Component.translatable("palettes.chromastudio.index_building"));
 
@@ -78,29 +87,41 @@ final class RecolourPlan {
                 boolean listed = base == e;
                 anyFull |= listed;
                 Target t = targets.computeIfAbsent(Kind.FULL, ignored -> new LinkedHashMap<>())
-                        .computeIfAbsent(listed ? state : base.state(), s -> new Target(s, listed ? pe : PaletteBlocks.of(base)));
+                        .computeIfAbsent(
+                                listed ? state : base.state(),
+                                s -> new Target(s, listed ? pe : PaletteBlocks.of(base)));
                 t.listed |= listed;
                 t.weight += pe.weight();
                 if (!listed) t.shapes.putIfAbsent(e.kind(), pe);
             } else if (takesPart(e)) {
-                targets.computeIfAbsent(e.kind(), ignored -> new LinkedHashMap<>()).computeIfAbsent(state, s -> new Target(s, pe)).weight += pe.weight();
+                targets.computeIfAbsent(e.kind(), ignored -> new LinkedHashMap<>())
+                                .computeIfAbsent(state, s -> new Target(s, pe))
+                                .weight +=
+                        pe.weight();
             }
         }
         if (!any) throw new Refused(Component.translatable("axiom.chromastudio.no_blocks"));
         if (anyFull) for (Target t : targets.getOrDefault(Kind.FULL, Map.of()).values()) t.onlyShapes = !t.listed;
 
         Map<Kind, List<Source>> sources = new EnumMap<>(Kind.class);
-        for (Source s : sources(index, from, mode, face, tint)) sources.computeIfAbsent(group(s.entry.kind()), ignored -> new ArrayList<>()).add(s);
+        for (Source s : sources(index, from, mode, face, tint))
+            sources.computeIfAbsent(group(s.entry.kind()), ignored -> new ArrayList<>())
+                    .add(s);
 
         Map<Block, Change> changes = new IdentityHashMap<>();
         Set<Block> kept = Collections.newSetFromMap(new IdentityHashMap<>());
         int unshaped = 0;
         for (Map.Entry<Kind, List<Source>> g : sources.entrySet()) {
-            List<Target> group = new ArrayList<>(targets.getOrDefault(g.getKey(), Map.of()).values());
+            List<Target> group =
+                    new ArrayList<>(targets.getOrDefault(g.getKey(), Map.of()).values());
             List<Recolour.Look> looks = new ArrayList<>();
             for (Target t : group) {
                 Recolour.Look look = look(index, t.state, face, tint, t.weight);
-                looks.add(look == null ? null : new Recolour.Look(look.colour(), look.seeThrough(), look.weight(), null, id(t.state.getBlock())));
+                looks.add(
+                        look == null
+                                ? null
+                                : new Recolour.Look(
+                                        look.colour(), look.seeThrough(), look.weight(), null, id(t.state.getBlock())));
             }
             for (int j = group.size() - 1; j >= 0; j--) {
                 if (looks.get(j) != null) continue;
@@ -111,7 +132,8 @@ final class RecolourPlan {
                 unshaped += g.getValue().size();
                 continue;
             }
-            Recolour recolour = new Recolour(looks, g.getValue().stream().map(Source::look).toList(), mode);
+            Recolour recolour =
+                    new Recolour(looks, g.getValue().stream().map(Source::look).toList(), mode);
             final boolean solidElsewhere = anySolid;
             Map<Kind, List<@Nullable PaletteEntry>> shapes = new EnumMap<>(Kind.class);
             for (Source source : g.getValue()) {
@@ -121,7 +143,10 @@ final class RecolourPlan {
                     return out;
                 });
                 boolean solid = !source.look.seeThrough();
-                int picked = recolour.pick(source.look, j -> shaped.get(j) != null && !(solid && solidElsewhere && looks.get(j).seeThrough()));
+                int picked = recolour.pick(
+                        source.look,
+                        j -> shaped.get(j) != null
+                                && !(solid && solidElsewhere && looks.get(j).seeThrough()));
                 if (picked < 0) {
                     unshaped++;
                     continue;
@@ -132,7 +157,9 @@ final class RecolourPlan {
                     kept.add(source.entry.block());
                     continue;
                 }
-                changes.put(source.entry.block(), new Change(PaletteBlocks.of(target), target, shared(source.entry.block(), target.getBlock())));
+                changes.put(
+                        source.entry.block(),
+                        new Change(PaletteBlocks.of(target), target, shared(source.entry.block(), target.getBlock())));
             }
         }
         return new RecolourPlan(changes, unshaped, kept);
@@ -154,7 +181,8 @@ final class RecolourPlan {
 
     private record Source(Entry entry, Recolour.Look look) {}
 
-    @Nullable BlockState apply(BlockState here) {
+    @Nullable
+    BlockState apply(BlockState here) {
         Change c = changes.get(here.getBlock());
         if (c == null) return null;
         BlockState out = c.state();
@@ -162,7 +190,9 @@ final class RecolourPlan {
         return keepsWater(here, out) ? out : null;
     }
 
-    static boolean keepsWater(BlockState here, BlockState out) { return !waterlogged(here) || waterlogged(out); }
+    static boolean keepsWater(BlockState here, BlockState out) {
+        return !waterlogged(here) || waterlogged(out);
+    }
 
     private static boolean waterlogged(BlockState s) {
         return s.hasProperty(BlockStateProperties.WATERLOGGED) && s.getValue(BlockStateProperties.WATERLOGGED);
@@ -178,7 +208,8 @@ final class RecolourPlan {
         void put(int x, int y, int z, BlockState state);
     }
 
-    @Nullable BlockState apply(BlockGetter level, int x, int y, int z, Admit admit) {
+    @Nullable
+    BlockState apply(BlockGetter level, int x, int y, int z, Admit admit) {
         if (!admit.test(x, y, z)) return null;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, y, z);
         BlockState here = level.getBlockState(pos);
@@ -209,25 +240,40 @@ final class RecolourPlan {
 
     List<AxiomScript.Remap> rows() {
         List<AxiomScript.Remap> rows = new ArrayList<>();
-        changes.forEach((block, c) -> rows.add(new AxiomScript.Remap(PaletteBlocks.of(block.defaultBlockState()).blockId(), c.to(), c.copied(),
+        changes.forEach((block, c) -> rows.add(new AxiomScript.Remap(
+                PaletteBlocks.of(block.defaultBlockState()).blockId(),
+                c.to(),
+                c.copied(),
                 block.defaultBlockState().hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF))));
         rows.sort(Comparator.comparing(AxiomScript.Remap::from));
         return rows;
     }
 
-    int size() { return changes.size(); }
+    int size() {
+        return changes.size();
+    }
 
-    int unshaped() { return unshaped; }
+    int unshaped() {
+        return unshaped;
+    }
 
-    boolean keeps(BlockState here) { return kept.contains(here.getBlock()); }
+    boolean keeps(BlockState here) {
+        return kept.contains(here.getBlock());
+    }
 
-    int kept() { return kept.size(); }
+    int kept() {
+        return kept.size();
+    }
 
-    private static Kind group(Kind kind) { return SHAPED.contains(kind) ? Kind.FULL : kind; }
+    private static Kind group(Kind kind) {
+        return SHAPED.contains(kind) ? Kind.FULL : kind;
+    }
 
-    private static List<Source> sources(BlockIndex index, @Nullable Palette from, Recolour.Mode mode, Face face, TintContext tint) {
+    private static List<Source> sources(
+            BlockIndex index, @Nullable Palette from, Recolour.Mode mode, Face face, TintContext tint) {
         Map<BlockState, Integer> weights = new LinkedHashMap<>();
-        if (from == null) for (Entry e : index.entries()) weights.putIfAbsent(e.block().defaultBlockState(), 1);
+        if (from == null)
+            for (Entry e : index.entries()) weights.putIfAbsent(e.block().defaultBlockState(), 1);
         else {
             for (PaletteEntry pe : from.entries) {
                 BlockState state = PaletteBlocks.state(pe);
@@ -236,7 +282,9 @@ final class RecolourPlan {
             for (BlockState state : List.copyOf(weights.keySet())) {
                 Entry e = index.entryOf(state);
                 if (e == null || e.kind() != Kind.FULL) continue;
-                for (Entry m : index.materialSet(e)) if (m.kind() != Kind.FULL && SHAPED.contains(m.kind())) weights.putIfAbsent(m.block().defaultBlockState(), 0);
+                for (Entry m : index.materialSet(e))
+                    if (m.kind() != Kind.FULL && SHAPED.contains(m.kind()))
+                        weights.putIfAbsent(m.block().defaultBlockState(), 0);
             }
         }
         if (mode == Recolour.Mode.SHADING && from != null) {
@@ -264,29 +312,47 @@ final class RecolourPlan {
             Entry e = index.entryOf(state);
             if (e == null || block instanceof EntityBlock || e.technical() || from == null && ground(state)) continue;
             if (!SHAPED.contains(e.kind()) && !takesPart(e)) continue;
-            Entry as = mode == Recolour.Mode.SHADING && e.kind() != Kind.FULL && e.kind() != Kind.GLASS ? base(index, e) : null;
+            Entry as = mode == Recolour.Mode.SHADING && e.kind() != Kind.FULL && e.kind() != Kind.GLASS
+                    ? base(index, e)
+                    : null;
             if (as == null) as = e;
             Recolour.Look look = look(index, as != e || from == null ? as.state() : state, face, tint, w.getValue());
-            if (look != null) out.add(new Source(e, new Recolour.Look(look.colour(), look.seeThrough(), look.weight(), index.family(as), id(as.block()))));
+            if (look != null)
+                out.add(new Source(
+                        e,
+                        new Recolour.Look(
+                                look.colour(), look.seeThrough(), look.weight(), index.family(as), id(as.block()))));
         }
         return out;
     }
 
-    private static String id(Block block) { return PaletteBlocks.of(block.defaultBlockState()).blockId(); }
+    private static String id(Block block) {
+        return PaletteBlocks.of(block.defaultBlockState()).blockId();
+    }
 
-    private static boolean takesPart(Entry e) { return OWN_KIND.contains(e.kind()) && (e.kind() != Kind.LIGHT || e.fullCube()); }
+    private static boolean takesPart(Entry e) {
+        return OWN_KIND.contains(e.kind()) && (e.kind() != Kind.LIGHT || e.fullCube());
+    }
 
     static boolean ground(BlockState state) {
-        return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(Blocks.GRAVEL) || state.is(Blocks.BEDROCK);
+        return state.is(BlockTags.DIRT)
+                || state.is(BlockTags.SAND)
+                || state.is(Blocks.GRAVEL)
+                || state.is(Blocks.BEDROCK);
     }
 
-    private static Recolour.@Nullable Look look(BlockIndex index, BlockState state, Face face, TintContext tint, long weight) {
+    private static Recolour.@Nullable Look look(
+            BlockIndex index, BlockState state, Face face, TintContext tint, long weight) {
         Entry e = index.entryOf(state);
         Optional<Color> colour = index.colourOf(state, face, tint);
-        return e == null || colour.isEmpty() ? null : new Recolour.Look(colour.get(), seeThrough(e), (int) Math.min(Integer.MAX_VALUE, weight));
+        return e == null || colour.isEmpty()
+                ? null
+                : new Recolour.Look(colour.get(), seeThrough(e), (int) Math.min(Integer.MAX_VALUE, weight));
     }
 
-    private static boolean seeThrough(Entry e) { return e.kind() == Kind.GLASS || e.kind() == Kind.FULL && !e.opaque(); }
+    private static boolean seeThrough(Entry e) {
+        return e.kind() == Kind.GLASS || e.kind() == Kind.FULL && !e.opaque();
+    }
 
     private static @Nullable Entry base(BlockIndex index, Entry e) {
         if (e.kind() == Kind.FULL || e.kind() == Kind.GLASS) return e;
@@ -328,7 +394,9 @@ final class RecolourPlan {
         return p == null || q == null ? to : set(to, q, valueName(from, p));
     }
 
-    private static <T extends Comparable<T>> String valueName(BlockState state, Property<T> p) { return p.getName(state.getValue(p)); }
+    private static <T extends Comparable<T>> String valueName(BlockState state, Property<T> p) {
+        return p.getName(state.getValue(p));
+    }
 
     private static <T extends Comparable<T>> BlockState set(BlockState state, Property<T> p, String value) {
         return p.getValue(value).map(v -> state.setValue(p, v)).orElse(state);

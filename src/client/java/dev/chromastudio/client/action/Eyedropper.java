@@ -28,8 +28,10 @@ public final class Eyedropper {
 
     public static void arm() {
         armed = true;
-        Hud.readout(Component.translatable("eyedropper.chromastudio.armed"),
-                Component.translatable("eyedropper.chromastudio.armed.how", Hud.key(Keys.EYEDROPPER)), ModSettings.readoutSeconds);
+        Hud.readout(
+                Component.translatable("eyedropper.chromastudio.armed"),
+                Component.translatable("eyedropper.chromastudio.armed.how", Hud.key(Keys.EYEDROPPER)),
+                ModSettings.readoutSeconds);
     }
 
     public static void press() {
@@ -38,8 +40,11 @@ public final class Eyedropper {
         boolean open = armed || mc.hasShiftDown();
         BlockHitResult hit = AxiomBridge.editorOpen() ? AxiomBridge.blockUnderMouse() : hit(mc);
         if (hit == null) {
-            Hud.readout(Hud.Kind.PROBLEM, Component.translatable("eyedropper.chromastudio.no_block"),
-                    Component.translatable("eyedropper.chromastudio.no_block.how", Hud.key(Keys.EYEDROPPER)), ModSettings.readoutSeconds);
+            Hud.readout(
+                    Hud.Kind.PROBLEM,
+                    Component.translatable("eyedropper.chromastudio.no_block"),
+                    Component.translatable("eyedropper.chromastudio.no_block.how", Hud.key(Keys.EYEDROPPER)),
+                    ModSettings.readoutSeconds);
             return;
         }
         read(hit, open);
@@ -52,8 +57,11 @@ public final class Eyedropper {
         BlockState state = mc.level.getBlockState(pos);
         BlockIndex index = BlockIndex.get();
         if (!index.ready()) {
-            Hud.readout(Hud.Kind.PROBLEM, Component.translatable("eyedropper.chromastudio.not_ready"),
-                    Component.translatable("eyedropper.chromastudio.not_ready.how"), ModSettings.readoutSeconds);
+            Hud.readout(
+                    Hud.Kind.PROBLEM,
+                    Component.translatable("eyedropper.chromastudio.not_ready"),
+                    Component.translatable("eyedropper.chromastudio.not_ready.how"),
+                    ModSettings.readoutSeconds);
             return false;
         }
         Entry entry = index.entryOf(state);
@@ -63,8 +71,13 @@ public final class Eyedropper {
             entry = index.entryOf(state);
         }
         if (entry == null) {
-            Hud.readout(Hud.Kind.PROBLEM, Component.translatable("eyedropper.chromastudio.not_indexed", state.getBlock().getName()),
-                    Component.translatable("eyedropper.chromastudio.not_indexed.how"), ModSettings.readoutSeconds);
+            Hud.readout(
+                    Hud.Kind.PROBLEM,
+                    Component.translatable(
+                            "eyedropper.chromastudio.not_indexed",
+                            state.getBlock().getName()),
+                    Component.translatable("eyedropper.chromastudio.not_indexed.how"),
+                    ModSettings.readoutSeconds);
             return false;
         }
         armed = false;
@@ -73,19 +86,32 @@ public final class Eyedropper {
         Color colour = index.colourOf(state, face, tint).orElseThrow();
         MatchState.setEntry(entry, state, face, tint);
         MatchState.remember();
-        boolean copied = Clipboard.copy(colour.hex()).isEmpty() && colour.hex().equals(mc.keyboardHandler.getClipboard());
+        boolean copied =
+                Clipboard.copy(colour.hex()).isEmpty() && colour.hex().equals(mc.keyboardHandler.getClipboard());
 
         String properties = Entry.properties(state);
-        Component name = properties.isEmpty() ? entry.name() : Component.translatable("match.chromastudio.name_with_state", entry.name(), properties);
-        Hud.readout(Hud.Kind.DONE, icon(state), colour.rgb(), name,
-                Component.translatable(copied ? "eyedropper.chromastudio.readout.copied" : "eyedropper.chromastudio.readout", faceName(face), colour.hex()), ModSettings.readoutSeconds);
+        Component name = properties.isEmpty()
+                ? entry.name()
+                : Component.translatable("match.chromastudio.name_with_state", entry.name(), properties);
+        Hud.readout(
+                Hud.Kind.DONE,
+                icon(state),
+                colour.rgb(),
+                name,
+                Component.translatable(
+                        copied ? "eyedropper.chromastudio.readout.copied" : "eyedropper.chromastudio.readout",
+                        faceName(face),
+                        colour.hex()),
+                ModSettings.readoutSeconds);
         if (open) ChromaScreen.open("match");
         return true;
     }
 
     private static ItemStack icon(BlockState state) {
         ItemStack block = new ItemStack(state.getBlock());
-        return block.isEmpty() && !state.getFluidState().isEmpty() ? new ItemStack(state.getFluidState().getType().getBucket()) : block;
+        return block.isEmpty() && !state.getFluidState().isEmpty()
+                ? new ItemStack(state.getFluidState().getType().getBucket())
+                : block;
     }
 
     public static Component faceName(Face face) {

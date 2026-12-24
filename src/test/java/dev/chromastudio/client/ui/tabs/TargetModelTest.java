@@ -1,14 +1,14 @@
 package dev.chromastudio.client.ui.tabs;
 
-import dev.chromastudio.client.ColourFormat;
-import dev.chromastudio.core.color.Color;
-import dev.chromastudio.core.color.Oklch;
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.chromastudio.client.ColourFormat;
+import dev.chromastudio.core.color.Color;
+import dev.chromastudio.core.color.Oklch;
+import org.junit.jupiter.api.Test;
 
 class TargetModelTest {
     @Test
@@ -43,7 +43,8 @@ class TargetModelTest {
     void textThatIsNotAColourChangesNothing() {
         TargetModel m = new TargetModel(Color.ofRgb(0x123456));
         for (String bad : new String[] {"", "#F80", "#12345", "12345g", "#1234567"}) assertFalse(m.typeHex(bad), bad);
-        for (String bad : new String[] {"", "1,2", "1,2,3,4", "256,0,0", "-1,0,0", "a,b,c"}) assertFalse(m.typeRgb(bad), bad);
+        for (String bad : new String[] {"", "1,2", "1,2,3,4", "256,0,0", "-1,0,0", "a,b,c"})
+            assertFalse(m.typeRgb(bad), bad);
         for (String bad : new String[] {"361,50,50", "10,101,50", "10,50", "x"}) assertFalse(m.typeHsl(bad), bad);
         for (String bad : new String[] {"361,50,50", "10,50,101", "10,50", "x"}) assertFalse(m.typeHsv(bad), bad);
         assertEquals("#123456", m.hex());
@@ -109,7 +110,8 @@ class TargetModelTest {
         assertTrue(m.type(ColourFormat.OKLCH, "0.7 0.1 150°"));
         assertEquals(new Oklch(0.7, 0.1, 150), m.lch());
         assertEquals(Color.ofOklch(new Oklch(0.7, 0.1, 150)), m.colour());
-        for (String bad : new String[] {"1.01,.1,150", "70,.1,150", ".7,.5,150", ".7,.1,361", ".7,.1", "."}) assertFalse(m.typeOklch(bad), bad);
+        for (String bad : new String[] {"1.01,.1,150", "70,.1,150", ".7,.5,150", ".7,.1,361", ".7,.1", "."})
+            assertFalse(m.typeOklch(bad), bad);
         assertEquals(new Oklch(0.7, 0.1, 150), m.lch());
     }
 

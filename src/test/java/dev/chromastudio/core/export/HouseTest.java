@@ -18,8 +18,11 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class HouseTest {
-    private static final Part STONE_BRICKS = part(0.58, 0, 0, 4, true, false, false), PLASTER = part(0.88, 0.005, 0.03, 6, false, false, false),
-            DARK_OAK = part(0.33, 0.02, 0.04, 3, true, false, true), OAK_LOG = part(0.5, 0.02, 0.06, 2, false, true, true), COBBLE = part(0.55, 0, 0, 1, true, false, false);
+    private static final Part STONE_BRICKS = part(0.58, 0, 0, 4, true, false, false),
+            PLASTER = part(0.88, 0.005, 0.03, 6, false, false, false),
+            DARK_OAK = part(0.33, 0.02, 0.04, 3, true, false, true),
+            OAK_LOG = part(0.5, 0.02, 0.06, 2, false, true, true),
+            COBBLE = part(0.55, 0, 0, 1, true, false, false);
     private static final Part GLASS = new Part(new Oklab(0.9, 0, 0), 1, false, false, false, false, true, true, false);
     private static final List<Part> COTTAGE = List.of(STONE_BRICKS, PLASTER, DARK_OAK, OAK_LOG, COBBLE, GLASS);
 
@@ -27,7 +30,11 @@ class HouseTest {
         return new Part(new Oklab(l, a, b), weight, true, stairs, pillar, wood, false, false, wood);
     }
 
-    private static Cell cell(int x, int y, int z) { return x < 0 || y < 0 || z < 0 || x >= House.WIDTH || y >= House.HEIGHT || z >= House.DEPTH ? null : House.at(x, y, z); }
+    private static Cell cell(int x, int y, int z) {
+        return x < 0 || y < 0 || z < 0 || x >= House.WIDTH || y >= House.HEIGHT || z >= House.DEPTH
+                ? null
+                : House.at(x, y, z);
+    }
 
     @Test
     void theHouseIsClosedAndUsesEveryRoleAndShape() {
@@ -49,8 +56,16 @@ class HouseTest {
         while (!open.isEmpty()) {
             List<Integer> at = open.removeLast();
             int x = at.get(0), y = at.get(1), z = at.get(2);
-            if (x < -1 || y < 0 || z < -1 || x > House.WIDTH || y > House.HEIGHT || z > House.DEPTH || cell(x, y, z) != null || !outside.add(at)) continue;
-            for (int[] d : new int[][] {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}}) open.add(List.of(x + d[0], y + d[1], z + d[2]));
+            if (x < -1
+                    || y < 0
+                    || z < -1
+                    || x > House.WIDTH
+                    || y > House.HEIGHT
+                    || z > House.DEPTH
+                    || cell(x, y, z) != null
+                    || !outside.add(at)) continue;
+            for (int[] d : new int[][] {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}})
+                open.add(List.of(x + d[0], y + d[1], z + d[2]));
         }
         assertTrue(!outside.contains(List.of(5, 2, 4)), "no gap leads into the room");
     }
@@ -58,7 +73,21 @@ class HouseTest {
     @Test
     void eachBlockGetsThePartItSuits() {
         Map<Role, Integer> cast = House.cast(COTTAGE, Map.of(), 0);
-        assertEquals(Map.of(Role.WALL, 1, Role.ROOF, 2, Role.FRAME, 3, Role.BASE, cast.get(Role.BASE), Role.WINDOW, 5, Role.DOOR, 3), cast);
+        assertEquals(
+                Map.of(
+                        Role.WALL,
+                        1,
+                        Role.ROOF,
+                        2,
+                        Role.FRAME,
+                        3,
+                        Role.BASE,
+                        cast.get(Role.BASE),
+                        Role.WINDOW,
+                        5,
+                        Role.DOOR,
+                        3),
+                cast);
         assertTrue(Set.of(0, 4).contains(cast.get(Role.BASE)), "stone carries the house");
     }
 
@@ -84,7 +113,12 @@ class HouseTest {
 
     @Test
     void onlyLookalikesAreMixedIntoAWall() {
-        List<Part> parts = List.of(STONE_BRICKS, part(0.6, 0, 0, 2, false, false, false), part(0.62, 0.01, 0, 1, false, false, false), DARK_OAK, PLASTER);
+        List<Part> parts = List.of(
+                STONE_BRICKS,
+                part(0.6, 0, 0, 2, false, false, false),
+                part(0.62, 0.01, 0, 1, false, false, false),
+                DARK_OAK,
+                PLASTER);
         Map<Role, Integer> cast = Map.of(Role.WALL, 0, Role.ROOF, 3, Role.FRAME, 3, Role.BASE, 4);
         List<Integer> mix = House.mix(parts, cast, Role.WALL);
         assertEquals(List.of(0, 1, 2), mix);
@@ -93,6 +127,11 @@ class HouseTest {
         int[] counts = new int[5];
         for (int i = 0; i < 3000; i++) counts[House.pick(parts, mix, 7, i % 50, i / 50, 0)]++;
         assertTrue(counts[0] > counts[1] && counts[1] > counts[2] && counts[2] > 0, "shares follow the weights");
-        assertNotEquals(House.pick(parts, mix, 0, 0, 0, 0) + House.pick(parts, mix, 0, 1, 0, 0) * 10 + House.pick(parts, mix, 0, 2, 0, 0) * 100 + House.pick(parts, mix, 0, 3, 0, 0) * 1000, 1111);
+        assertNotEquals(
+                House.pick(parts, mix, 0, 0, 0, 0)
+                        + House.pick(parts, mix, 0, 1, 0, 0) * 10
+                        + House.pick(parts, mix, 0, 2, 0, 0) * 100
+                        + House.pick(parts, mix, 0, 3, 0, 0) * 1000,
+                1111);
     }
 }

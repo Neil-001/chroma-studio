@@ -27,7 +27,9 @@ record GuardedTool(CustomTool tool) implements CustomTool {
     }
 
     @Override
-    public void reset() { run(tool::reset); }
+    public void reset() {
+        run(tool::reset);
+    }
 
     @Override
     public void render(Camera camera, float tickDelta, long nanos, PoseStack poseStack, Matrix4f projection) {
@@ -35,16 +37,24 @@ record GuardedTool(CustomTool tool) implements CustomTool {
     }
 
     @Override
-    public boolean callUseTool() { return ask(tool::callUseTool); }
+    public boolean callUseTool() {
+        return ask(tool::callUseTool);
+    }
 
     @Override
-    public boolean callConfirm() { return ask(tool::callConfirm); }
+    public boolean callConfirm() {
+        return ask(tool::callConfirm);
+    }
 
     @Override
-    public boolean callDelete() { return ask(tool::callDelete); }
+    public boolean callDelete() {
+        return ask(tool::callDelete);
+    }
 
     @Override
-    public void displayImguiOptions() { run(tool::displayImguiOptions); }
+    public void displayImguiOptions() {
+        run(tool::displayImguiOptions);
+    }
 
     private void run(Runnable call) {
         try {

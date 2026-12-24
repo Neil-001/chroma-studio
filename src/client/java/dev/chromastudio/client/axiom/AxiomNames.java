@@ -43,7 +43,9 @@ final class AxiomNames {
             "axiom.chromastudio.mask.lua", List.of(Name.TOOL_MASKS),
             "axiom.chromastudio.shade.point", List.of(Name.USE_TOOL));
 
-    static Set<String> keys() { return TEXTS.keySet(); }
+    static Set<String> keys() {
+        return TEXTS.keySet();
+    }
 
     static MutableComponent text(String key) {
         List<Name> names = TEXTS.get(key);

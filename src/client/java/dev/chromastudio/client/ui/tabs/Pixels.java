@@ -35,5 +35,7 @@ final class Pixels implements AutoCloseable {
     }
 
     @Override
-    public void close() { Minecraft.getInstance().getTextureManager().release(id); }
+    public void close() {
+        Minecraft.getInstance().getTextureManager().release(id);
+    }
 }

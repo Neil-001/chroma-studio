@@ -35,9 +35,16 @@ import org.lwjgl.glfw.GLFW;
 public final class ChromaScreen extends Screen {
     public static Object pendingTarget;
 
-    private static final int BUTTON_W = 20, BUTTON_W_MIN = 16, TAB_PAD = 12, TAB_PAD_MIN = 6, SETTINGS_GAP = 5, COG = 16, COG_MARGIN = 2;
+    private static final int BUTTON_W = 20,
+            BUTTON_W_MIN = 16,
+            TAB_PAD = 12,
+            TAB_PAD_MIN = 6,
+            SETTINGS_GAP = 5,
+            COG = 16,
+            COG_MARGIN = 2;
 
     private record Registered(String id, Supplier<Tab> factory, int order) {}
+
     private static final List<Registered> REGISTRY = new ArrayList<>();
     private static String lastTab;
     private static ChromaScreen pinned;
@@ -56,7 +63,9 @@ public final class ChromaScreen extends Screen {
         REGISTRY.sort(Comparator.comparingInt(Registered::order));
     }
 
-    public static List<String> tabIds() { return REGISTRY.stream().map(Registered::id).toList(); }
+    public static List<String> tabIds() {
+        return REGISTRY.stream().map(Registered::id).toList();
+    }
 
     public static void open(String tabId) {
         Minecraft mc = Minecraft.getInstance();
@@ -71,9 +80,13 @@ public final class ChromaScreen extends Screen {
         if (tabId != null) screen.select(tabId);
     }
 
-    public static ChromaScreen current() { return Minecraft.getInstance().screen instanceof ChromaScreen s ? s : null; }
+    public static ChromaScreen current() {
+        return Minecraft.getInstance().screen instanceof ChromaScreen s ? s : null;
+    }
 
-    public static boolean isPinned() { return pinned != null; }
+    public static boolean isPinned() {
+        return pinned != null;
+    }
 
     public static void togglePin() {
         ChromaScreen screen = current();
@@ -95,7 +108,9 @@ public final class ChromaScreen extends Screen {
     @SuppressWarnings("StaticAssignmentInConstructor")
     private ChromaScreen() {
         super(Component.translatable("screen.chromastudio.title"));
-        selected = tab(lastTab) != null ? lastTab : tab(ModSettings.startTab) != null ? ModSettings.startTab : REGISTRY.getFirst().id;
+        selected = tab(lastTab) != null
+                ? lastTab
+                : tab(ModSettings.startTab) != null ? ModSettings.startTab : REGISTRY.getFirst().id;
         lastTab = selected;
     }
 
@@ -120,10 +135,21 @@ public final class ChromaScreen extends Screen {
         layout(false);
     }
 
-    private Tab tab() { return tab(selected); }
-    private boolean fullscreen() { return window.fullscreen(width, height); }
-    private Bounds frame() { return window.frame(width, height); }
-    private Bounds content() { return window.content(width, height); }
+    private Tab tab() {
+        return tab(selected);
+    }
+
+    private boolean fullscreen() {
+        return window.fullscreen(width, height);
+    }
+
+    private Bounds frame() {
+        return window.frame(width, height);
+    }
+
+    private Bounds content() {
+        return window.content(width, height);
+    }
 
     private void layout(boolean force) {
         Bounds b = content();
@@ -135,13 +161,19 @@ public final class ChromaScreen extends Screen {
     }
 
     @Override
-    protected void init() { layout(true); }
+    protected void init() {
+        layout(true);
+    }
 
     @Override
-    protected void repositionElements() { layout(true); }
+    protected void repositionElements() {
+        layout(true);
+    }
 
     @Override
-    public boolean isPauseScreen() { return false; }
+    public boolean isPauseScreen() {
+        return false;
+    }
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float delta) {
@@ -149,9 +181,13 @@ public final class ChromaScreen extends Screen {
         else minecraft.gui.renderDeferredSubtitles();
     }
 
-    private Bounds cog() { return new Bounds(width - COG - COG_MARGIN, COG_MARGIN, COG, COG); }
+    private Bounds cog() {
+        return new Bounds(width - COG - COG_MARGIN, COG_MARGIN, COG, COG);
+    }
 
-    private static boolean gearInBar(boolean fullscreen) { return fullscreen || ModSettings.gearPlace == GearPlace.TITLE_BAR; }
+    private static boolean gearInBar(boolean fullscreen) {
+        return fullscreen || ModSettings.gearPlace == GearPlace.TITLE_BAR;
+    }
 
     private static int cogReserve(Bounds frame, int screenW, boolean fullscreen) {
         if (gearInBar(fullscreen)) return 0;
@@ -160,22 +196,32 @@ public final class ChromaScreen extends Screen {
     }
 
     private static Bounds button(Bounds frame, int screenW, boolean fullscreen, int which) {
-        int fromRight = ModSettings.titleButtons == TitleButtons.FLIPPED ? which : switch (which) {
-            case PIN -> FULLSCREEN;
-            case FULLSCREEN -> PIN;
-            default -> which;
-        };
+        int fromRight = ModSettings.titleButtons == TitleButtons.FLIPPED
+                ? which
+                : switch (which) {
+                    case PIN -> FULLSCREEN;
+                    case FULLSCREEN -> PIN;
+                    default -> which;
+                };
         int gap = which == SETTINGS ? SETTINGS_GAP : 0, w = buttonW(frame, screenW, fullscreen);
-        return new Bounds(frame.right() - cogReserve(frame, screenW, fullscreen) - (fromRight + 1) * w - gap, frame.y(), w, Window.TITLE_H);
+        return new Bounds(
+                frame.right() - cogReserve(frame, screenW, fullscreen) - (fromRight + 1) * w - gap,
+                frame.y(),
+                w,
+                Window.TITLE_H);
     }
 
     private static int buttonsLeft(Bounds frame, int screenW, boolean fullscreen, int w) {
-        return frame.right() - cogReserve(frame, screenW, fullscreen) - (gearInBar(fullscreen) ? 4 * w + SETTINGS_GAP : 3 * w);
+        return frame.right()
+                - cogReserve(frame, screenW, fullscreen)
+                - (gearInBar(fullscreen) ? 4 * w + SETTINGS_GAP : 3 * w);
     }
 
     private static int tabText() {
         Font font = Minecraft.getInstance().font;
-        return REGISTRY.stream().mapToInt(r -> font.width(Component.translatable("tab.chromastudio." + r.id))).sum();
+        return REGISTRY.stream()
+                .mapToInt(r -> font.width(Component.translatable("tab.chromastudio." + r.id)))
+                .sum();
     }
 
     private static String fit(Font font, String text, int width) {
@@ -193,12 +239,16 @@ public final class ChromaScreen extends Screen {
     private static List<Bounds> tabRects(Bounds frame, int screenW, boolean fullscreen, boolean buttons, Font font) {
         List<Bounds> rects = new ArrayList<>();
         int x = frame.x() + 1;
-        int end = buttons ? buttonsLeft(frame, screenW, fullscreen, buttonW(frame, screenW, fullscreen)) : frame.right() - 1;
+        int end = buttons
+                ? buttonsLeft(frame, screenW, fullscreen, buttonW(frame, screenW, fullscreen))
+                : frame.right() - 1;
         int space = end - x, room = space - tabText();
         int pad = Math.clamp(room / REGISTRY.size(), TAB_PAD_MIN, TAB_PAD);
         boolean squeezed = room < REGISTRY.size() * TAB_PAD_MIN;
         for (Registered r : REGISTRY) {
-            int w = squeezed ? Math.max(0, space / REGISTRY.size()) : font.width(Component.translatable("tab.chromastudio." + r.id)) + pad;
+            int w = squeezed
+                    ? Math.max(0, space / REGISTRY.size())
+                    : font.width(Component.translatable("tab.chromastudio." + r.id)) + pad;
             rects.add(new Bounds(x, frame.y(), w, Window.TITLE_H));
             x += w;
         }
@@ -215,9 +265,12 @@ public final class ChromaScreen extends Screen {
         Theme.sync();
         Bounds frame = frame(), content = content();
         boolean free = !window.dragging() && !tabHasMouse;
-        Window.Grip grip = window.dragging() ? window.grip() : free ? window.gripAt(mouseX, mouseY, width, height) : Window.Grip.NONE;
+        Window.Grip grip = window.dragging()
+                ? window.grip()
+                : free ? window.gripAt(mouseX, mouseY, width, height) : Window.Grip.NONE;
         boolean pointing = free && (grip == Window.Grip.NONE || grip == Window.Grip.MOVE);
-        Component tip = chrome(g, frame, fullscreen(), 1, selected, true, pointing ? mouseX : -1, pointing ? mouseY : -1);
+        Component tip =
+                chrome(g, frame, fullscreen(), 1, selected, true, pointing ? mouseX : -1, pointing ? mouseY : -1);
         int tipY = frame.y() + Window.TITLE_H + 14;
 
         g.enableScissor(content.x(), content.y(), content.right(), content.bottom());
@@ -240,12 +293,17 @@ public final class ChromaScreen extends Screen {
             g.setTooltipForNextFrame(font, lines, mouseX, tipY);
         }
         CursorType cursor = cursor(grip);
-        if (cursor != null && !overCog && (window.dragging() || grip != Window.Grip.MOVE || tip == null && !overTab(frame, mouseX, mouseY))) g.requestCursor(cursor);
+        if (cursor != null
+                && !overCog
+                && (window.dragging() || grip != Window.Grip.MOVE || tip == null && !overTab(frame, mouseX, mouseY)))
+            g.requestCursor(cursor);
     }
 
     private static final class Diagonal {
-        static final CursorType NWSE = CursorType.createStandardCursor(GLFW.GLFW_RESIZE_NWSE_CURSOR, "resize_nwse", CursorTypes.ARROW);
-        static final CursorType NESW = CursorType.createStandardCursor(GLFW.GLFW_RESIZE_NESW_CURSOR, "resize_nesw", CursorTypes.ARROW);
+        static final CursorType NWSE =
+                CursorType.createStandardCursor(GLFW.GLFW_RESIZE_NWSE_CURSOR, "resize_nwse", CursorTypes.ARROW);
+        static final CursorType NESW =
+                CursorType.createStandardCursor(GLFW.GLFW_RESIZE_NESW_CURSOR, "resize_nesw", CursorTypes.ARROW);
     }
 
     private static CursorType cursor(Window.Grip grip) {
@@ -259,8 +317,15 @@ public final class ChromaScreen extends Screen {
         };
     }
 
-    private static Component chrome(GuiGraphics g, Bounds f, boolean fullscreen, float opacity, String selected, boolean buttons,
-                                    int mouseX, int mouseY) {
+    private static Component chrome(
+            GuiGraphics g,
+            Bounds f,
+            boolean fullscreen,
+            float opacity,
+            String selected,
+            boolean buttons,
+            int mouseX,
+            int mouseY) {
         Minecraft mc = Minecraft.getInstance();
         Font font = mc.font;
         int screenW = g.guiWidth(), screenH = g.guiHeight();
@@ -272,9 +337,17 @@ public final class ChromaScreen extends Screen {
         } else if (buttons) {
             g.fill(f.x(), f.y(), f.right(), f.bottom(), Theme.SCRIM);
         }
-        g.fill(f.x() + (fullscreen ? 0 : 1), f.y() + (fullscreen ? 0 : 1), f.right() - (fullscreen ? 0 : 1), f.y() + Window.TITLE_H,
+        g.fill(
+                f.x() + (fullscreen ? 0 : 1),
+                f.y() + (fullscreen ? 0 : 1),
+                f.right() - (fullscreen ? 0 : 1),
+                f.y() + Window.TITLE_H,
                 ARGB.multiplyAlpha(Theme.BAR, opacity));
-        g.fill(f.x() + (fullscreen ? 0 : 1), f.y() + Window.TITLE_H - 1, f.right() - (fullscreen ? 0 : 1), f.y() + Window.TITLE_H,
+        g.fill(
+                f.x() + (fullscreen ? 0 : 1),
+                f.y() + Window.TITLE_H - 1,
+                f.right() - (fullscreen ? 0 : 1),
+                f.y() + Window.TITLE_H,
                 ARGB.multiplyAlpha(Theme.BORDER, opacity));
 
         List<Bounds> rects = tabRects(f, screenW, fullscreen, buttons, font);
@@ -285,9 +358,17 @@ public final class ChromaScreen extends Screen {
             if (on) {
                 g.fill(r.x(), r.y() + 1, r.right(), r.bottom(), ARGB.multiplyAlpha(Theme.SELECTED, opacity));
                 g.fill(r.x(), r.bottom() - 2, r.right(), r.bottom(), ARGB.multiplyAlpha(Theme.ACCENT, opacity));
-            } else if (over) g.fill(r.x(), r.y() + 1, r.right(), r.bottom(), ARGB.multiplyAlpha(Theme.CONTROL_HOVER, opacity));
-            String label = fit(font, Component.translatable("tab.chromastudio." + id).getString(), r.w() - 4);
-            g.drawString(font, label, r.x() + (r.w() - font.width(label)) / 2, r.y() + 4, ARGB.multiplyAlpha(on || over ? Theme.TEXT : Theme.SOFT, opacity), false);
+            } else if (over)
+                g.fill(r.x(), r.y() + 1, r.right(), r.bottom(), ARGB.multiplyAlpha(Theme.CONTROL_HOVER, opacity));
+            String label =
+                    fit(font, Component.translatable("tab.chromastudio." + id).getString(), r.w() - 4);
+            g.drawString(
+                    font,
+                    label,
+                    r.x() + (r.w() - font.width(label)) / 2,
+                    r.y() + 4,
+                    ARGB.multiplyAlpha(on || over ? Theme.TEXT : Theme.SOFT, opacity),
+                    false);
         }
 
         if (!buttons) return null;
@@ -295,7 +376,12 @@ public final class ChromaScreen extends Screen {
         boolean inBar = gearInBar(fullscreen);
         if (inBar) {
             Bounds settings = button(f, screenW, fullscreen, SETTINGS);
-            g.fill(settings.right() + SETTINGS_GAP / 2, f.y() + 4, settings.right() + SETTINGS_GAP / 2 + 1, f.y() + Window.TITLE_H - 4, Theme.BORDER);
+            g.fill(
+                    settings.right() + SETTINGS_GAP / 2,
+                    f.y() + 4,
+                    settings.right() + SETTINGS_GAP / 2 + 1,
+                    f.y() + Window.TITLE_H - 4,
+                    Theme.BORDER);
         }
         Component tip = null;
         boolean forced = Window.forced(screenW, screenH), inWorld = mc.level != null;
@@ -303,7 +389,13 @@ public final class ChromaScreen extends Screen {
             Bounds b = button(f, screenW, fullscreen, which);
             boolean usable = which == FULLSCREEN ? !forced : which != PIN || inWorld;
             boolean over = b.contains(mouseX, mouseY);
-            if (over && usable) g.fill(b.x(), b.y() + 1, b.right(), b.bottom(), ARGB.multiplyAlpha(which == CLOSE ? Theme.DANGER : Theme.CONTROL, opacity));
+            if (over && usable)
+                g.fill(
+                        b.x(),
+                        b.y() + 1,
+                        b.right(),
+                        b.bottom(),
+                        ARGB.multiplyAlpha(which == CLOSE ? Theme.DANGER : Theme.CONTROL, opacity));
             int c = ARGB.multiplyAlpha(!usable ? Theme.GREYED : over ? Theme.TEXT : Theme.SOFT, opacity);
             int cx = b.x() + b.w() / 2, cy = b.y() + b.h() / 2;
             switch (which) {
@@ -331,12 +423,19 @@ public final class ChromaScreen extends Screen {
                     }
                 }
             }
-            if (over) tip = Component.translatable(switch (which) {
-                case CLOSE -> "window.chromastudio.close";
-                case PIN -> inWorld ? "window.chromastudio.pin" : "window.chromastudio.pin.no_world";
-                case SETTINGS -> "window.chromastudio.settings";
-                default -> forced ? "window.chromastudio.fullscreen.forced" : fullscreen ? "window.chromastudio.windowed" : "window.chromastudio.fullscreen";
-            });
+            if (over)
+                tip = Component.translatable(
+                        switch (which) {
+                            case CLOSE -> "window.chromastudio.close";
+                            case PIN -> inWorld ? "window.chromastudio.pin" : "window.chromastudio.pin.no_world";
+                            case SETTINGS -> "window.chromastudio.settings";
+                            default ->
+                                forced
+                                        ? "window.chromastudio.fullscreen.forced"
+                                        : fullscreen
+                                                ? "window.chromastudio.windowed"
+                                                : "window.chromastudio.fullscreen";
+                        });
         }
         return tip;
     }
@@ -496,7 +595,9 @@ public final class ChromaScreen extends Screen {
     }
 
     @Override
-    public boolean charTyped(CharacterEvent event) { return tab().charTyped(event); }
+    public boolean charTyped(CharacterEvent event) {
+        return tab().charTyped(event);
+    }
 
     public void toggleFullscreen() {
         if (Window.forced(width, height)) return;
@@ -511,7 +612,9 @@ public final class ChromaScreen extends Screen {
         minecraft.setScreen(null);
     }
 
-    void reloadWindow() { window = new Window(); }
+    void reloadWindow() {
+        window = new Window();
+    }
 
     private void store() {
         window.store();
@@ -526,7 +629,9 @@ public final class ChromaScreen extends Screen {
     }
 
     @Override
-    public void tick() { tab().tick(); }
+    public void tick() {
+        tab().tick();
+    }
 
     @Override
     public void removed() {

@@ -17,8 +17,7 @@ class DistributionTest {
             List.of(Color.ofRgb(0xD87F33), Color.ofRgb(0x993333), Color.ofRgb(0xF7E9A3), Color.ofRgb(0x664C33)),
             List.of(0.4, 0.3, 0.2, 0.1));
     private static final Distribution COOL = Distribution.of(
-            List.of(Color.ofRgb(0x334CB2), Color.ofRgb(0x5CDBD5), Color.ofRgb(0x4C7F99)),
-            List.of(0.5, 0.25, 0.25));
+            List.of(Color.ofRgb(0x334CB2), Color.ofRgb(0x5CDBD5), Color.ofRgb(0x4C7F99)), List.of(0.5, 0.25, 0.25));
 
     private static Color grey(int level) {
         return Color.ofRgb(level << 16 | level << 8 | level);
@@ -30,7 +29,10 @@ class DistributionTest {
         assertEquals(List.of(0.75, 0.25), d.weights());
         assertEquals(List.of(Color.ofRgb(0xFF0000), Color.ofRgb(0x0000FF)), d.colours());
         assertEquals(List.of(1.0), Distribution.of(Color.ofRgb(0x123456)).weights());
-        assertEquals(List.of(0.5, 0.5), Distribution.of(List.of(Color.ofRgb(0), Color.ofRgb(1)), List.of(Double.MAX_VALUE, Double.MAX_VALUE)).weights());
+        assertEquals(
+                List.of(0.5, 0.5),
+                Distribution.of(List.of(Color.ofRgb(0), Color.ofRgb(1)), List.of(Double.MAX_VALUE, Double.MAX_VALUE))
+                        .weights());
     }
 
     @Test
@@ -41,9 +43,14 @@ class DistributionTest {
         assertThrows(IllegalArgumentException.class, () -> Distribution.of(List.of(c, c), List.of(1.0, -1.0)));
         assertThrows(IllegalArgumentException.class, () -> Distribution.of(List.of(c, c), List.of(0.0, 0.0)));
         assertThrows(IllegalArgumentException.class, () -> Distribution.of(List.of(c), List.of(Double.NaN)));
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(
+                IllegalArgumentException.class,
                 () -> Distribution.of(Collections.nCopies(9, c), Collections.nCopies(9, 1.0)));
-        assertEquals(8, Distribution.of(Collections.nCopies(8, c), Collections.nCopies(8, 1.0)).colours().size());
+        assertEquals(
+                8,
+                Distribution.of(Collections.nCopies(8, c), Collections.nCopies(8, 1.0))
+                        .colours()
+                        .size());
     }
 
     @Test
@@ -52,7 +59,8 @@ class DistributionTest {
         for (Metric m : Metric.values()) {
             for (Distribution d : List.of(WARM, COOL)) {
                 double mean = 0;
-                for (int i = 0; i < d.colours().size(); i++) mean += d.weights().get(i) * m.distance(target, d.colours().get(i));
+                for (int i = 0; i < d.colours().size(); i++)
+                    mean += d.weights().get(i) * m.distance(target, d.colours().get(i));
                 assertEquals(mean, Distribution.of(target).emd(d, m), 1e-9, m.toString());
                 assertEquals(mean, d.emd(Distribution.of(target), m), 1e-9, m.toString());
             }
@@ -116,7 +124,10 @@ class DistributionTest {
     void transportFindsTheOptimumWhereTheCheapestCellMisleads() {
         double[][] cost = {{0, 1}, {1, 3}};
         assertEquals(1.0, Distribution.transport(new double[] {0.5, 0.5}, new double[] {0.5, 0.5}, cost), 1e-12);
-        assertEquals(0.3 * 2 + 0.7 * 5, Distribution.transport(new double[] {1}, new double[] {0.3, 0.7}, new double[][] {{2, 5}}), 1e-12);
+        assertEquals(
+                0.3 * 2 + 0.7 * 5,
+                Distribution.transport(new double[] {1}, new double[] {0.3, 0.7}, new double[][] {{2, 5}}),
+                1e-12);
     }
 
     @Test
@@ -133,7 +144,8 @@ class DistributionTest {
             for (int i = 0; i < 4; i++) sum += 0.25 * cost[i][order[i]];
             best = Math.min(best, sum);
         }
-        double found = assertTimeoutPreemptively(Duration.ofSeconds(5), () -> Distribution.transport(quarters, quarters, cost));
+        double found = assertTimeoutPreemptively(
+                Duration.ofSeconds(5), () -> Distribution.transport(quarters, quarters, cost));
         assertEquals(best, found, 5e-14);
     }
 
@@ -178,13 +190,18 @@ class DistributionTest {
 
     @Test
     void meanBlendsInLinearLight() {
-        assertEquals(0xBCBCBC, Distribution.of(List.of(grey(0), grey(255)), List.of(1.0, 1.0)).mean().rgb());
+        assertEquals(
+                0xBCBCBC,
+                Distribution.of(List.of(grey(0), grey(255)), List.of(1.0, 1.0))
+                        .mean()
+                        .rgb());
         assertEquals(0x123456, Distribution.of(Color.ofRgb(0x123456)).mean().rgb());
     }
 
     @Test
     void tintMultipliesEveryColour() {
-        Distribution d = Distribution.of(List.of(Color.ofRgb(0xFFFFFF), Color.ofRgb(0x808080)), List.of(1.0, 3.0)).tinted(0x80FF00);
+        Distribution d = Distribution.of(List.of(Color.ofRgb(0xFFFFFF), Color.ofRgb(0x808080)), List.of(1.0, 3.0))
+                .tinted(0x80FF00);
         assertEquals(List.of(Color.ofRgb(0x80FF00), Color.ofRgb(0x408000)), d.colours());
         assertEquals(List.of(0.25, 0.75), d.weights());
     }
@@ -205,7 +222,9 @@ class DistributionTest {
         Distribution d = Distribution.ofPixels(pixels, 16);
         assertEquals(2, d.colours().size());
         assertEquals(4 / 6.0, d.weights().get(0), 1e-12);
-        assertTrue(Metric.SRGB.distance(grey(0x81), d.colours().get(0)) <= Math.sqrt(3) + 1e-9, d.colours().get(0).hex());
+        assertTrue(
+                Metric.SRGB.distance(grey(0x81), d.colours().get(0)) <= Math.sqrt(3) + 1e-9,
+                d.colours().get(0).hex());
         assertEquals(Color.ofRgb(0xFF0000), d.colours().get(1));
     }
 
@@ -223,6 +242,8 @@ class DistributionTest {
         Distribution d = Distribution.ofPixels(pixels, 16);
         assertEquals(List.of(Color.ofRgb(0xFF0000), Color.ofRgb(0x0000FF)), d.colours());
         assertEquals(1 / 1.2, d.weights().get(0), 1e-12);
-        assertEquals(List.of(Color.ofRgb(0)), Distribution.ofPixels(new int[] {0x0FFFFFFF, 0x00FFFFFF}, 16).colours());
+        assertEquals(
+                List.of(Color.ofRgb(0)),
+                Distribution.ofPixels(new int[] {0x0FFFFFFF, 0x00FFFFFF}, 16).colours());
     }
 }

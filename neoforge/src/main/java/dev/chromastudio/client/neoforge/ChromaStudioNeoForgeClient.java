@@ -1,8 +1,8 @@
 package dev.chromastudio.client.neoforge;
 
+import dev.chromastudio.client.ChromaCommand;
 import dev.chromastudio.client.ChromaStudioClient;
 import dev.chromastudio.client.ClientPlatform;
-import dev.chromastudio.client.ChromaCommand;
 import dev.chromastudio.client.Keys;
 import dev.chromastudio.client.action.Capture;
 import dev.chromastudio.client.action.HotbarFill;
@@ -55,15 +55,31 @@ public final class ChromaStudioNeoForgeClient implements ClientPlatform {
             event.registerCategory(Keys.CATEGORY);
             Keys.ALL.forEach(event::register);
         });
-        modBus.addListener(RegisterGuiLayersEvent.class, event -> event.registerAboveAll(
-                Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "hud"), (graphics, tick) -> Hud.render(graphics)));
-        modBus.addListener(AddClientReloadListenersEvent.class, event -> event.addListener(Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "index"),
-                BlockIndex.install(ModList.get().getMods().stream().map(mod -> mod.getModId() + " " + mod.getVersion()).toList())));
-        modBus.addListener(RegisterPictureInPictureRenderersEvent.class, event -> event.register(DioramaPip.State.class, DioramaPip::new));
-        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingIn.class, event -> BlockIndex.get().worldJoined());
-        NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class, event -> event.getDispatcher().register(ChromaCommand.build()));
-        NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, event -> Tooltips.append(event.getItemStack(), event.getToolTip()));
-        NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.AfterEntities.class,
+        modBus.addListener(
+                RegisterGuiLayersEvent.class,
+                event -> event.registerAboveAll(
+                        Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "hud"),
+                        (graphics, tick) -> Hud.render(graphics)));
+        modBus.addListener(
+                AddClientReloadListenersEvent.class,
+                event -> event.addListener(
+                        Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "index"),
+                        BlockIndex.install(ModList.get().getMods().stream()
+                                .map(mod -> mod.getModId() + " " + mod.getVersion())
+                                .toList())));
+        modBus.addListener(
+                RegisterPictureInPictureRenderersEvent.class,
+                event -> event.register(DioramaPip.State.class, DioramaPip::new));
+        NeoForge.EVENT_BUS.addListener(
+                ClientPlayerNetworkEvent.LoggingIn.class,
+                event -> BlockIndex.get().worldJoined());
+        NeoForge.EVENT_BUS.addListener(
+                RegisterClientCommandsEvent.class,
+                event -> event.getDispatcher().register(ChromaCommand.build()));
+        NeoForge.EVENT_BUS.addListener(
+                ItemTooltipEvent.class, event -> Tooltips.append(event.getItemStack(), event.getToolTip()));
+        NeoForge.EVENT_BUS.addListener(
+                RenderLevelStageEvent.AfterEntities.class,
                 event -> Capture.render(event.getPoseStack(), event.getLevelRenderState().cameraRenderState.pos));
         NeoForge.EVENT_BUS.addListener(ClientChatReceivedEvent.System.class, event -> {
             if (HotbarFill.hidesFeedback(event.getMessage(), event.isOverlay())) event.setCanceled(true);
@@ -72,21 +88,47 @@ public final class ChromaStudioNeoForgeClient implements ClientPlatform {
             double turned = event.getScrollDeltaY() != 0 ? event.getScrollDeltaY() : -event.getScrollDeltaX();
             if (ShadeScroll.scrolled((int) Math.signum(turned))) event.setCanceled(true);
         });
-        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> ChromaStudioClient.tick(Minecraft.getInstance()));
+        NeoForge.EVENT_BUS.addListener(
+                ClientTickEvent.Post.class, event -> ChromaStudioClient.tick(Minecraft.getInstance()));
     }
 
-    @Override public Path configDir() { return FMLPaths.CONFIGDIR.get(); }
-    @Override public Path gameDir() { return FMLPaths.GAMEDIR.get(); }
-    @Override public boolean isModLoaded(String id) { return ModList.get().isLoaded(id); }
-    @Override public boolean isFabric() { return false; }
-    @Override public void modelParts(BlockStateModel model, BlockState state, RandomSource random, List<BlockModelPart> out) {
+    @Override
+    public Path configDir() {
+        return FMLPaths.CONFIGDIR.get();
+    }
+
+    @Override
+    public Path gameDir() {
+        return FMLPaths.GAMEDIR.get();
+    }
+
+    @Override
+    public boolean isModLoaded(String id) {
+        return ModList.get().isLoaded(id);
+    }
+
+    @Override
+    public boolean isFabric() {
+        return false;
+    }
+
+    @Override
+    public void modelParts(BlockStateModel model, BlockState state, RandomSource random, List<BlockModelPart> out) {
         model.collectParts(EmptyBlockAndTintGetter.INSTANCE, BlockPos.ZERO, state, random, out);
     }
-    @Override public TextureAtlasSprite particleIcon(BlockStateModel model, BlockState state) {
+
+    @Override
+    public TextureAtlasSprite particleIcon(BlockStateModel model, BlockState state) {
         return model.particleIcon(EmptyBlockAndTintGetter.INSTANCE, BlockPos.ZERO, state);
     }
-    @Override public void submitPicture(GuiGraphics g, PictureInPictureRenderState state) { g.submitPictureInPictureRenderState(state); }
-    @Override public void sendChatCommand(String command) {
+
+    @Override
+    public void submitPicture(GuiGraphics g, PictureInPictureRenderState state) {
+        g.submitPictureInPictureRenderState(state);
+    }
+
+    @Override
+    public void sendChatCommand(String command) {
         ClientPacketListener connection = Minecraft.getInstance().getConnection();
         if (connection != null) connection.sendCommand(command);
     }

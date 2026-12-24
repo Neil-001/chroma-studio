@@ -25,7 +25,8 @@ final class BrushStroke {
 
     @FunctionalInterface
     interface Setup {
-        @Nullable Painter make(Level level) throws Refused;
+        @Nullable
+        Painter make(Level level) throws Refused;
     }
 
     private final BlockRegion shown = AxiomTools.regions.createBlock();
@@ -56,11 +57,18 @@ final class BrushStroke {
         return true;
     }
 
-    boolean active() { return pather != null; }
+    boolean active() {
+        return pather != null;
+    }
 
-    @Nullable Component refused() { return refused; }
+    @Nullable
+    Component refused() {
+        return refused;
+    }
 
-    int sent() { return sent; }
+    int sent() {
+        return sent;
+    }
 
     void forget() {
         refused = null;
@@ -121,7 +129,8 @@ final class BrushStroke {
         long[] at = reached.toLongArray();
         cancel();
         if (q == null || s == null || in == null || m == null) return;
-        refused = AxiomChanges.send(q, m, again -> again(in, s, at, again, q.origin())).orElse(null);
+        refused = AxiomChanges.send(q, m, again -> again(in, s, at, again, q.origin()))
+                .orElse(null);
         if (refused == null) sent = q.size();
     }
 
@@ -130,7 +139,8 @@ final class BrushStroke {
         refused = AxiomChanges.refusal(why);
     }
 
-    static QueuedChanges<BlockState> again(Level level, Setup setup, long[] reached, QueuedChanges.Mask mask, QueuedChanges.Origin origin) {
+    static QueuedChanges<BlockState> again(
+            Level level, Setup setup, long[] reached, QueuedChanges.Mask mask, QueuedChanges.Origin origin) {
         QueuedChanges<BlockState> q = new QueuedChanges<>(origin);
         Painter p;
         try {
@@ -143,8 +153,15 @@ final class BrushStroke {
         return q;
     }
 
-    private static void paint(Level level, Painter painter, QueuedChanges.Mask mask, QueuedChanges<BlockState> q, int x, int y, int z,
-                              @Nullable BlockRegion shown) {
+    private static void paint(
+            Level level,
+            Painter painter,
+            QueuedChanges.Mask mask,
+            QueuedChanges<BlockState> q,
+            int x,
+            int y,
+            int z,
+            @Nullable BlockRegion shown) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         BlockState here = level.getBlockState(pos.set(x, y, z));
         if (mask.allows(x, y, z)) {
@@ -160,6 +177,7 @@ final class BrushStroke {
 
     void tick() {
         if (queued == null) return;
-        if (queued.origin().visit() != AxiomTools.visit() || drawn.missed(AxiomTools.frame())) refuse(QueuedChanges.Refusal.EDITOR);
+        if (queued.origin().visit() != AxiomTools.visit() || drawn.missed(AxiomTools.frame()))
+            refuse(QueuedChanges.Refusal.EDITOR);
     }
 }

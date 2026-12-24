@@ -65,9 +65,13 @@ final class AxiomTools {
         return open;
     }
 
-    static int frame() { return frames.getAsInt(); }
+    static int frame() {
+        return frames.getAsInt();
+    }
 
-    static boolean off() { return AxiomBridge.whyNot().isPresent(); }
+    static boolean off() {
+        return AxiomBridge.whyNot().isPresent();
+    }
 
     static void shutDown(Throwable cause) {
         for (CustomTool tool : new CustomTool[] {brush, gradient, shade, sampler}) {
@@ -85,10 +89,16 @@ final class AxiomTools {
     }
 
     static <T> T service(Class<T> type) {
-        return ServiceLoader.load(type, type.getClassLoader()).findFirst().orElseThrow(() -> new IllegalStateException("Axiom gives no " + type.getSimpleName()));
+        return ServiceLoader.load(type, type.getClassLoader())
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Axiom gives no " + type.getSimpleName()));
     }
 
-    static String tr(String key, Object... args) { return Component.translatable(key, args).getString(); }
+    static String tr(String key, Object... args) {
+        return Component.translatable(key, args).getString();
+    }
 
-    static String count(String key, int n, Object... args) { return tr(Plural.key(key, n), args); }
+    static String count(String key, int n, Object... args) {
+        return tr(Plural.key(key, n), args);
+    }
 }

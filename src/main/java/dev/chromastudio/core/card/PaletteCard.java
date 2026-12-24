@@ -18,7 +18,13 @@ public final class PaletteCard {
     public record Content(String title, String count, String more, String hint, int[] picture, List<Block> blocks) {}
 
     private static final int MARGIN = 30, GAP = 30, CELL = 6, PLATE = 12, BAND = 26, TITLE = 38;
-    private static final int BACK = 0xFF16181D, WELL = 0xFF0D0F12, TEXT = 0xFFF2F3F5, DIM = 0xFF9AA5B3, LINE = 0xFF33373F, PAPER = 0xFFFFFFFF, INK = 0xFF000000;
+    private static final int BACK = 0xFF16181D,
+            WELL = 0xFF0D0F12,
+            TEXT = 0xFFF2F3F5,
+            DIM = 0xFF9AA5B3,
+            LINE = 0xFF33373F,
+            PAPER = 0xFFFFFFFF,
+            INK = 0xFF000000;
     private static final int ONE_COLUMN = 10, ROWS = 12;
 
     private PaletteCard() {}
@@ -33,7 +39,10 @@ public final class PaletteCard {
     }
 
     private static BufferedImage draw(CodeStrip.Grid code, Content c) {
-        int plateH = code.rows() * CELL + 2 * PLATE, bandY = MARGIN + PICTURE_H + GAP, plateY = bandY + BAND + GAP, height = plateY + plateH + 34;
+        int plateH = code.rows() * CELL + 2 * PLATE,
+                bandY = MARGIN + PICTURE_H + GAP,
+                plateY = bandY + BAND + GAP,
+                height = plateY + plateH + 34;
         BufferedImage image = new BufferedImage(WIDTH, height, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = image.createGraphics();
         try {
@@ -54,14 +63,16 @@ public final class PaletteCard {
 
             int total = Math.max(1, c.blocks().stream().mapToInt(Block::share).sum()), sum = 0;
             for (Block b : c.blocks()) {
-                int from = MARGIN + (WIDTH - 2 * MARGIN) * sum / total, to = MARGIN + (WIDTH - 2 * MARGIN) * (sum += b.share()) / total;
+                int from = MARGIN + (WIDTH - 2 * MARGIN) * sum / total,
+                        to = MARGIN + (WIDTH - 2 * MARGIN) * (sum += b.share()) / total;
                 fill(g, 0xFF000000 | b.rgb(), from, bandY, to - from, BAND);
             }
 
             int x0 = (WIDTH - CodeStrip.COLUMNS * CELL) / 2;
             fill(g, PAPER, x0 - PLATE, plateY, WIDTH - 2 * (x0 - PLATE), plateH);
             for (int y = 0; y < code.rows(); y++)
-                for (int x = 0; x < CodeStrip.COLUMNS; x++) if (code.at(x, y)) fill(g, INK, x0 + x * CELL, plateY + PLATE + y * CELL, CELL, CELL);
+                for (int x = 0; x < CodeStrip.COLUMNS; x++)
+                    if (code.at(x, y)) fill(g, INK, x0 + x * CELL, plateY + PLATE + y * CELL, CELL, CELL);
             text(g, font(Font.PLAIN, 15), c.hint(), MARGIN, plateY + plateH + 22, WIDTH - 2 * MARGIN, DIM);
         } finally {
             g.dispose();
@@ -84,21 +95,44 @@ public final class PaletteCard {
             Font small = font(Font.PLAIN, 16);
             int shareW = width(g, small, share);
             text(g, small, share, x + columnW - shareW, y + face / 2 + 6, shareW, DIM);
-            text(g, font(Font.PLAIN, columns == 1 ? 20 : 16), b.name(), x + face + 12, y + face / 2 + 7, columnW - face - 12 - shareW - 10, TEXT);
+            text(
+                    g,
+                    font(Font.PLAIN, columns == 1 ? 20 : 16),
+                    b.name(),
+                    x + face + 12,
+                    y + face / 2 + 7,
+                    columnW - face - 12 - shareW - 10,
+                    TEXT);
         }
-        if (shown < c.blocks().size()) text(g, font(Font.PLAIN, 16), c.more(), x0 + columnW + 16, y0 + (rows - 1) * row + face / 2 + 6, columnW, DIM);
+        if (shown < c.blocks().size())
+            text(
+                    g,
+                    font(Font.PLAIN, 16),
+                    c.more(),
+                    x0 + columnW + 16,
+                    y0 + (rows - 1) * row + face / 2 + 6,
+                    columnW,
+                    DIM);
     }
 
-    public static int hidden(int blocks) { return blocks <= 2 * ROWS ? 0 : blocks - 2 * ROWS + 1; }
+    public static int hidden(int blocks) {
+        return blocks <= 2 * ROWS ? 0 : blocks - 2 * ROWS + 1;
+    }
 
-    private static Font font(int style, int size) { return new Font(Font.SANS_SERIF, style, size); }
+    private static Font font(int style, int size) {
+        return new Font(Font.SANS_SERIF, style, size);
+    }
 
-    private static int width(Graphics2D g, Font font, String s) { return g.getFontMetrics(font).stringWidth(s); }
+    private static int width(Graphics2D g, Font font, String s) {
+        return g.getFontMetrics(font).stringWidth(s);
+    }
 
     private static void text(Graphics2D g, Font font, String s, int x, int baseline, int room, int argb) {
         FontMetrics m = g.getFontMetrics(font);
         String shown = s;
-        for (int end = s.length(); end > 0 && m.stringWidth(shown) > room; shown = s.substring(0, end).stripTrailing() + "…") end = s.offsetByCodePoints(end, -1);
+        for (int end = s.length();
+                end > 0 && m.stringWidth(shown) > room;
+                shown = s.substring(0, end).stripTrailing() + "…") end = s.offsetByCodePoints(end, -1);
         g.setFont(font);
         g.setColor(new Color(argb, true));
         g.drawString(shown, x, baseline);

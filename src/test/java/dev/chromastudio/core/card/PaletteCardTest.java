@@ -28,7 +28,8 @@ import javax.imageio.ImageWriter;
 import org.junit.jupiter.api.Test;
 
 class PaletteCardTest {
-    private static final String MEDIEVAL = "chroma1:cobblestone*5,stone_bricks*4,mossy_cobblestone,cracked_stone_bricks*2,spruce_planks*4,dark_oak_log*2,stripped_spruce_log,white_terracotta*3,deepslate_tiles,glass/Medieval";
+    private static final String MEDIEVAL =
+            "chroma1:cobblestone*5,stone_bricks*4,mossy_cobblestone,cracked_stone_bricks*2,spruce_planks*4,dark_oak_log*2,stripped_spruce_log,white_terracotta*3,deepslate_tiles,glass/Medieval";
 
     private static BufferedImage card(Palette p) {
         Random random = new Random(3);
@@ -40,7 +41,11 @@ class PaletteCardTest {
             Arrays.setAll(face, i -> (i + i / 16) % 2 == 0 ? 0xFF000000 : 0xFFFFFFFF);
             blocks.add(new PaletteCard.Block(face, random.nextInt(0x1000000), e.blockId(), 5));
         }
-        return PaletteCard.draw(p, new PaletteCard.Content(p.name, "10 blocks", "and 3 more", "Import this picture", noise, blocks)).orElseThrow();
+        return PaletteCard.draw(
+                        p,
+                        new PaletteCard.Content(
+                                p.name, "10 blocks", "and 3 more", "Import this picture", noise, blocks))
+                .orElseThrow();
     }
 
     private static BufferedImage scaled(BufferedImage in, double scale) {
@@ -68,7 +73,8 @@ class PaletteCardTest {
     }
 
     private static BufferedImage inside(BufferedImage in, int margin) {
-        BufferedImage out = new BufferedImage(in.getWidth() + 2 * margin + 13, in.getHeight() + 2 * margin, BufferedImage.TYPE_INT_RGB);
+        BufferedImage out = new BufferedImage(
+                in.getWidth() + 2 * margin + 13, in.getHeight() + 2 * margin, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = out.createGraphics();
         g.setColor(java.awt.Color.LIGHT_GRAY);
         g.fillRect(0, 0, out.getWidth(), out.getHeight());
@@ -104,7 +110,8 @@ class PaletteCardTest {
         assertFalse(PaletteCard.read(scaled(card, 0.15)).isPresent());
         BufferedImage cut = card.getSubimage(0, 0, card.getWidth(), card.getHeight() - 100);
         assertFalse(PaletteCard.read(cut).isPresent());
-        assertFalse(PaletteCard.read(new BufferedImage(20, 20, BufferedImage.TYPE_INT_RGB)).isPresent());
+        assertFalse(PaletteCard.read(new BufferedImage(20, 20, BufferedImage.TYPE_INT_RGB))
+                .isPresent());
         Graphics2D g = card.createGraphics();
         g.fillRect(100, card.getHeight() - 90, 160, 30);
         g.fillRect(600, 0, 40, card.getHeight());
@@ -120,16 +127,19 @@ class PaletteCardTest {
                 int column = x / 2 % 8, row = y / 2 % 8, ring = Math.max(Math.abs(column - 3), Math.abs(row - 3));
                 image.setRGB(x, y, column < 7 && row < 7 && ring != 2 ? 0 : 0xFFFFFF);
             }
-        assertFalse(assertTimeout(Duration.ofSeconds(8), () -> PaletteCard.read(image)).isPresent());
+        assertFalse(assertTimeout(Duration.ofSeconds(8), () -> PaletteCard.read(image))
+                .isPresent());
     }
 
     @Test
     void longPalettesGetATallerCodeUntilTheyNoLongerFit() {
         Palette p = new Palette("Everything");
-        for (int i = 0; i < 40; i++) p.entries.add(new PaletteEntry("mod" + i + ":block_" + Integer.toHexString(i * 7919 * 31), "", i + 1));
+        for (int i = 0; i < 40; i++)
+            p.entries.add(new PaletteEntry("mod" + i + ":block_" + Integer.toHexString(i * 7919 * 31), "", i + 1));
         reads(p, card(p), "40 blocks");
         Random random = new Random(1);
-        while (p.entries.size() < 400) p.entries.add(new PaletteEntry("mod:" + Long.toString(random.nextLong(Long.MAX_VALUE), 36), ""));
+        while (p.entries.size() < 400)
+            p.entries.add(new PaletteEntry("mod:" + Long.toString(random.nextLong(Long.MAX_VALUE), 36), ""));
         assertTrue(CodeStrip.encode(CardText.pack(p)).isEmpty());
     }
 

@@ -37,7 +37,9 @@ public final class MatchState {
     private static final RecentColours RECENT = new RecentColours();
     private static int revision;
 
-    public static int revision() { return revision; }
+    public static int revision() {
+        return revision;
+    }
 
     public static void changed() {
         if (entry != null) colour = target().colour();
@@ -45,8 +47,15 @@ public final class MatchState {
     }
 
     private static List<Object> settings() {
-        return List.of(ModSettings.defaultFace, ModSettings.metric, ModSettings.viewingDistance, ModSettings.shading, ModSettings.biomeMode,
-                ModSettings.biome, ModSettings.resultCount, ModSettings.statesSeparately);
+        return List.of(
+                ModSettings.defaultFace,
+                ModSettings.metric,
+                ModSettings.viewingDistance,
+                ModSettings.shading,
+                ModSettings.biomeMode,
+                ModSettings.biome,
+                ModSettings.resultCount,
+                ModSettings.statesSeparately);
     }
 
     public static void follow() {
@@ -69,21 +78,37 @@ public final class MatchState {
         if (stale) changed();
     }
 
-    public static Color colour() { return colour; }
+    public static Color colour() {
+        return colour;
+    }
 
-    public static Entry entry() { return entry; }
+    public static Entry entry() {
+        return entry;
+    }
 
-    public static BlockState entryState() { return entryState; }
+    public static BlockState entryState() {
+        return entryState;
+    }
 
-    public static String entryProperties() { return entryState == null ? "" : Entry.properties(entryState); }
+    public static String entryProperties() {
+        return entryState == null ? "" : Entry.properties(entryState);
+    }
 
-    public static Face entryFace() { return entryFace; }
+    public static Face entryFace() {
+        return entryFace;
+    }
 
-    public static Color lastFlat() { return lastFlat; }
+    public static Color lastFlat() {
+        return lastFlat;
+    }
 
-    public static List<Integer> recent() { return RECENT.list(); }
+    public static List<Integer> recent() {
+        return RECENT.list();
+    }
 
-    public static void remember() { RECENT.push(colour.rgb()); }
+    public static void remember() {
+        RECENT.push(colour.rgb());
+    }
 
     public static MatchFilters filters() {
         if (filters == null) filters = MatchFilters.fromSettings();
@@ -105,7 +130,9 @@ public final class MatchState {
         changed();
     }
 
-    public static void setEntry(Entry e, Face face, TintContext tint) { setEntry(e, e.state(), face, tint); }
+    public static void setEntry(Entry e, Face face, TintContext tint) {
+        setEntry(e, e.state(), face, tint);
+    }
 
     public static void setEntry(Entry e, BlockState state, Face face, TintContext tint) {
         entry = e;
@@ -116,7 +143,9 @@ public final class MatchState {
     }
 
     public static Target target() {
-        return entry == null ? Target.of(colour) : Target.of(entry, entryState, entryFace, entryTint != null ? entryTint : tint());
+        return entry == null
+                ? Target.of(colour)
+                : Target.of(entry, entryState, entryFace, entryTint != null ? entryTint : tint());
     }
 
     private static Face firstFace() {
@@ -152,7 +181,12 @@ public final class MatchState {
     }
 
     public static Query query(int limit) {
-        Query q = new Query().scale(scale()).metric(metric()).shading(ModSettings.shading).tint(tint()).limit(limit);
+        Query q = new Query()
+                .scale(scale())
+                .metric(metric())
+                .shading(ModSettings.shading)
+                .tint(tint())
+                .limit(limit);
         face(q, ModSettings.defaultFace);
         filters().apply(q);
         return q;

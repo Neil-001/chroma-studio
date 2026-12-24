@@ -15,7 +15,8 @@ import java.util.List;
 public final class GradientCodec {
     public static final int FORMAT = 1;
 
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+    private static final Gson GSON =
+            new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     private GradientCodec() {}
 
@@ -74,7 +75,8 @@ public final class GradientCodec {
         if (!o.has("format")) throw new IllegalArgumentException("This file has no format number");
         JsonElement format = o.get("format");
         if (!format.isJsonPrimitive() || !format.getAsJsonPrimitive().isNumber() || format.getAsDouble() != FORMAT) {
-            throw new IllegalArgumentException("This file has format " + format + ", and only format " + FORMAT + " can be read");
+            throw new IllegalArgumentException(
+                    "This file has format " + format + ", and only format " + FORMAT + " can be read");
         }
         List<StoredGradient> out = new ArrayList<>();
         if (o.get("gradients") instanceof JsonArray all) {
@@ -111,8 +113,16 @@ public final class GradientCodec {
             }
         }
         int steps = o.get("steps") instanceof JsonPrimitive p && p.isNumber() ? (int) p.getAsDouble() : blocks.size();
-        return new StoredGradient(name, stops, steps, string(o.get("easing"), ""), string(o.get("arc"), ""), bool(o.get("spread")),
-                string(o.get("kind"), ""), blocks, string(o.get("fit"), ""));
+        return new StoredGradient(
+                name,
+                stops,
+                steps,
+                string(o.get("easing"), ""),
+                string(o.get("arc"), ""),
+                bool(o.get("spread")),
+                string(o.get("kind"), ""),
+                blocks,
+                string(o.get("fit"), ""));
     }
 
     private static PaletteEntry block(JsonObject o) {

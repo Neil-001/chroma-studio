@@ -14,5 +14,7 @@ public final class RecentColours {
         while (colours.size() > KEPT) colours.removeLast();
     }
 
-    public List<Integer> list() { return List.copyOf(colours); }
+    public List<Integer> list() {
+        return List.copyOf(colours);
+    }
 }

@@ -21,7 +21,15 @@ public final class Entry {
     private final String id, properties;
     private final Kind kind;
     private volatile boolean technical;
-    private final boolean creativeOnly, tinted, animated, lightSource, fullCube, solid, opaque, sameTextureAllRound, modelDraws;
+    private final boolean creativeOnly,
+            tinted,
+            animated,
+            lightSource,
+            fullCube,
+            solid,
+            opaque,
+            sameTextureAllRound,
+            modelDraws;
     private final FaceLayers[] faces;
     private final Set<Quirk> quirks;
 
@@ -29,7 +37,14 @@ public final class Entry {
         this(state, id, properties, technical, solid, true, faces);
     }
 
-    Entry(BlockState state, String id, String properties, boolean technical, boolean solid, boolean modelDraws, FaceLayers[] faces) {
+    Entry(
+            BlockState state,
+            String id,
+            String properties,
+            boolean technical,
+            boolean solid,
+            boolean modelDraws,
+            FaceLayers[] faces) {
         this.state = state;
         this.id = id;
         this.properties = properties;
@@ -54,51 +69,93 @@ public final class Entry {
         this.quirks = Quirk.of(state, faces);
     }
 
-    public Block block() { return state.getBlock(); }
+    public Block block() {
+        return state.getBlock();
+    }
 
-    public BlockState state() { return state; }
+    public BlockState state() {
+        return state;
+    }
 
-    public String properties() { return properties; }
+    public String properties() {
+        return properties;
+    }
 
-    public static String properties(BlockState state) { return IndexBuilder.properties(state, state.getBlock().defaultBlockState()); }
+    public static String properties(BlockState state) {
+        return IndexBuilder.properties(state, state.getBlock().defaultBlockState());
+    }
 
-    public boolean isDefaultState() { return state == state.getBlock().defaultBlockState(); }
+    public boolean isDefaultState() {
+        return state == state.getBlock().defaultBlockState();
+    }
 
-    public String id() { return id; }
+    public String id() {
+        return id;
+    }
 
-    public Component name() { return state.getBlock().getName(); }
+    public Component name() {
+        return state.getBlock().getName();
+    }
 
-    public Kind kind() { return kind; }
+    public Kind kind() {
+        return kind;
+    }
 
-    public boolean technical() { return technical; }
+    public boolean technical() {
+        return technical;
+    }
 
-    public boolean creativeOnly() { return creativeOnly; }
+    public boolean creativeOnly() {
+        return creativeOnly;
+    }
 
-    public boolean tinted() { return tinted; }
+    public boolean tinted() {
+        return tinted;
+    }
 
-    public boolean animated() { return animated; }
+    public boolean animated() {
+        return animated;
+    }
 
-    public boolean lightSource() { return lightSource; }
+    public boolean lightSource() {
+        return lightSource;
+    }
 
-    public boolean fullCube() { return fullCube; }
+    public boolean fullCube() {
+        return fullCube;
+    }
 
-    public boolean solid() { return solid; }
+    public boolean solid() {
+        return solid;
+    }
 
-    public boolean opaque() { return opaque; }
+    public boolean opaque() {
+        return opaque;
+    }
 
-    public boolean sameTextureAllRound() { return sameTextureAllRound; }
+    public boolean sameTextureAllRound() {
+        return sameTextureAllRound;
+    }
 
-    public Set<Quirk> quirks() { return quirks; }
+    public Set<Quirk> quirks() {
+        return quirks;
+    }
 
     public boolean blockEntityRendered() {
         return state.getBlock() instanceof EntityBlock && (!modelDraws || state.getBlock() instanceof BellBlock);
     }
 
-    public boolean modelDraws() { return modelDraws; }
+    public boolean modelDraws() {
+        return modelDraws;
+    }
 
-    public TextureStats face(Face f, TintContext tint) { return sampled(f, tint).stats; }
+    public TextureStats face(Face f, TintContext tint) {
+        return sampled(f, tint).stats;
+    }
 
-    public TextureStats face(Face f, BlockState as, TintContext tint) { return layers(f).sample(as, tint).stats; }
+    public TextureStats face(Face f, BlockState as, TintContext tint) {
+        return layers(f).sample(as, tint).stats;
+    }
 
     public Face bestFace(Target t, Scale s, Metric m, TintContext tint) {
         Face best = Face.UP;
@@ -113,15 +170,25 @@ public final class Entry {
         return best;
     }
 
-    public List<String> textures(Face f) { return layers(f).layers.stream().map(FaceLayers.Layer::sprite).toList(); }
+    public List<String> textures(Face f) {
+        return layers(f).layers.stream().map(FaceLayers.Layer::sprite).toList();
+    }
 
-    public int tint(Face f, TintContext tint) { return layers(f).firstTint(tint, state); }
+    public int tint(Face f, TintContext tint) {
+        return layers(f).firstTint(tint, state);
+    }
 
-    void technical(boolean value) { technical = value; }
+    void technical(boolean value) {
+        technical = value;
+    }
 
-    Sampled sampled(Face f, TintContext tint) { return layers(f).sample(state, tint); }
+    Sampled sampled(Face f, TintContext tint) {
+        return layers(f).sample(state, tint);
+    }
 
-    Color mean(Face f, BlockState as, TintContext tint) { return layers(f).sample(as, tint).stats.mean(Scale.T1); }
+    Color mean(Face f, BlockState as, TintContext tint) {
+        return layers(f).sample(as, tint).stats.mean(Scale.T1);
+    }
 
     FaceLayers layers(Face f) {
         if (f == Face.ANY) throw new IllegalArgumentException("ANY is not one face");
@@ -134,5 +201,7 @@ public final class Entry {
     }
 
     @Override
-    public String toString() { return properties.isEmpty() ? id : id + "[" + properties + "]"; }
+    public String toString() {
+        return properties.isEmpty() ? id : id + "[" + properties + "]";
+    }
 }

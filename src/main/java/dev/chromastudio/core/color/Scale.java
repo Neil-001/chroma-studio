@@ -1,7 +1,11 @@
 package dev.chromastudio.core.color;
 
 public enum Scale {
-    T16(16), T8(8), T4(4), T2(2), T1(1);
+    T16(16),
+    T8(8),
+    T4(4),
+    T2(2),
+    T1(1);
 
     public final int texels;
 

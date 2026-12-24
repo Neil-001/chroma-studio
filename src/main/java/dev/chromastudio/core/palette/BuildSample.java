@@ -23,13 +23,16 @@ public final class BuildSample {
         String was = id == null ? at.remove(p) : at.put(p, id);
         if (id != null && id.equals(was)) return false;
         boolean seen = counted(was) || counted(id);
-        if (was != null && counts.computeIfPresent(was, (ignored, n) -> n == 1 ? null : n - 1) == null) removed.remove(was);
+        if (was != null && counts.computeIfPresent(was, (ignored, n) -> n == 1 ? null : n - 1) == null)
+            removed.remove(was);
         if (id != null) counts.merge(id, 1, Integer::sum);
         rows = null;
         return seen;
     }
 
-    private boolean counted(String id) { return id != null && !removed.contains(id); }
+    private boolean counted(String id) {
+        return id != null && !removed.contains(id);
+    }
 
     public void remove(String id) {
         if (counts.containsKey(id) && removed.add(id)) rows = null;
@@ -39,9 +42,13 @@ public final class BuildSample {
         if (removed.remove(id)) rows = null;
     }
 
-    public int count(String id) { return counts.getOrDefault(id, 0); }
+    public int count(String id) {
+        return counts.getOrDefault(id, 0);
+    }
 
-    public boolean isEmpty() { return at.isEmpty(); }
+    public boolean isEmpty() {
+        return at.isEmpty();
+    }
 
     public void clear() {
         at.clear();
@@ -72,7 +79,9 @@ public final class BuildSample {
         return n;
     }
 
-    public String kindAt(int x, int y, int z) { return at.get(BuildSearch.pack(x, y, z)); }
+    public String kindAt(int x, int y, int z) {
+        return at.get(BuildSearch.pack(x, y, z));
+    }
 
     public boolean leftOut(int x, int y, int z) {
         String id = at.get(BuildSearch.pack(x, y, z));

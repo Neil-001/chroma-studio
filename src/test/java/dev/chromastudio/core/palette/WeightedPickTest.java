@@ -11,8 +11,10 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class WeightedPickTest {
-    private static final List<PaletteEntry> ENTRIES = List.of(new PaletteEntry("minecraft:stone", "", 3),
-            new PaletteEntry("minecraft:andesite", "", 1), new PaletteEntry("minecraft:cobblestone", "", 6));
+    private static final List<PaletteEntry> ENTRIES = List.of(
+            new PaletteEntry("minecraft:stone", "", 3),
+            new PaletteEntry("minecraft:andesite", "", 1),
+            new PaletteEntry("minecraft:cobblestone", "", 6));
 
     @Test
     void eachItemHasItsShareOfTheRange() {
@@ -30,7 +32,9 @@ class WeightedPickTest {
     void positionsAreScatteredByWeight() {
         WeightedPick<PaletteEntry> pick = new WeightedPick<>(ENTRIES, PaletteEntry::weight);
         Map<String, Integer> counts = new HashMap<>();
-        for (int x = 0; x < 40; x++) for (int y = 0; y < 25; y++) for (int z = 0; z < 10; z++) counts.merge(pick.at(7, x, y, z).blockId(), 1, Integer::sum);
+        for (int x = 0; x < 40; x++)
+            for (int y = 0; y < 25; y++)
+                for (int z = 0; z < 10; z++) counts.merge(pick.at(7, x, y, z).blockId(), 1, Integer::sum);
         assertTrue(Math.abs(counts.get("minecraft:stone") - 3000) < 200, counts::toString);
         assertTrue(Math.abs(counts.get("minecraft:andesite") - 1000) < 200, counts::toString);
         assertTrue(Math.abs(counts.get("minecraft:cobblestone") - 6000) < 200, counts::toString);
@@ -49,6 +53,8 @@ class WeightedPickTest {
 
     @Test
     void nothingToPickFromIsRefused() {
-        assertThrows(IllegalArgumentException.class, () -> new WeightedPick<>(List.<PaletteEntry>of(), PaletteEntry::weight));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new WeightedPick<>(List.<PaletteEntry>of(), PaletteEntry::weight));
     }
 }
