@@ -31,6 +31,7 @@ import dev.chromastudio.core.palette.Gradient;
 import dev.chromastudio.core.palette.GradientFit;
 import dev.chromastudio.core.palette.HueArc;
 import dev.chromastudio.core.palette.Ramp;
+import dev.chromastudio.core.text.MaterialSets;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;

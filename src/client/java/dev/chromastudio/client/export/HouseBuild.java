@@ -2,7 +2,6 @@ package dev.chromastudio.client.export;
 
 import dev.chromastudio.client.action.PaletteBlocks;
 import dev.chromastudio.client.index.Kind;
-import dev.chromastudio.client.index.MaterialSets;
 import dev.chromastudio.client.index.Quirk;
 import dev.chromastudio.core.color.Color;
 import dev.chromastudio.core.export.House;
@@ -11,6 +10,7 @@ import dev.chromastudio.core.export.House.Part;
 import dev.chromastudio.core.export.House.Role;
 import dev.chromastudio.core.palette.Palette;
 import dev.chromastudio.core.palette.PaletteEntry;
+import dev.chromastudio.core.text.MaterialSets;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;

@@ -35,7 +35,6 @@
 - `HotbarFill.fill` plans against an inventory copy because operator commands execute later. `roomFor` mirrors `/give` stack order so Undo can find changed slots. Creative drops wait in the queue the root `AGENTS.md` describes.
 - Honour the confirmed `intoAxiom` choice even if Axiom hotbars become unavailable while the dialog is open.
 - Refuse new fills while a partial fill has slots left to undo. Another fill would replace the undo record.
-- `CommandReplies` can suppress a matching success reply to a command the player types during its reply window.
 - `HotbarFill` records the Axiom hotbar number for Undo across swaps. Axiom Undo requires creative mode for immediate readback. Operators can undo ordinary fills through commands.
 
 ## Recipe viewers

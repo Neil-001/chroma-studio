@@ -11,6 +11,7 @@ import dev.chromastudio.client.input.CharacterEvent;
 import dev.chromastudio.client.input.KeyEvent;
 import dev.chromastudio.client.input.MouseButtonEvent;
 import dev.chromastudio.core.color.Color;
+import dev.chromastudio.core.ui.SettingsFilter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;

@@ -32,6 +32,7 @@ import dev.chromastudio.core.palette.BuildSample;
 import dev.chromastudio.core.palette.Palette;
 import dev.chromastudio.core.palette.PaletteEntry;
 import dev.chromastudio.core.text.Plural;
+import dev.chromastudio.core.ui.PaletteSearch;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;

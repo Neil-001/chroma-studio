@@ -6,22 +6,12 @@
     <property name="files" value="src[\\/]client[\\/]java[\\/]dev[\\/]chromastudio[\\/]api[\\/]"/>
   </module>
   <module name="SuppressionSingleFilter">
-    <property name="id" value="CoreBoundary"/>
-    <property name="files" value="^(?!.*[\\/]src[\\/]main[\\/]java[\\/]dev[\\/]chromastudio[\\/]core[\\/])"/>
-  </module>
-  <module name="SuppressionSingleFilter">
     <property name="id" value="LoaderBoundary"/>
     <property name="files" value="[\\/](fabric|neoforge)[\\/]src[\\/]|[\\/]src[\\/]test[\\/]"/>
   </module>
   <module name="SuppressionSingleFilter">
     <property name="id" value="AxiomBoundary"/>
     <property name="files" value="[\\/]dev[\\/]chromastudio[\\/]client[\\/]axiom[\\/]|[\\/]src[\\/]test[\\/]"/>
-  </module>
-  <module name="RegexpSingleline">
-    <property name="id" value="CoreBoundary"/>
-    <property name="fileExtensions" value="java"/>
-    <property name="format" value="\b(net\.minecraft|com\.mojang)\b"/>
-    <property name="message" value="dev.chromastudio.core stays independent of Minecraft."/>
   </module>
   <module name="RegexpSingleline">
     <property name="id" value="LoaderBoundary"/>

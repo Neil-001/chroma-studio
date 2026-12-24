@@ -15,7 +15,6 @@
 - `Entry.blockEntityRendered` includes bells because their model only draws the frame. Particle textures approximate block entity models.
 - `BlockIndex.looks` groups by the matched face, so sandstone stairs and slabs join sandstone on a side and part ways on top. `PLAINEST` picks the block to show.
 - Put subclasses before parents in `Kind.BY_CLASS` when they need their own kind. Copper grates share glass's class and need light and shape checks.
-- Put longer suffixes first in `MaterialSets.SUFFIXES` when one ends in another.
 - Modded shapes and tint sources can throw without a real world. `IndexBuilder.solid` assumes solidity, `Kind.fullCube` declines to count a full cube, and `Tints.colour` uses no tint in that case.
 - Keep vanilla queries in `IndexBuilder.tintSource` and `Kind.lightEmission` because NeoForge's replacements expect context the index lacks.
 - 1.21.1 has no tint sources. `TintSource.of` asks `BlockColors` with the state, world, position and tint index, as the game does for a quad, and answers -1 for no tint. Water's tint comes from the same block colours.

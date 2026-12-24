@@ -50,6 +50,20 @@ subprojects {
 			sourceCompatibility = JavaVersion.VERSION_21
 			targetCompatibility = JavaVersion.VERSION_21
 		}
+
+		dependencies {
+			testImplementation "org.junit.jupiter:junit-jupiter:${rootProject.junit_version}"
+			testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+		}
+
+		tasks.withType(Test).configureEach {
+			useJUnitPlatform()
+			systemProperty 'chroma.timing', System.getProperty('chroma.timing', 'false')
+			testLogging {
+				events 'failed'
+				exceptionFormat = 'full'
+			}
+		}
 	}
 
 	plugins.withId('net.ltgt.errorprone') {
