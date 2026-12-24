@@ -1,5 +1,6 @@
 package dev.chromastudio.startup;
 
+import dev.chromastudio.api.ChromaStudioApi;
 import dev.chromastudio.client.ui.ChromaScreen;
 import dev.chromastudio.client.ui.SettingsScreen;
 import java.io.IOException;
@@ -36,10 +37,14 @@ public final class StartupTest {
     public StartupTest() {
         steps.add(new Step(
                 "the title screen", () -> mc.gui.screen() != null && mc.gui.overlay() == null, this::createWorld));
-        steps.add(new Step("the world", () -> mc.player != null && mc.gui.screen() == null, () -> {
-            MixinEnvironment.getCurrentEnvironment().audit();
-            ChromaScreen.open(null);
-        }));
+        steps.add(new Step(
+                "the world",
+                () -> mc.player != null && mc.gui.screen() == null,
+                () -> MixinEnvironment.getCurrentEnvironment().audit()));
+        steps.add(new Step(
+                "the block index",
+                () -> !ChromaStudioApi.closest(0x808080, 1).isEmpty(),
+                () -> ChromaScreen.open(null)));
         for (String tab : ChromaScreen.tabIds()) {
             steps.add(new Step("the window", this::windowSettled, () -> ChromaScreen.open(tab)));
             steps.add(new Step("the " + tab + " tab", this::windowSettled, () -> capture(tab)));
