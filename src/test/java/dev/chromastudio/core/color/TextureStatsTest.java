@@ -33,9 +33,12 @@ class TextureStatsTest {
         for (Scale scale : List.of(Scale.T16, Scale.T8, Scale.T4, Scale.T2)) {
             int[] pixels = s.pixels(scale);
             assertEquals(scale.texels * scale.texels, pixels.length);
-            for (int i = 0; i < pixels.length; i++) assertEquals(i % scale.texels < scale.texels / 2 ? RED : BLUE, pixels[i]);
+            for (int i = 0; i < pixels.length; i++)
+                assertEquals(i % scale.texels < scale.texels / 2 ? RED : BLUE, pixels[i]);
             assertEquals(List.of(0.5, 0.5), s.distribution(scale).weights());
-            assertEquals(List.of(Color.ofRgb(0x0000FF), Color.ofRgb(0xFF0000)), sortedByRgb(s.distribution(scale).colours()));
+            assertEquals(
+                    List.of(Color.ofRgb(0x0000FF), Color.ofRgb(0xFF0000)),
+                    sortedByRgb(s.distribution(scale).colours()));
         }
         assertArrayEquals(new int[] {0xFFBC00BC}, s.pixels(Scale.T1));
         assertEquals(List.of(Color.ofRgb(0xBC00BC)), s.distribution(Scale.T1).colours());
@@ -73,7 +76,8 @@ class TextureStatsTest {
     void sidesMayDiffer() {
         int[] argb = new int[32 * 16];
         for (int i = 0; i < argb.length; i++) argb[i] = i % 32 < 16 ? RED : BLUE;
-        assertArrayEquals(new int[] {RED, BLUE, RED, BLUE}, TextureStats.of(argb, 32, 16).pixels(Scale.T2));
+        assertArrayEquals(
+                new int[] {RED, BLUE, RED, BLUE}, TextureStats.of(argb, 32, 16).pixels(Scale.T2));
     }
 
     @Test
@@ -121,7 +125,9 @@ class TextureStatsTest {
         assertEquals(0x10FF0000, s.pixels(Scale.T16)[0]);
         assertEquals(0, s.pixels(Scale.T1)[0] >>> 24);
         assertEquals(0, s.spread());
-        assertEquals(List.of(Color.ofRgb(0x800000)), s.tinted(0x808080).distribution(Scale.T1).colours());
+        assertEquals(
+                List.of(Color.ofRgb(0x800000)),
+                s.tinted(0x808080).distribution(Scale.T1).colours());
         assertEquals(0x800000, s.tinted(0x808080).mean(Scale.T1).rgb());
     }
 
@@ -161,7 +167,9 @@ class TextureStatsTest {
             assertArrayEquals(filled(scale.texels * scale.texels, 0xFF5E8E2F), s.pixels(scale));
             assertEquals(List.of(Color.ofRgb(0x5E8E2F)), s.distribution(scale).colours());
         }
-        assertEquals(List.of(Color.ofRgb(0x000000), Color.ofRgb(0x80C040)), sortedByRgb(s.distribution(Scale.T16).colours()));
+        assertEquals(
+                List.of(Color.ofRgb(0x000000), Color.ofRgb(0x80C040)),
+                sortedByRgb(s.distribution(Scale.T16).colours()));
         assertEquals(0x5E8E2F, s.mean(Scale.T16).rgb());
         assertEquals(1, s.coverage());
         assertEquals(Metric.OKLAB.distance(Color.ofRgb(0), Color.ofRgb(0x80C040)) / 2, s.spread(), 1e-9);
@@ -170,7 +178,9 @@ class TextureStatsTest {
     }
 
     private static List<Color> sortedByRgb(List<Color> colours) {
-        return colours.stream().sorted((a, b) -> Integer.compare(a.rgb(), b.rgb())).toList();
+        return colours.stream()
+                .sorted((a, b) -> Integer.compare(a.rgb(), b.rgb()))
+                .toList();
     }
 
     @Test
@@ -181,7 +191,10 @@ class TextureStatsTest {
 
     @Test
     void badgeBands() {
-        assertEquals(Badge.FLAT, texture(16, (x, y) -> (x + y) % 2 == 0 ? 0xFF808080 : 0xFF818181).badge());
+        assertEquals(
+                Badge.FLAT,
+                texture(16, (x, y) -> (x + y) % 2 == 0 ? 0xFF808080 : 0xFF818181)
+                        .badge());
         assertEquals(Badge.FLAT, texture(16, (_, _) -> 0xFF5EA919).badge());
         TextureStats grainy = texture(16, (x, y) -> (x + y) % 2 == 0 ? 0xFF707070 : 0xFF909090);
         assertEquals(0.054, grainy.spread(), 0.002);
@@ -208,7 +221,9 @@ class TextureStatsTest {
 
     @Test
     void scalesHalveDownToOne() {
-        assertArrayEquals(new int[] {16, 8, 4, 2, 1}, Arrays.stream(Scale.values()).mapToInt(s -> s.texels).toArray());
+        assertArrayEquals(
+                new int[] {16, 8, 4, 2, 1},
+                Arrays.stream(Scale.values()).mapToInt(s -> s.texels).toArray());
         assertEquals(Scale.T8, Scale.T16.next());
         assertEquals(Scale.T1, Scale.T2.next());
         assertEquals(Scale.T1, Scale.T1.next());

@@ -11,5 +11,7 @@ public final class ToolManager {
     public static List<Tool> tools = new ArrayList<>();
     public static Map<Tool, Object> keybindMap = new HashMap<>();
 
-    public static List<Tool> getTools() { return tools; }
+    public static List<Tool> getTools() {
+        return tools;
+    }
 }

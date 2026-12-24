@@ -45,14 +45,26 @@ public final class Widgets extends AbstractContainerEventHandler {
     private double wheelRows;
     private boolean draggingBar, wheelNeedsClick;
 
-    private static Font font() { return Minecraft.getInstance().font; }
+    private static Font font() {
+        return Minecraft.getInstance().font;
+    }
 
-    public static int tw(Component text) { return font().width(text); }
-    public static int tw(String text) { return font().width(text); }
-    public static int buttonWidth(Component label) { return tw(label) + 10; }
+    public static int tw(Component text) {
+        return font().width(text);
+    }
+
+    public static int tw(String text) {
+        return font().width(text);
+    }
+
+    public static int buttonWidth(Component label) {
+        return tw(label) + 10;
+    }
 
     @Override
-    public List<AbstractWidget> children() { return children; }
+    public List<AbstractWidget> children() {
+        return children;
+    }
 
     public <T extends AbstractWidget> T add(T widget) {
         children.add(widget);
@@ -61,7 +73,9 @@ public final class Widgets extends AbstractContainerEventHandler {
         return widget;
     }
 
-    public void onRightClick(AbstractWidget widget, Runnable action) { reverse.put(widget, action); }
+    public void onRightClick(AbstractWidget widget, Runnable action) {
+        reverse.put(widget, action);
+    }
 
     public void clear() {
         setFocused(null);
@@ -72,26 +86,44 @@ public final class Widgets extends AbstractContainerEventHandler {
         baseY.clear();
     }
 
-    public Button button(int x, int y, Component label, Runnable action) { return button(x, y, buttonWidth(label), label, action); }
+    public Button button(int x, int y, Component label, Runnable action) {
+        return button(x, y, buttonWidth(label), label, action);
+    }
 
     public Button button(int x, int y, int w, Component label, Runnable action) {
         return add(Button.builder(label, _ -> action.run()).bounds(x, y, w, H).build());
     }
 
-    public <T> CycleButton<T> cycler(int x, int y, int w, Component label, List<T> values, T initial,
-                                     Function<T, Component> names, Consumer<T> onChange) {
+    public <T> CycleButton<T> cycler(
+            int x,
+            int y,
+            int w,
+            Component label,
+            List<T> values,
+            T initial,
+            Function<T, Component> names,
+            Consumer<T> onChange) {
         return cycler(x, y, w, label, values, initial, names, onChange, null);
     }
 
-    public <T> CycleButton<T> cycler(int x, int y, int w, Component label, List<T> values, T initial,
-                                     Function<T, Component> names, Consumer<T> onChange, Component tip) {
+    public <T> CycleButton<T> cycler(
+            int x,
+            int y,
+            int w,
+            Component label,
+            List<T> values,
+            T initial,
+            Function<T, Component> names,
+            Consumer<T> onChange,
+            Component tip) {
         CycleButton.Builder<T> builder = CycleButton.builder(names, initial).withValues(values);
         if (label == null) builder.displayOnlyValue();
         if (tip != null) {
             Tooltip tooltip = Tooltip.create(tip);
             builder.withTooltip(_ -> tooltip);
         }
-        CycleButton<T> b = builder.create(x, y, w, H, label == null ? Component.empty() : label, (_, v) -> onChange.accept(v));
+        CycleButton<T> b =
+                builder.create(x, y, w, H, label == null ? Component.empty() : label, (_, v) -> onChange.accept(v));
         Consumer<Boolean> step = forwards -> {
             T to = values.get((values.indexOf(b.getValue()) + (forwards ? 1 : values.size() - 1)) % values.size());
             b.setValue(to);
@@ -102,21 +134,42 @@ public final class Widgets extends AbstractContainerEventHandler {
         return add(b);
     }
 
-    public CycleButton<Boolean> toggle(int x, int y, int w, Component label, boolean initial, Consumer<Boolean> onChange) {
+    public CycleButton<Boolean> toggle(
+            int x, int y, int w, Component label, boolean initial, Consumer<Boolean> onChange) {
         return toggle(x, y, w, label, initial, onChange, null);
     }
 
-    public CycleButton<Boolean> toggle(int x, int y, int w, Component label, boolean initial, Consumer<Boolean> onChange, Component tip) {
+    public CycleButton<Boolean> toggle(
+            int x, int y, int w, Component label, boolean initial, Consumer<Boolean> onChange, Component tip) {
         return cycler(x, y, w, label, List.of(true, false), initial, CommonComponents::optionStatus, onChange, tip);
     }
 
     private record Spinner(EditBox field, Arrow up, Arrow down, double[] value, double min, double max) {}
 
-    public EditBox spin(int x, int y, int w, double value, double step, double min, double max, boolean integer, DoubleConsumer onChange) {
+    public EditBox spin(
+            int x,
+            int y,
+            int w,
+            double value,
+            double step,
+            double min,
+            double max,
+            boolean integer,
+            DoubleConsumer onChange) {
         return spin(x, y, w, value, step, min, max, integer, Double.NaN, onChange);
     }
 
-    public EditBox spin(int x, int y, int w, double value, double step, double min, double max, boolean integer, double blank, DoubleConsumer onChange) {
+    public EditBox spin(
+            int x,
+            int y,
+            int w,
+            double value,
+            double step,
+            double min,
+            double max,
+            boolean integer,
+            double blank,
+            DoubleConsumer onChange) {
         EditBox f = new EditBox(font(), x, y, w - ARROW_SLOT, H, Component.empty());
         f.setMaxLength(32);
         f.setValue(number(value, integer));
@@ -136,13 +189,19 @@ public final class Widgets extends AbstractContainerEventHandler {
                 return;
             }
         });
-        f.setTooltip(Tooltip.create(Component.translatable("widget.chromastudio.range", number(min, integer), number(max, integer))));
+        f.setTooltip(Tooltip.create(
+                Component.translatable("widget.chromastudio.range", number(min, integer), number(max, integer))));
         add(f);
         int top = H / 2, ax = x + w - ARROW_SLOT + 1;
         Runnable up = () -> f.setValue(number(Math.min(max, current[0] + step), integer));
         Runnable down = () -> f.setValue(number(Math.max(min, current[0] - step), integer));
-        spinners.add(new Spinner(f, add(new Arrow(ax, y, ARROW_SLOT - 1, top, true, up)), add(new Arrow(ax, y + top, ARROW_SLOT - 1, H - top, false, down)),
-                current, min, max));
+        spinners.add(new Spinner(
+                f,
+                add(new Arrow(ax, y, ARROW_SLOT - 1, top, true, up)),
+                add(new Arrow(ax, y + top, ARROW_SLOT - 1, H - top, false, down)),
+                current,
+                min,
+                max));
         return f;
     }
 
@@ -178,7 +237,9 @@ public final class Widgets extends AbstractContainerEventHandler {
         return f;
     }
 
-    public AbstractWidget label(int x, int y, Component text, int colour) { return add(new Label(x, y, text, colour)); }
+    public AbstractWidget label(int x, int y, Component text, int colour) {
+        return add(new Label(x, y, text, colour));
+    }
 
     public static <T extends AbstractWidget> T disable(T widget, Component why) {
         widget.active = false;
@@ -193,13 +254,21 @@ public final class Widgets extends AbstractContainerEventHandler {
         scrollTo(scroll);
     }
 
-    public void wheelNeedsClick() { wheelNeedsClick = true; }
+    public void wheelNeedsClick() {
+        wheelNeedsClick = true;
+    }
 
-    public void scrollByRows(int height) { rowStep = height; }
+    public void scrollByRows(int height) {
+        rowStep = height;
+    }
 
-    private int maxScroll() { return viewport == null ? 0 : Math.max(0, contentHeight - viewport.h()); }
+    private int maxScroll() {
+        return viewport == null ? 0 : Math.max(0, contentHeight - viewport.h());
+    }
 
-    public int scrolled() { return scroll; }
+    public int scrolled() {
+        return scroll;
+    }
 
     public void scrollTo(int to) {
         if (rowStep > 0) to = Math.round((float) to / rowStep) * rowStep;
@@ -207,7 +276,9 @@ public final class Widgets extends AbstractContainerEventHandler {
         for (AbstractWidget w : children) w.setY(baseY.get(w) - scroll);
     }
 
-    public boolean typing() { return getFocused() instanceof EditBox f && f.isFocused() && f.active; }
+    public boolean typing() {
+        return getFocused() instanceof EditBox f && f.isFocused() && f.active;
+    }
 
     public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         for (Spinner sp : spinners) {
@@ -225,7 +296,9 @@ public final class Widgets extends AbstractContainerEventHandler {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
         if (viewport != null) {
-            if (maxScroll() > 0 && event.button() == InputConstants.MOUSE_BUTTON_LEFT && overBar(viewport, event.x(), event.y())) {
+            if (maxScroll() > 0
+                    && event.button() == InputConstants.MOUSE_BUTTON_LEFT
+                    && overBar(viewport, event.x(), event.y())) {
                 draggingBar = true;
                 scrollTo(barScroll(viewport, maxScroll(), event.y()));
                 return true;
@@ -280,7 +353,8 @@ public final class Widgets extends AbstractContainerEventHandler {
         if (!wheelNeedsClick)
             for (var e : wheel.entrySet()) {
                 AbstractWidget w = e.getKey();
-                if (!w.isVisible() || mx < w.getX() || mx >= w.getRight() || my < w.getY() || my >= w.getBottom()) continue;
+                if (!w.isVisible() || mx < w.getX() || mx >= w.getRight() || my < w.getY() || my >= w.getBottom())
+                    continue;
                 if (w.active) e.getValue().accept(v < 0);
                 return true;
             }
@@ -301,17 +375,30 @@ public final class Widgets extends AbstractContainerEventHandler {
         private final Runnable action;
 
         Arrow(int x, int y, int w, int h, boolean up, Runnable action) {
-            super(x, y, w, h, Component.translatable(up ? "widget.chromastudio.increase" : "widget.chromastudio.decrease"));
+            super(
+                    x,
+                    y,
+                    w,
+                    h,
+                    Component.translatable(up ? "widget.chromastudio.increase" : "widget.chromastudio.decrease"));
             this.up = up;
             this.action = action;
         }
 
-        @Override public void onPress(InputWithModifiers input) { action.run(); }
+        @Override
+        public void onPress(InputWithModifiers input) {
+            action.run();
+        }
 
         @Override
         protected void extractContents(GuiGraphicsExtractor g) {
             int x = getX(), y = getY();
-            g.fill(x, y, x + width, y + height, !active ? Theme.CONTROL_OFF : isHovered() ? Theme.CONTROL_HOVER : Theme.CONTROL);
+            g.fill(
+                    x,
+                    y,
+                    x + width,
+                    y + height,
+                    !active ? Theme.CONTROL_OFF : isHovered() ? Theme.CONTROL_HOVER : Theme.CONTROL);
             int c = active ? Theme.TEXT : Theme.GREYED, cx = x + width / 2, cy = y + height / 2;
             for (int r = 0; r < 3; r++) {
                 int half = up ? r : 2 - r, yy = cy - 1 + r - (up ? 1 : 0);
@@ -320,7 +407,9 @@ public final class Widgets extends AbstractContainerEventHandler {
         }
 
         @Override
-        protected void updateWidgetNarration(NarrationElementOutput builder) { defaultButtonNarrationText(builder); }
+        protected void updateWidgetNarration(NarrationElementOutput builder) {
+            defaultButtonNarrationText(builder);
+        }
     }
 
     private static final class Label extends AbstractWidget {
@@ -338,14 +427,16 @@ public final class Widgets extends AbstractContainerEventHandler {
         }
 
         @Override
-        protected void updateWidgetNarration(NarrationElementOutput builder) { }
+        protected void updateWidgetNarration(NarrationElementOutput builder) {}
     }
 
     private static boolean overBar(Bounds area, double mx, double my) {
         return mx >= area.right() - BAR_W - 2 && mx < area.right() && my >= area.y() && my < area.bottom();
     }
 
-    private static int barLength(Bounds area, int max) { return Math.max(10, (int) ((long) area.h() * area.h() / (max + area.h()))); }
+    private static int barLength(Bounds area, int max) {
+        return Math.max(10, (int) ((long) area.h() * area.h() / (max + area.h())));
+    }
 
     private static int barScroll(Bounds area, int max, double my) {
         int bar = barLength(area, max), track = area.h() - bar;
@@ -375,7 +466,9 @@ public final class Widgets extends AbstractContainerEventHandler {
             this.count = count;
         }
 
-        private int max() { return Math.max(0, count.getAsInt() * rowHeight - area.h()); }
+        private int max() {
+            return Math.max(0, count.getAsInt() * rowHeight - area.h());
+        }
 
         public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, Row row) {
             scroll = Math.min(scroll, max());
@@ -409,7 +502,9 @@ public final class Widgets extends AbstractContainerEventHandler {
         }
 
         public boolean mouseClicked(MouseButtonEvent event) {
-            if (max() <= 0 || event.button() != InputConstants.MOUSE_BUTTON_LEFT || !overBar(area, event.x(), event.y())) return false;
+            if (max() <= 0
+                    || event.button() != InputConstants.MOUSE_BUTTON_LEFT
+                    || !overBar(area, event.x(), event.y())) return false;
             draggingBar = true;
             scroll = Math.max(0, Math.min(max(), barScroll(area, max(), event.y())));
             return true;
@@ -442,7 +537,9 @@ public final class Widgets extends AbstractContainerEventHandler {
         g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFF000000 | rgb);
     }
 
-    public static void blockIcon(GuiGraphicsExtractor g, Block block, int x, int y) { blockIcon(g, new ItemStack(block), x, y); }
+    public static void blockIcon(GuiGraphicsExtractor g, Block block, int x, int y) {
+        blockIcon(g, new ItemStack(block), x, y);
+    }
 
     public static void blockIcon(GuiGraphicsExtractor g, ItemStack stack, int x, int y) {
         if (!stack.isEmpty()) g.fakeItem(stack, x, y);

@@ -47,8 +47,12 @@ final class AxiomScripts {
         if (stay > 0) scope.append(" ").append(counted("axiom.chromastudio.recolour.stay", stay));
         List<Component> details = new ArrayList<>(List.of(Component.translatable("axiom.chromastudio.recolour.rules")));
         if (plan.kept() > 0) details.add(kept);
-        if (plan.unshaped() > 0) details.add(Component.translatable("axiom.chromastudio.recolour.unshaped", plan.unshaped()));
-        return made(AxiomScript.recolour(title, plan.rows()), scope, details,
+        if (plan.unshaped() > 0)
+            details.add(Component.translatable("axiom.chromastudio.recolour.unshaped", plan.unshaped()));
+        return made(
+                AxiomScript.recolour(title, plan.rows()),
+                scope,
+                details,
                 from == null ? "axiom.chromastudio.long.from" : "axiom.chromastudio.long.brush",
                 from == null ? "axiom.chromastudio.too_long.from" : "axiom.chromastudio.too_long");
     }
@@ -56,14 +60,19 @@ final class AxiomScripts {
     static Script scatter(Palette p) throws Refused {
         if (p.entries.isEmpty()) throw new Refused(Component.translatable("palettes.chromastudio.need_entries"));
         ScatterBlocks blocks = ScatterBlocks.of(p);
-        List<PaletteEntry> skipped = p.entries.stream().filter(e -> PaletteBlocks.state(e) == null || blocks.leftOut().contains(e)).toList();
-        Component leftOut = Component.translatable("axiom.chromastudio.brush.left_out",
+        List<PaletteEntry> skipped = p.entries.stream()
+                .filter(e -> PaletteBlocks.state(e) == null || blocks.leftOut().contains(e))
+                .toList();
+        Component leftOut = Component.translatable(
+                "axiom.chromastudio.brush.left_out",
                 skipped.stream().map(e -> PaletteBlocks.name(e).getString()).collect(Collectors.joining(", ")));
         if (blocks.blocks().isEmpty()) {
-            throw new Refused(Component.translatable(blocks.leftOut().isEmpty() ? "axiom.chromastudio.no_blocks" : "axiom.chromastudio.scatter.none"));
+            throw new Refused(Component.translatable(
+                    blocks.leftOut().isEmpty() ? "axiom.chromastudio.no_blocks" : "axiom.chromastudio.scatter.none"));
         }
         Palette placed = new Palette(p.name);
-        for (ScatterBlocks.Placed b : blocks.blocks()) placed.entries.add(PaletteBlocks.of(b.state()).withWeight(b.weight()));
+        for (ScatterBlocks.Placed b : blocks.blocks())
+            placed.entries.add(PaletteBlocks.of(b.state()).withWeight(b.weight()));
         MutableComponent scope = counted("axiom.chromastudio.scatter.done", placed.entries.size());
         List<Component> details = new ArrayList<>(List.of(Component.translatable("axiom.chromastudio.scatter.rules")));
         if (!skipped.isEmpty()) {
@@ -75,7 +84,12 @@ final class AxiomScripts {
             String half = property(s, "half");
             return "upper".equals(half) || "lower".equals(half) || "true".equals(property(s, "waterlogged"));
         });
-        return made(AxiomScript.scatter(placed, kept), scope, details, "axiom.chromastudio.long.brush", "axiom.chromastudio.too_long");
+        return made(
+                AxiomScript.scatter(placed, kept),
+                scope,
+                details,
+                "axiom.chromastudio.long.brush",
+                "axiom.chromastudio.too_long");
     }
 
     static Script gradient(String name, List<PaletteEntry> steps, AxiomScript.Axis axis) throws Refused {
@@ -97,14 +111,20 @@ final class AxiomScripts {
             case Z -> at.getZ();
         };
         MutableComponent scope = Component.translatable("axiom.chromastudio.gradient.done", full.size(), axis.name());
-        List<Component> details = new ArrayList<>(List.of(AxiomNames.text("axiom.chromastudio.gradient.rules"),
+        List<Component> details = new ArrayList<>(List.of(
+                AxiomNames.text("axiom.chromastudio.gradient.rules"),
                 Component.translatable("axiom.chromastudio.gradient.left_alone")));
         int skipped = steps.size() - full.size();
         if (skipped > 0) {
             scope.append(" ").append(Component.translatable("axiom.chromastudio.script.left_out", skipped));
             details.add(Component.translatable("axiom.chromastudio.gradient.skipped"));
         }
-        return made(AxiomScript.gradient(name, full, axis, start, full.size() * 2, gradientKept()), scope, details, "axiom.chromastudio.long", "axiom.chromastudio.too_long");
+        return made(
+                AxiomScript.gradient(name, full, axis, start, full.size() * 2, gradientKept()),
+                scope,
+                details,
+                "axiom.chromastudio.long",
+                "axiom.chromastudio.too_long");
     }
 
     private static MutableComponent counted(String key, int n) {
@@ -112,11 +132,17 @@ final class AxiomScripts {
     }
 
     static AxiomScript.Kept gradientKept() {
-        return kept(s -> !s.isAir() && !(FoundBuild.member(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, s)
-                && GradientShapes.paintable(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, s)), s -> {
-            return s.getBlock().defaultBlockState().getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty()
-                    || AxiomScript.KEPT_BY_PROPERTY.stream().anyMatch(p -> property(s, p) != null);
-        });
+        return kept(
+                s -> !s.isAir()
+                        && !(FoundBuild.member(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, s)
+                                && GradientShapes.paintable(EmptyBlockGetter.INSTANCE, BlockPos.ZERO, s)),
+                s -> {
+                    return s.getBlock()
+                                    .defaultBlockState()
+                                    .getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)
+                                    .isEmpty()
+                            || AxiomScript.KEPT_BY_PROPERTY.stream().anyMatch(p -> property(s, p) != null);
+                });
     }
 
     private static AxiomScript.Kept kept(Predicate<BlockState> refuses, Predicate<BlockState> caught) {
@@ -138,7 +164,11 @@ final class AxiomScripts {
             int most = 0;
             for (Map.Entry<String, List<Block>> h : holders.entrySet()) {
                 if (changed.contains(h.getKey())) continue;
-                int saved = h.getValue().stream().filter(named::contains).mapToInt(b -> name(b).length()).sum() - h.getKey().length();
+                int saved = h.getValue().stream()
+                                .filter(named::contains)
+                                .mapToInt(b -> name(b).length())
+                                .sum()
+                        - h.getKey().length();
                 if (saved > most) {
                     best = h.getKey();
                     most = saved;
@@ -148,7 +178,11 @@ final class AxiomScripts {
             properties.add(best);
             holders.get(best).forEach(named::remove);
         }
-        return new AxiomScript.Kept(properties, named.stream().map(b -> BuiltInRegistries.BLOCK.getKey(b).toString()).toList());
+        return new AxiomScript.Kept(
+                properties,
+                named.stream()
+                        .map(b -> BuiltInRegistries.BLOCK.getKey(b).toString())
+                        .toList());
     }
 
     private static String name(Block b) {
@@ -161,16 +195,35 @@ final class AxiomScripts {
         return p == null ? null : value(s, p);
     }
 
-    private static <T extends Comparable<T>> String value(BlockState s, Property<T> p) { return p.getName(s.getValue(p)); }
+    private static <T extends Comparable<T>> String value(BlockState s, Property<T> p) {
+        return p.getName(s.getValue(p));
+    }
 
-    static void copy(Script script) { Clipboard.copy(script.text()); }
+    static void copy(Script script) {
+        Clipboard.copy(script.text());
+    }
 
-    private static Script made(String script, Component scope, List<Component> details, String nextStep, String tooBig) throws Refused {
+    private static Script made(String script, Component scope, List<Component> details, String nextStep, String tooBig)
+            throws Refused {
         int bytes = ClipboardSize.bytes(script), counted = AxiomScript.counted(script);
         if (bytes > ClipboardSize.MAX_BYTES) {
-            throw new Refused(Component.translatable(tooBig, ClipboardSize.kilobytes(bytes), ClipboardSize.kilobytes(ClipboardSize.MAX_BYTES)));
+            throw new Refused(Component.translatable(
+                    tooBig, ClipboardSize.kilobytes(bytes), ClipboardSize.kilobytes(ClipboardSize.MAX_BYTES)));
         }
-        if (counted <= AxiomScript.SERVER_LIMIT) return new Script(script, scope, Component.translatable("axiom.chromastudio.size", counted), null, null, List.copyOf(details));
-        return new Script(script, scope, Component.translatable("axiom.chromastudio.size.over", counted, AxiomScript.SERVER_LIMIT), Component.translatable("axiom.chromastudio.script.over", AxiomScript.SERVER_LIMIT), Component.translatable(nextStep), List.copyOf(details));
+        if (counted <= AxiomScript.SERVER_LIMIT)
+            return new Script(
+                    script,
+                    scope,
+                    Component.translatable("axiom.chromastudio.size", counted),
+                    null,
+                    null,
+                    List.copyOf(details));
+        return new Script(
+                script,
+                scope,
+                Component.translatable("axiom.chromastudio.size.over", counted, AxiomScript.SERVER_LIMIT),
+                Component.translatable("axiom.chromastudio.script.over", AxiomScript.SERVER_LIMIT),
+                Component.translatable(nextStep),
+                List.copyOf(details));
     }
 }

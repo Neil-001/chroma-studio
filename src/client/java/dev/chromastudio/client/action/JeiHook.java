@@ -9,11 +9,17 @@ import net.minecraft.resources.Identifier;
 @JeiPlugin
 public final class JeiHook implements IModPlugin {
     @Override
-    public Identifier getPluginUid() { return Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "recipes"); }
+    public Identifier getPluginUid() {
+        return Identifier.fromNamespaceAndPath(ChromaStudioClient.MOD_ID, "recipes");
+    }
 
     @Override
-    public void onRuntimeAvailable(IJeiRuntime runtime) { RecipeViewers.jeiRuntime = runtime; }
+    public void onRuntimeAvailable(IJeiRuntime runtime) {
+        RecipeViewers.jeiRuntime = runtime;
+    }
 
     @Override
-    public void onRuntimeUnavailable() { RecipeViewers.jeiRuntime = null; }
+    public void onRuntimeUnavailable() {
+        RecipeViewers.jeiRuntime = null;
+    }
 }

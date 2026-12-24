@@ -36,11 +36,17 @@ final class AxiomPanel {
     }
 
     record Status(String text, String tip, boolean receipt) {
-        static Status of(String text) { return new Status(text, "", false); }
+        static Status of(String text) {
+            return new Status(text, "", false);
+        }
 
-        static Status receipt(String text) { return new Status(text, "", true); }
+        static Status receipt(String text) {
+            return new Status(text, "", true);
+        }
 
-        static Status of(Component text) { return of(text.getString()); }
+        static Status of(Component text) {
+            return of(text.getString());
+        }
 
         Status withTip(String more) {
             if (more.isEmpty()) return this;
@@ -67,11 +73,17 @@ final class AxiomPanel {
         private final boolean packed;
         private boolean together;
 
-        Layout() { this(false); }
+        Layout() {
+            this(false);
+        }
 
-        Layout(boolean packed) { this.packed = packed; }
+        Layout(boolean packed) {
+            this.packed = packed;
+        }
 
-        void later(Runnable action) { later.add(action); }
+        void later(Runnable action) {
+            later.add(action);
+        }
 
         void draw(Runnable options, Runnable bottom) {
             try {
@@ -114,7 +126,8 @@ final class AxiomPanel {
                 optionsEnd = ImGui.getCursorPosY();
             };
             float room = ImGui.getContentRegionAvailY();
-            float above = this.bottom < 0 ? 0 : room - this.bottom - ImGui.getStyle().getItemSpacingY();
+            float above =
+                    this.bottom < 0 ? 0 : room - this.bottom - ImGui.getStyle().getItemSpacingY();
             float width = ImGui.getContentRegionAvailX();
             if (width != packedWidth || room != packedRoom) {
                 packedBottom = -1;
@@ -147,12 +160,16 @@ final class AxiomPanel {
 
         float grow(float wanted, float least) {
             float below = optionsEnd < 0 || grownEnd < 0 ? 0 : Math.max(0, optionsEnd - grownEnd);
-            float room = ImGui.getContentRegionAvailY() - below - ImGui.getStyle().getItemSpacingY();
-            if (together) room -= Math.max(bottom, packedBottom) + ImGui.getStyle().getItemSpacingY();
+            float room =
+                    ImGui.getContentRegionAvailY() - below - ImGui.getStyle().getItemSpacingY();
+            if (together)
+                room -= Math.max(bottom, packedBottom) + ImGui.getStyle().getItemSpacingY();
             return Math.max(Math.min(wanted, room), Math.min(wanted, least));
         }
 
-        void grown() { grownEnd = ImGui.getCursorPosY(); }
+        void grown() {
+            grownEnd = ImGui.getCursorPosY();
+        }
 
         private static void child(String id, float height, Runnable body) {
             try {
@@ -163,9 +180,13 @@ final class AxiomPanel {
         }
     }
 
-    static void text(String text) { ImGui.textUnformatted(text); }
+    static void text(String text) {
+        ImGui.textUnformatted(text);
+    }
 
-    static void wrapped(String text) { wrapped(text, ImGui.getContentRegionAvailX(), 0f); }
+    static void wrapped(String text) {
+        wrapped(text, ImGui.getContentRegionAvailX(), 0f);
+    }
 
     private static void wrapped(String text, float width, float wrapAt) {
         if (!LineBreaks.needed(text)) {
@@ -181,18 +202,24 @@ final class AxiomPanel {
 
     private static final Map<List<Object>, List<String>> BROKEN = new LinkedHashMap<>(16, 0.75f, true) {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<List<Object>, List<String>> eldest) { return size() > 64; }
+        protected boolean removeEldestEntry(Map.Entry<List<Object>, List<String>> eldest) {
+            return size() > 64;
+        }
     };
 
     private static List<String> lines(String text, float width) {
         List<String> out = new ArrayList<>();
         for (String paragraph : text.split("\n", -1)) {
-            out.addAll(BROKEN.computeIfAbsent(List.of(paragraph, width, ImGui.getFontSize()), _ -> LineBreaks.split(paragraph, width, ImGui::calcTextSizeX)));
+            out.addAll(BROKEN.computeIfAbsent(
+                    List.of(paragraph, width, ImGui.getFontSize()),
+                    _ -> LineBreaks.split(paragraph, width, ImGui::calcTextSizeX)));
         }
         return out;
     }
 
-    static void wrapped(Component text) { wrapped(text.getString()); }
+    static void wrapped(Component text) {
+        wrapped(text.getString());
+    }
 
     static void soft(String text) {
         ImGui.pushStyleColor(ImGuiCol.Text, ImGui.getColorU32(ImGuiCol.Text, SOFT));
@@ -225,9 +252,13 @@ final class AxiomPanel {
         ImGui.endTooltip();
     }
 
-    static void heading(String label) { ImGui.separatorText(label); }
+    static void heading(String label) {
+        ImGui.separatorText(label);
+    }
 
-    static boolean disclosure(String label, String id) { return ImGui.collapsingHeader(label + "###" + id, 0); }
+    static boolean disclosure(String label, String id) {
+        return ImGui.collapsingHeader(label + "###" + id, 0);
+    }
 
     static void status(@Nullable Status s) {
         if (s == null) return;
@@ -244,7 +275,8 @@ final class AxiomPanel {
     }
 
     static Status refusal(Component why, String again) {
-        if (!(why.getContents() instanceof TranslatableContents t) || !t.getKey().startsWith(REFUSED)) return Status.of(why);
+        if (!(why.getContents() instanceof TranslatableContents t)
+                || !t.getKey().startsWith(REFUSED)) return Status.of(why);
         Status s = Status.of(why.getString() + " " + tr(again));
         return t.getKey().equals(REFUSED + "masks_differ") ? s.withTip(tr(REFUSED + "masks_differ.tip")) : s;
     }
@@ -252,10 +284,16 @@ final class AxiomPanel {
     static Optional<Status> masks() {
         if (!AxiomEditor.known()) return Optional.of(Status.of(tr("axiom.chromastudio.editor.unknown.tools")));
         Optional<Component> failed = AxiomMask.unavailable();
-        if (failed.isPresent()) return Optional.of(Status.of(failed.get()).withTip(AxiomMask.detail().orElse("")));
+        if (failed.isPresent())
+            return Optional.of(
+                    Status.of(failed.get()).withTip(AxiomMask.detail().orElse("")));
         Optional<Boolean> closed = AxiomMask.windowClosed();
-        note(tr(closed.isEmpty() ? "axiom.chromastudio.masks" : closed.get() ? "axiom.chromastudio.masks.off" : "axiom.chromastudio.masks.on"));
-        tip(AxiomNames.text(closed.orElse(false) ? "axiom.chromastudio.masks.off.tip" : "axiom.chromastudio.masks.tip").getString());
+        note(tr(
+                closed.isEmpty()
+                        ? "axiom.chromastudio.masks"
+                        : closed.get() ? "axiom.chromastudio.masks.off" : "axiom.chromastudio.masks.on"));
+        tip(AxiomNames.text(closed.orElse(false) ? "axiom.chromastudio.masks.off.tip" : "axiom.chromastudio.masks.tip")
+                .getString());
         return Optional.empty();
     }
 
@@ -266,7 +304,9 @@ final class AxiomPanel {
         int low = 1, high = points.length - 1;
         while (low <= high) {
             int keep = (low + high) / 2, head = keep / 3;
-            String tried = new String(points, 0, head) + ELLIPSIS + new String(points, points.length - (keep - head), keep - head);
+            String tried = new String(points, 0, head)
+                    + ELLIPSIS
+                    + new String(points, points.length - (keep - head), keep - head);
             if (ImGui.calcTextSizeX(tried) <= width) {
                 best = tried;
                 low = keep + 1;
@@ -277,7 +317,9 @@ final class AxiomPanel {
         return best;
     }
 
-    static float comboWidth() { return ImGui.calcItemWidth() - ImGui.getFrameHeight() - ImGui.getStyle().getFramePaddingX() * 2; }
+    static float comboWidth() {
+        return ImGui.calcItemWidth() - ImGui.getFrameHeight() - ImGui.getStyle().getFramePaddingX() * 2;
+    }
 
     static boolean button(String label, boolean enabled, String tip) {
         ImGui.beginDisabled(!enabled);
@@ -343,9 +385,13 @@ final class AxiomPanel {
         return slider(tr("axiom.chromastudio.radius"), radius, 0, ModSettings.BRUSH_MAX_RADIUS, "%d", enabled, tip);
     }
 
-    static int held(int[] value, int min, int max) { return value[0] = Math.clamp(value[0], min, max); }
+    static int held(int[] value, int min, int max) {
+        return value[0] = Math.clamp(value[0], min, max);
+    }
 
-    static int radius(int[] radius) { return held(radius, 0, ModSettings.BRUSH_MAX_RADIUS); }
+    static int radius(int[] radius) {
+        return held(radius, 0, ModSettings.BRUSH_MAX_RADIUS);
+    }
 
     static int list(Layout layout, String id, List<String> labels, int selected) {
         int clicked = -1;
@@ -382,7 +428,15 @@ final class AxiomPanel {
                 float to = Math.round(avail * (i + 1) / shown.size());
                 if (i > 0) ImGui.sameLine(x + at, 0);
                 Color c = shown.get(i).colour();
-                ImGui.colorButton("##" + id + i, c.red() / 255f, c.green() / 255f, c.blue() / 255f, 1f, ImGuiColorEditFlags.NoTooltip, to - at, height);
+                ImGui.colorButton(
+                        "##" + id + i,
+                        c.red() / 255f,
+                        c.green() / 255f,
+                        c.blue() / 255f,
+                        1f,
+                        ImGuiColorEditFlags.NoTooltip,
+                        to - at,
+                        height);
                 tip(shown.get(i).tip());
                 at = to;
             }
@@ -390,11 +444,16 @@ final class AxiomPanel {
             swatches(id, shown);
         }
         soft(first);
-        ImGui.sameLine(x + Math.max(ImGui.calcTextSizeX(first) + ImGui.getStyle().getItemSpacingX(), avail - ImGui.calcTextSizeX(last)));
+        ImGui.sameLine(x
+                + Math.max(
+                        ImGui.calcTextSizeX(first) + ImGui.getStyle().getItemSpacingX(),
+                        avail - ImGui.calcTextSizeX(last)));
         soft(last);
     }
 
-    static float lineTop() { return ImGui.getCursorPosY(); }
+    static float lineTop() {
+        return ImGui.getCursorPosY();
+    }
 
     static void holdLines(float top, int lines) {
         float want = top + lines * ImGui.getTextLineHeightWithSpacing();
@@ -405,25 +464,44 @@ final class AxiomPanel {
 
     static void swatch(String id, Swatch s) {
         Color c = s.colour();
-        ImGui.colorButton("##" + id, c.red() / 255f, c.green() / 255f, c.blue() / 255f, 1f, ImGuiColorEditFlags.NoTooltip);
+        ImGui.colorButton(
+                "##" + id, c.red() / 255f, c.green() / 255f, c.blue() / 255f, 1f, ImGuiColorEditFlags.NoTooltip);
         tip(s.tip());
     }
 
-    static void applyCancel(boolean canApply, String applyWhyNot, boolean canCancel, Runnable apply, Runnable cancel, @Nullable Runnable between) {
+    static void applyCancel(
+            boolean canApply,
+            String applyWhyNot,
+            boolean canCancel,
+            Runnable apply,
+            Runnable cancel,
+            @Nullable Runnable between) {
         applyCancel(canApply, applyWhyNot, canCancel, apply, cancel, between, false);
     }
 
-    static void applyCancel(boolean canApply, String applyWhyNot, boolean canCancel, Runnable apply, Runnable cancel, @Nullable Runnable between,
-                            boolean primary) {
+    static void applyCancel(
+            boolean canApply,
+            String applyWhyNot,
+            boolean canCancel,
+            Runnable apply,
+            Runnable cancel,
+            @Nullable Runnable between,
+            boolean primary) {
         String cancelLabel = tr("axiom.chromastudio.cancel");
         if (primary) {
             ImGui.pushStyleVar(ImGuiStyleVar.DisabledAlpha, DIM_DISABLED);
-            ImGui.pushStyleVar(ImGuiStyleVar.FramePadding, ImGui.getStyle().getFramePaddingX() * ROOMY, ImGui.getStyle().getFramePaddingY() * ROOMY);
+            ImGui.pushStyleVar(
+                    ImGuiStyleVar.FramePadding,
+                    ImGui.getStyle().getFramePaddingX() * ROOMY,
+                    ImGui.getStyle().getFramePaddingY() * ROOMY);
         }
         try {
             boolean accent = primary && canApply;
             if (accent) ImGui.pushStyleColor(ImGuiCol.Button, ImGui.getColorU32(ImGuiCol.CheckMark));
-            boolean pressed = button(tr("axiom.chromastudio.apply"), canApply, canApply ? tr("axiom.chromastudio.apply.tip") : applyWhyNot);
+            boolean pressed = button(
+                    tr("axiom.chromastudio.apply"),
+                    canApply,
+                    canApply ? tr("axiom.chromastudio.apply.tip") : applyWhyNot);
             if (accent) ImGui.popStyleColor();
             if (pressed) {
                 apply.run();
@@ -437,9 +515,13 @@ final class AxiomPanel {
         }
     }
 
-    static void sameLine() { ImGui.sameLine(); }
+    static void sameLine() {
+        ImGui.sameLine();
+    }
 
-    static void besideButton(String label) { beside(ImGui.calcTextSizeX(label, true) + ImGui.getStyle().getFramePaddingX() * 2); }
+    static void besideButton(String label) {
+        beside(ImGui.calcTextSizeX(label, true) + ImGui.getStyle().getFramePaddingX() * 2);
+    }
 
     static void besideChoice(String label) {
         beside(ImGui.getFrameHeight() + ImGui.getStyle().getItemInnerSpacingX() + ImGui.calcTextSizeX(label, true));

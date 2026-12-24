@@ -30,28 +30,36 @@ public final class ChromaCommand {
     public static <S> LiteralArgumentBuilder<S> build() {
         LiteralArgumentBuilder<S> root = LiteralArgumentBuilder.literal("chroma");
         for (Subcommand sub : SUBCOMMANDS) sub.attach(root);
-        return root.then(RequiredArgumentBuilder.<S, Object>argument("target", new TargetArgument()).executes(ctx -> {
-            ChromaScreen.pendingTarget = ctx.getArgument("target", Object.class);
-            ChromaStudioClient.openWindowSoon("match");
-            return 1;
-        }));
+        return root.then(RequiredArgumentBuilder.<S, Object>argument("target", new TargetArgument())
+                .executes(ctx -> {
+                    ChromaScreen.pendingTarget = ctx.getArgument("target", Object.class);
+                    ChromaStudioClient.openWindowSoon("match");
+                    return 1;
+                }));
     }
 
-    public static <S> SuggestionProvider<S> suggestions(Function<SuggestionsBuilder, CompletableFuture<Suggestions>> suggest) {
+    public static <S> SuggestionProvider<S> suggestions(
+            Function<SuggestionsBuilder, CompletableFuture<Suggestions>> suggest) {
         return new LocalSuggestions(suggest).toBrigadier();
     }
 
-    private record LocalSuggestions(Function<SuggestionsBuilder, CompletableFuture<Suggestions>> suggest) implements SerializableCustomSuggestion {
+    private record LocalSuggestions(Function<SuggestionsBuilder, CompletableFuture<Suggestions>> suggest)
+            implements SerializableCustomSuggestion {
         @Override
-        public Type<LocalSuggestions> type() { return SerializableCustomSuggestion.singletonType(this); }
+        public Type<LocalSuggestions> type() {
+            return SerializableCustomSuggestion.singletonType(this);
+        }
 
         @Override
-        public CompletableFuture<Suggestions> generate(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+        public CompletableFuture<Suggestions> generate(
+                CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
             return suggest.apply(builder);
         }
     }
 
-    public static void say(Component message) { Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(message); }
+    public static void say(Component message) {
+        Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(message);
+    }
 
     static Object parse(String text, Predicate<String> blockExists) {
         String s = text.trim().toLowerCase(Locale.ROOT);

@@ -9,7 +9,9 @@ import org.junit.jupiter.api.Test;
 
 class PalettesTabTest {
     private static List<PaletteEntry> weights(int... weights) {
-        return Arrays.stream(weights).mapToObj(w -> new PaletteEntry("minecraft:stone", "", w)).toList();
+        return Arrays.stream(weights)
+                .mapToObj(w -> new PaletteEntry("minecraft:stone", "", w))
+                .toList();
     }
 
     @Test

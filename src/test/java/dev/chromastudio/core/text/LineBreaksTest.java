@@ -8,7 +8,9 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class LineBreaksTest {
-    private static List<String> split(String text, int width) { return LineBreaks.split(text, width, String::length); }
+    private static List<String> split(String text, int width) {
+        return LineBreaks.split(text, width, String::length);
+    }
 
     @Test
     void aNumberStaysWithItsCounter() {

@@ -33,7 +33,9 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class PaletteBlocks {
     private PaletteBlocks() {}
 
-    public static BlockState state(PaletteEntry e) { return SchematicExporter.stateFor(e); }
+    public static BlockState state(PaletteEntry e) {
+        return SchematicExporter.stateFor(e);
+    }
 
     public static Entry entry(PaletteEntry e) {
         BlockState state = state(e);
@@ -46,15 +48,19 @@ public final class PaletteBlocks {
         return states.isEmpty() ? null : states.getFirst();
     }
 
-    public static PaletteEntry of(Entry e) { return new PaletteEntry(e.id(), e.properties()); }
+    public static PaletteEntry of(Entry e) {
+        return new PaletteEntry(e.id(), e.properties());
+    }
 
     public static PaletteEntry of(BlockState state) {
         BlockState byDefault = state.getBlock().defaultBlockState();
         List<String> properties = new ArrayList<>();
         state.getValues().forEach(v -> {
-            if (!v.value().equals(byDefault.getValue(v.property()))) properties.add(v.property().getName() + "=" + v.valueName());
+            if (!v.value().equals(byDefault.getValue(v.property())))
+                properties.add(v.property().getName() + "=" + v.valueName());
         });
-        return new PaletteEntry(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(), String.join(",", properties));
+        return new PaletteEntry(
+                BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(), String.join(",", properties));
     }
 
     public static Component name(PaletteEntry e) {
@@ -84,10 +90,13 @@ public final class PaletteBlocks {
         return f == Face.ANY ? Face.UP : f;
     }
 
-    public static double distance() { return ModSettings.viewingDistance >= ModSettings.VIEW_FAR ? Viewing.FAR : ModSettings.viewingDistance; }
+    public static double distance() {
+        return ModSettings.viewingDistance >= ModSettings.VIEW_FAR ? Viewing.FAR : ModSettings.viewingDistance;
+    }
 
     public static Scale scale() {
-        return Viewing.scaleFor(distance(), Minecraft.getInstance().options.fov().get());
+        return Viewing.scaleFor(
+                distance(), Minecraft.getInstance().options.fov().get());
     }
 
     public static TintContext tint() {
@@ -104,7 +113,12 @@ public final class PaletteBlocks {
     }
 
     public static Query query() {
-        Query q = new Query().face(queryFace()).scale(scale()).metric(metric()).shading(ModSettings.shading).tint(tint());
+        Query q = new Query()
+                .face(queryFace())
+                .scale(scale())
+                .metric(metric())
+                .shading(ModSettings.shading)
+                .tint(tint());
         q.fullCube = ModSettings.filterFullCube;
         q.solid = ModSettings.filterSolid;
         q.opaque = ModSettings.filterOpaque;
@@ -112,7 +126,9 @@ public final class PaletteBlocks {
         return q;
     }
 
-    public static TextureStats stats(Entry e) { return e.face(face(), tint()); }
+    public static TextureStats stats(Entry e) {
+        return e.face(face(), tint());
+    }
 
     public static TextureStats stats(PaletteEntry e) {
         BlockState state = state(e);
@@ -128,7 +144,9 @@ public final class PaletteBlocks {
     public static Color plainColour(PaletteEntry e) {
         BlockState state = state(e);
         Entry entry = state == null || !BlockIndex.get().ready() ? null : entry(state);
-        return entry == null ? null : entry.face(Face.NORTH, state, TintContext.none()).mean(Scale.T1);
+        return entry == null
+                ? null
+                : entry.face(Face.NORTH, state, TintContext.none()).mean(Scale.T1);
     }
 
     public static Color shownColour(Palette p, PaletteEntry e) {
@@ -142,10 +160,15 @@ public final class PaletteBlocks {
             Color colour = plainColour(e);
             if (colour != null) p.colours.put(e.idWithProperties(), colour.rgb());
         }
-        p.colours.keySet().retainAll(p.entries.stream().map(PaletteEntry::idWithProperties).toList());
+        p.colours
+                .keySet()
+                .retainAll(
+                        p.entries.stream().map(PaletteEntry::idWithProperties).toList());
     }
 
-    public static List<PaletteEntry> missing(Palette p) { return p.entries.stream().filter(e -> state(e) == null).toList(); }
+    public static List<PaletteEntry> missing(Palette p) {
+        return p.entries.stream().filter(e -> state(e) == null).toList();
+    }
 
     public static List<PaletteEntry> closest(List<Oklch> targets) {
         Query q = query().limit(targets.size() + 1);

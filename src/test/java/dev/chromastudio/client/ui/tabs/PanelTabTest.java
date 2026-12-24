@@ -27,13 +27,31 @@ class PanelTabTest {
     }
 
     private static final class Plain extends PanelTab {
-        Plain() { super("plain"); }
-        @Override protected void layout(Bounds b) {}
-        @Override protected void draw(GuiGraphicsExtractor g, Bounds b, int mouseX, int mouseY, float delta) {}
-        void show() { open(new Dialog(Component.literal("A dialog"), 120, 60) { @Override protected void build(Bounds in) {} }); }
-        boolean showing() { return dialogOpen(); }
+        Plain() {
+            super("plain");
+        }
+
+        @Override
+        protected void layout(Bounds b) {}
+
+        @Override
+        protected void draw(GuiGraphicsExtractor g, Bounds b, int mouseX, int mouseY, float delta) {}
+
+        void show() {
+            open(new Dialog(Component.literal("A dialog"), 120, 60) {
+                @Override
+                protected void build(Bounds in) {}
+            });
+        }
+
+        boolean showing() {
+            return dialogOpen();
+        }
+
         boolean panel;
-        @Override protected boolean dismissPanel() {
+
+        @Override
+        protected boolean dismissPanel() {
             boolean was = panel;
             panel = false;
             return was;
@@ -62,19 +80,49 @@ class PanelTabTest {
 
     private static final class Both extends PanelTab {
         final List<String> calls = new ArrayList<>();
-        Both() { super("both"); }
-        @Override protected void layout(Bounds b) {
+
+        Both() {
+            super("both");
+        }
+
+        @Override
+        protected void layout(Bounds b) {
             widgets.add(new AbstractWidget(b.x(), b.y(), b.w(), b.h(), Component.empty()) {
-                @Override public boolean mouseClicked(MouseButtonEvent e, boolean doubled) { return calls.add("widget click"); }
-                @Override public boolean mouseReleased(MouseButtonEvent e) { return calls.add("widget release"); }
-                @Override public boolean isMouseOver(double x, double y) { return isActive() && areCoordinatesInRectangle(x, y); }
-                @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g) {}
-                @Override protected void updateWidgetNarration(NarrationElementOutput out) {}
+                @Override
+                public boolean mouseClicked(MouseButtonEvent e, boolean doubled) {
+                    return calls.add("widget click");
+                }
+
+                @Override
+                public boolean mouseReleased(MouseButtonEvent e) {
+                    return calls.add("widget release");
+                }
+
+                @Override
+                public boolean isMouseOver(double x, double y) {
+                    return isActive() && areCoordinatesInRectangle(x, y);
+                }
+
+                @Override
+                protected void extractWidgetRenderState(GuiGraphicsExtractor g) {}
+
+                @Override
+                protected void updateWidgetNarration(NarrationElementOutput out) {}
             });
         }
-        @Override protected void draw(GuiGraphicsExtractor g, Bounds b, int mouseX, int mouseY, float delta) {}
-        @Override protected boolean clicked(MouseButtonEvent e, boolean doubled) { return calls.add("own click"); }
-        @Override protected boolean released(MouseButtonEvent e) { return calls.add("own release"); }
+
+        @Override
+        protected void draw(GuiGraphicsExtractor g, Bounds b, int mouseX, int mouseY, float delta) {}
+
+        @Override
+        protected boolean clicked(MouseButtonEvent e, boolean doubled) {
+            return calls.add("own click");
+        }
+
+        @Override
+        protected boolean released(MouseButtonEvent e) {
+            return calls.add("own release");
+        }
     }
 
     @Test

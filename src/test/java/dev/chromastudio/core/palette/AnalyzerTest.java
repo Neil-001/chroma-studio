@@ -17,7 +17,10 @@ import org.junit.jupiter.api.Test;
 
 class AnalyzerTest {
     private static final List<Oklch> GOOD = List.of(
-            new Oklch(0.30, 0.05, 30), new Oklch(0.50, 0.06, 40), new Oklch(0.65, 0.05, 35), new Oklch(0.85, 0.14, 215));
+            new Oklch(0.30, 0.05, 30),
+            new Oklch(0.50, 0.06, 40),
+            new Oklch(0.65, 0.05, 35),
+            new Oklch(0.85, 0.14, 215));
 
     private static List<Badge> grainy(int count) {
         return Collections.nCopies(count, Badge.GRAINY);
@@ -109,8 +112,13 @@ class AnalyzerTest {
 
     @Test
     void lightnessSuggestionsKeepThePalettesHueAndChroma() {
-        Finding dark = only(analyse(List.of(
-                new Oklch(0.45, 0.06, 30), new Oklch(0.6, 0.06, 30), new Oklch(0.75, 0.06, 30), new Oklch(0.9, 0.06, 30))), Analyzer.NO_DARKS);
+        Finding dark = only(
+                analyse(List.of(
+                        new Oklch(0.45, 0.06, 30),
+                        new Oklch(0.6, 0.06, 30),
+                        new Oklch(0.75, 0.06, 30),
+                        new Oklch(0.9, 0.06, 30))),
+                Analyzer.NO_DARKS);
         assertEquals(30, dark.suggestedTarget().h(), 1e-9);
         assertEquals(0.06, dark.suggestedTarget().c(), 1e-9);
     }
@@ -133,8 +141,12 @@ class AnalyzerTest {
 
     @Test
     void strayHuesSuggestTheHarmonyHueThePaletteLacks() {
-        List<Oklch> colours = List.of(new Oklch(0.30, 0.05, 0), new Oklch(0.45, 0.06, 45), new Oklch(0.60, 0.05, 90),
-                new Oklch(0.70, 0.04, 135), new Oklch(0.85, 0.15, 300));
+        List<Oklch> colours = List.of(
+                new Oklch(0.30, 0.05, 0),
+                new Oklch(0.45, 0.06, 45),
+                new Oklch(0.60, 0.05, 90),
+                new Oklch(0.70, 0.04, 135),
+                new Oklch(0.85, 0.15, 300));
         Finding stray = only(analyse(colours), Analyzer.HUES_STRAY);
         assertEquals(Severity.INFO, stray.severity());
         assertEquals("", stray.suggestedFilter());
@@ -151,8 +163,14 @@ class AnalyzerTest {
         assertEquals(List.of(0, 1, 2, 3, 4), stray.blocks());
         assertEquals(0.35 / 6, stray.suggestedTarget().c(), 1e-9);
 
-        assertEquals(List.of(), analyse(List.of(new Oklch(0.30, 0.05, 2.5), new Oklch(0.45, 0.06, 42.5),
-                new Oklch(0.60, 0.05, 92.5), new Oklch(0.70, 0.04, 132.5), new Oklch(0.85, 0.15, 300))));
+        assertEquals(
+                List.of(),
+                analyse(List.of(
+                        new Oklch(0.30, 0.05, 2.5),
+                        new Oklch(0.45, 0.06, 42.5),
+                        new Oklch(0.60, 0.05, 92.5),
+                        new Oklch(0.70, 0.04, 132.5),
+                        new Oklch(0.85, 0.15, 300))));
     }
 
     @Test
@@ -174,36 +192,48 @@ class AnalyzerTest {
     @Test
     void anAccentAtTheMeanLightnessIsMovedAwayFromIt() {
         List<Oklch> colours = List.of(
-                new Oklch(0.30, 0.05, 30), new Oklch(0.50, 0.06, 40), new Oklch(0.85, 0.05, 35), new Oklch(0.65, 0.14, 215));
+                new Oklch(0.30, 0.05, 30),
+                new Oklch(0.50, 0.06, 40),
+                new Oklch(0.85, 0.05, 35),
+                new Oklch(0.65, 0.14, 215));
         Finding contrast = only(analyse(colours), Analyzer.ACCENT_CONTRAST);
         assertEquals(new Oklch(0.9, 0.14, 215), contrast.suggestedTarget());
         assertEquals(Analyzer.ACCENT, contrast.suggestedFilter());
         assertEquals(List.of(3), contrast.blocks());
 
         colours = List.of(
-                new Oklch(0.30, 0.05, 30), new Oklch(0.50, 0.14, 215), new Oklch(0.60, 0.05, 35), new Oklch(0.85, 0.05, 35));
+                new Oklch(0.30, 0.05, 30),
+                new Oklch(0.50, 0.14, 215),
+                new Oklch(0.60, 0.05, 35),
+                new Oklch(0.85, 0.05, 35));
         contrast = only(analyse(colours), Analyzer.ACCENT_CONTRAST);
         assertEquals(0.25, contrast.suggestedTarget().l(), 1e-9);
         assertEquals(List.of(1), contrast.blocks());
 
         colours = List.of(
-                new Oklch(0.40, 0.05, 30), new Oklch(0.70, 0.06, 40), new Oklch(0.95, 0.05, 35), new Oklch(0.75, 0.14, 215));
+                new Oklch(0.40, 0.05, 30),
+                new Oklch(0.70, 0.06, 40),
+                new Oklch(0.95, 0.05, 35),
+                new Oklch(0.75, 0.14, 215));
         contrast = only(analyse(colours), Analyzer.ACCENT_CONTRAST);
         assertEquals(0.5, contrast.suggestedTarget().l(), 1e-9);
     }
 
     @Test
     void textureFindings() {
-        Finding busy = only(Analyzer.analyse(GOOD, List.of(Badge.BUSY, Badge.BUSY, Badge.BUSY, Badge.GRAINY)), Analyzer.TOO_BUSY);
+        Finding busy = only(
+                Analyzer.analyse(GOOD, List.of(Badge.BUSY, Badge.BUSY, Badge.BUSY, Badge.GRAINY)), Analyzer.TOO_BUSY);
         assertEquals(Analyzer.GRAINY, busy.suggestedFilter());
         assertEquals(0.575, busy.suggestedTarget().l(), 1e-9);
         assertEquals(List.of(0, 1, 2), busy.blocks());
 
-        Finding jump = only(Analyzer.analyse(GOOD, List.of(Badge.FLAT, Badge.FLAT, Badge.BUSY, Badge.FLAT)), Analyzer.TEXTURE_JUMP);
+        Finding jump = only(
+                Analyzer.analyse(GOOD, List.of(Badge.FLAT, Badge.FLAT, Badge.BUSY, Badge.FLAT)), Analyzer.TEXTURE_JUMP);
         assertEquals(Analyzer.GRAINY, jump.suggestedFilter());
         assertEquals(List.of(0, 1, 2, 3), jump.blocks());
 
-        assertEquals(List.of(Analyzer.TOO_BUSY, Analyzer.TEXTURE_JUMP),
+        assertEquals(
+                List.of(Analyzer.TOO_BUSY, Analyzer.TEXTURE_JUMP),
                 keys(Analyzer.analyse(GOOD, List.of(Badge.BUSY, Badge.BUSY, Badge.BUSY, Badge.FLAT))));
         assertEquals(List.of(), Analyzer.analyse(GOOD, List.of(Badge.BUSY, Badge.BUSY, Badge.GRAINY, Badge.FLAT)));
         assertEquals(List.of(), Analyzer.analyse(GOOD, List.of(Badge.FLAT, Badge.FLAT, Badge.FLAT, Badge.FLAT)));
@@ -218,7 +248,9 @@ class AnalyzerTest {
 
         assertEquals(Analyzer.TOO_SMALL, keys(analyse(GOOD.subList(0, 2))).getLast());
         assertEquals(Analyzer.TOO_SMALL, keys(analyse(GOOD.subList(0, 1))).getLast());
-        assertEquals(List.of(), analyse(List.of(new Oklch(0.3, 0.14, 215), new Oklch(0.55, 0.05, 30), new Oklch(0.8, 0.05, 40))));
+        assertEquals(
+                List.of(),
+                analyse(List.of(new Oklch(0.3, 0.14, 215), new Oklch(0.55, 0.05, 30), new Oklch(0.8, 0.05, 40))));
 
         List<Oklch> many = new ArrayList<>();
         for (int i = 0; i < 13; i++) many.add(new Oklch(0.25 + 0.05 * i, i == 12 ? 0.14 : 0.05, 30));
@@ -231,14 +263,30 @@ class AnalyzerTest {
     void findingsComeInTheOrderOfTheKeys() {
         List<Finding> findings = Analyzer.analyse(
                 List.of(new Oklch(0.5, 0.0, 0), new Oklch(0.55, 0.01, 0)), List.of(Badge.BUSY, Badge.FLAT));
-        assertEquals(List.of(Analyzer.NARROW_RANGE, Analyzer.NO_DARKS, Analyzer.NO_HIGHLIGHTS, Analyzer.NO_ACCENT,
-                Analyzer.TEXTURE_JUMP, Analyzer.TOO_SMALL), keys(findings));
+        assertEquals(
+                List.of(
+                        Analyzer.NARROW_RANGE,
+                        Analyzer.NO_DARKS,
+                        Analyzer.NO_HIGHLIGHTS,
+                        Analyzer.NO_ACCENT,
+                        Analyzer.TEXTURE_JUMP,
+                        Analyzer.TOO_SMALL),
+                keys(findings));
 
         List<Oklch> colours = new ArrayList<>();
         for (int i = 0; i < 14; i++) colours.add(new Oklch(0.6 + 0.005 * i, 0.2, 25 * i));
         findings = Analyzer.analyse(colours, Collections.nCopies(14, Badge.BUSY));
-        assertEquals(List.of(Analyzer.NARROW_RANGE, Analyzer.NO_DARKS, Analyzer.NO_HIGHLIGHTS, Analyzer.HUES_STRAY,
-                Analyzer.TOO_SATURATED, Analyzer.ACCENT_CONTRAST, Analyzer.TOO_BUSY, Analyzer.TOO_LARGE), keys(findings));
+        assertEquals(
+                List.of(
+                        Analyzer.NARROW_RANGE,
+                        Analyzer.NO_DARKS,
+                        Analyzer.NO_HIGHLIGHTS,
+                        Analyzer.HUES_STRAY,
+                        Analyzer.TOO_SATURATED,
+                        Analyzer.ACCENT_CONTRAST,
+                        Analyzer.TOO_BUSY,
+                        Analyzer.TOO_LARGE),
+                keys(findings));
         for (Finding f : findings) assertTrue(Analyzer.KEYS.contains(f.key()));
     }
 

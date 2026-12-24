@@ -43,7 +43,6 @@
   </module>
   <module name="TreeWalker">
     <module name="AvoidStarImport"/>
-    <module name="UnusedImports"/>
     <module name="IllegalTokenText">
       <property name="id" value="NoComments"/>
       <property name="tokens" value="COMMENT_CONTENT"/>

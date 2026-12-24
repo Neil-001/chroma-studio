@@ -6,9 +6,13 @@ public final class Debounce {
     private boolean wanted;
     private final AtomicInteger generation = new AtomicInteger();
 
-    public void request() { wanted = true; }
+    public void request() {
+        wanted = true;
+    }
 
-    public boolean pending() { return wanted; }
+    public boolean pending() {
+        return wanted;
+    }
 
     public int poll() {
         if (!wanted) return -1;
@@ -16,5 +20,7 @@ public final class Debounce {
         return generation.incrementAndGet();
     }
 
-    public boolean current(int run) { return run == generation.get(); }
+    public boolean current(int run) {
+        return run == generation.get();
+    }
 }

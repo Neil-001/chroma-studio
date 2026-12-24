@@ -3,7 +3,9 @@ package dev.chromastudio.client.action;
 import java.util.Set;
 
 public final class CommandReplies {
-    static final Set<String> SUCCESS = Set.of("commands.item.entity.replace.success.single.known_item", "commands.item.entity.replace.success.single",
+    static final Set<String> SUCCESS = Set.of(
+            "commands.item.entity.replace.success.single.known_item",
+            "commands.item.entity.replace.success.single",
             "commands.give.success.single");
     static final int TIMEOUT = 200;
 
@@ -18,7 +20,9 @@ public final class CommandReplies {
         if (awaiting > 0 && ++idle > TIMEOUT) awaiting = 0;
     }
 
-    public int awaiting() { return awaiting; }
+    public int awaiting() {
+        return awaiting;
+    }
 
     public boolean hides(String key) {
         if (awaiting == 0 || !SUCCESS.contains(key)) return false;

@@ -47,7 +47,8 @@ class GradientLineTest {
             for (int y = -10; y < 20; y++) {
                 int z = (x * 7 + y * 3) % 30 - 20;
                 double along = ((x - 2) * 29 + (y + 7) * 19 + (z - 5) * -25) / Math.sqrt(29 * 29 + 19 * 19 + 25 * 25);
-                int band = (int) Math.clamp(Math.floor((along + 0.5) / (Math.sqrt(29 * 29 + 19 * 19 + 25 * 25) + 1) * 9), 0, 8);
+                int band = (int) Math.clamp(
+                        Math.floor((along + 0.5) / (Math.sqrt(29 * 29 + 19 * 19 + 25 * 25) + 1) * 9), 0, 8);
                 assertEquals(band, line.step(x, y, z, 9, 0), x + " " + y + " " + z);
             }
         }

@@ -9,7 +9,9 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class BuildSampleTest {
-    private static final String BRICKS = "minecraft:stone_bricks", PLANKS = "minecraft:spruce_planks", GLASS = "minecraft:glass",
+    private static final String BRICKS = "minecraft:stone_bricks",
+            PLANKS = "minecraft:spruce_planks",
+            GLASS = "minecraft:glass",
             LANTERN = "minecraft:lantern";
 
     private static void fill(BuildSample s, String id, int n, int y) {
@@ -43,7 +45,9 @@ class BuildSampleTest {
         fill(s, GLASS, 3, 0);
         fill(s, BRICKS, 10, 1);
         fill(s, PLANKS, 3, 2);
-        assertEquals(List.of(new BuildSample.Row(BRICKS, 10), new BuildSample.Row(GLASS, 3), new BuildSample.Row(PLANKS, 3)), s.rows());
+        assertEquals(
+                List.of(new BuildSample.Row(BRICKS, 10), new BuildSample.Row(GLASS, 3), new BuildSample.Row(PLANKS, 3)),
+                s.rows());
         assertEquals(16, s.total());
     }
 
@@ -156,7 +160,14 @@ class BuildSampleTest {
         s.add(7, 8, 9, GLASS);
         s.remove(GLASS);
         StringBuilder seen = new StringBuilder();
-        s.forEachOf(GLASS, (x, y, z) -> seen.append(x).append(',').append(y).append(',').append(z).append(' '));
+        s.forEachOf(
+                GLASS,
+                (x, y, z) -> seen.append(x)
+                        .append(',')
+                        .append(y)
+                        .append(',')
+                        .append(z)
+                        .append(' '));
         assertEquals(2, seen.toString().split(" ").length);
         assertTrue(seen.indexOf("4,5,6") >= 0 && seen.indexOf("7,8,9") >= 0, seen.toString());
     }
@@ -167,7 +178,12 @@ class BuildSampleTest {
         fill(s, BRICKS, 412, 0);
         fill(s, PLANKS, 90, 1);
         fill(s, LANTERN, 3, 2);
-        assertEquals(List.of(new PaletteEntry(BRICKS, "", 412), new PaletteEntry(PLANKS, "", 90), new PaletteEntry(LANTERN, "", 3)), s.entries());
+        assertEquals(
+                List.of(
+                        new PaletteEntry(BRICKS, "", 412),
+                        new PaletteEntry(PLANKS, "", 90),
+                        new PaletteEntry(LANTERN, "", 3)),
+                s.entries());
     }
 
     @Test

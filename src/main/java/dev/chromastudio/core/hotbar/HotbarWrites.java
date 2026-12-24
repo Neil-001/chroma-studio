@@ -21,7 +21,9 @@ public final class HotbarWrites {
     public record Was<T>(int hotbar, int slot, T item) {}
 
     public record Result<T>(List<Was<T>> undo, Throwable failure) {
-        public boolean worked() { return failure == null; }
+        public boolean worked() {
+            return failure == null;
+        }
     }
 
     public record Restored<T>(List<Was<T>> left, Throwable failure) {
@@ -29,11 +31,14 @@ public final class HotbarWrites {
             left = List.copyOf(left);
         }
 
-        public boolean done() { return left.isEmpty(); }
+        public boolean done() {
+            return left.isEmpty();
+        }
     }
 
     public static <T> Result<T> write(Hotbars<T> hotbars, List<Slot> slots, List<T> items) {
-        if (slots.size() != items.size()) throw new IllegalArgumentException(slots.size() + " slots for " + items.size() + " items");
+        if (slots.size() != items.size())
+            throw new IllegalArgumentException(slots.size() + " slots for " + items.size() + " items");
         List<Was<T>> before = new ArrayList<>();
         try {
             for (Slot s : slots) before.add(new Was<>(s.hotbar(), s.slot(), hotbars.get(s.hotbar(), s.slot())));
@@ -42,11 +47,13 @@ public final class HotbarWrites {
         }
         int written = 0;
         try {
-            for (; written < slots.size(); written++) hotbars.set(slots.get(written).hotbar(), slots.get(written).slot(), items.get(written));
+            for (; written < slots.size(); written++)
+                hotbars.set(slots.get(written).hotbar(), slots.get(written).slot(), items.get(written));
             for (int i = 0; i < slots.size(); i++) {
                 Slot s = slots.get(i);
                 if (!hotbars.same(hotbars.get(s.hotbar(), s.slot()), items.get(i)))
-                    throw new IllegalStateException("hotbar " + s.hotbar() + " slot " + s.slot() + " didn't take its item");
+                    throw new IllegalStateException(
+                            "hotbar " + s.hotbar() + " slot " + s.slot() + " didn't take its item");
             }
         } catch (Throwable t) {
             Restored<T> back = restore(hotbars, before.subList(0, Math.min(written + 1, before.size())));
@@ -71,7 +78,9 @@ public final class HotbarWrites {
             if (!checked.add(new Slot(w.hotbar(), w.slot()))) continue;
             try {
                 if (hotbars.same(hotbars.get(w.hotbar(), w.slot()), w.item())) continue;
-                failed = together(failed, new IllegalStateException("hotbar " + w.hotbar() + " slot " + w.slot() + " wasn't put back"));
+                failed = together(
+                        failed,
+                        new IllegalStateException("hotbar " + w.hotbar() + " slot " + w.slot() + " wasn't put back"));
             } catch (Throwable t) {
                 failed = together(failed, t);
             }

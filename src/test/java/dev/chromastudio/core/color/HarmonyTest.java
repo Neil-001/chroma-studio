@@ -47,9 +47,12 @@ class HarmonyTest {
     @Test
     void huesWrapAndCycle() {
         List<Oklch> colours = Harmony.TRIADIC.colours(SEED.withHue(300), 5);
-        assertEquals(List.of(300.0, 60.0, 180.0, 300.0, 60.0), colours.stream().map(Oklch::h).toList());
+        assertEquals(
+                List.of(300.0, 60.0, 180.0, 300.0, 60.0),
+                colours.stream().map(Oklch::h).toList());
         for (Harmony h : Harmony.values()) {
-            for (int count = 1; count <= 9; count++) assertEquals(count, h.colours(SEED, count).size());
+            for (int count = 1; count <= 9; count++)
+                assertEquals(count, h.colours(SEED, count).size());
             assertEquals(SEED, h.colours(SEED, 1).get(0));
             assertThrows(IllegalArgumentException.class, () -> h.colours(SEED, 0));
         }

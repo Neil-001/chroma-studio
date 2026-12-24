@@ -33,7 +33,11 @@ public final class UnreadablePalette extends IllegalArgumentException {
         this.args = args.clone();
     }
 
-    public Reason reason() { return reason; }
+    public Reason reason() {
+        return reason;
+    }
 
-    public List<String> args() { return List.of(args); }
+    public List<String> args() {
+        return List.of(args);
+    }
 }
