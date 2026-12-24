@@ -1,5 +1,27 @@
 plugins {
+	id 'base'
+	id 'checkstyle'
 	id 'net.ltgt.errorprone' version '5.2.0' apply false
+}
+
+repositories {
+	mavenCentral()
+}
+
+checkstyle {
+	toolVersion = checkstyle_version
+}
+
+tasks.register('checkstyle', Checkstyle) {
+	source = fileTree(rootDir) {
+		include '*.gradle', '*/build.gradle', 'src/**/*.java', '*/src/**/*.java'
+	}
+	classpath = files()
+	reports.html.required = false
+}
+
+tasks.named('check') {
+	dependsOn 'checkstyle'
 }
 
 subprojects {
