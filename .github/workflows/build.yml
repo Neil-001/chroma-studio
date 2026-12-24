@@ -49,12 +49,12 @@ jobs:
           name: build-timings
           path: |
             build/reports/profile/
-            fabric/build/test-results/test/
+            */build/test-results/test/
           retention-days: 7
 
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: test-report
-          path: fabric/build/reports/tests/
+          path: '*/build/reports/tests/'
           retention-days: 7

@@ -3,6 +3,8 @@ plugins {
 	id 'net.ltgt.errorprone'
 }
 
+evaluationDependsOn ':core'
+
 repositories {
 	mavenCentral()
 	maven {
@@ -67,7 +69,6 @@ loom {
 
 sourceSets {
 	main {
-		java.srcDir rootProject.file('src/main/java')
 		resources.srcDir rootProject.file('src/main/resources')
 	}
 	client {
@@ -81,6 +82,8 @@ sourceSets {
 }
 
 dependencies {
+	implementation project(':core')
+
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
@@ -105,17 +108,10 @@ dependencies {
 
 	testImplementation("com.github.Moulberry:AxiomClientAPI:${project.axiom_api_version}") { transitive = false }
 	testImplementation "org.luaj:luaj-jse:3.0.1"
-	testImplementation "org.junit.jupiter:junit-jupiter:5.10.3"
-	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
 
-test {
-	useJUnitPlatform()
-	systemProperty 'chroma.timing', System.getProperty('chroma.timing', 'false')
-	testLogging {
-		events "failed"
-		exceptionFormat = "full"
-	}
+jar {
+	from project(':core').sourceSets.main.output
 }
 
 processResources {

@@ -2,10 +2,12 @@ package dev.chromastudio.client.action;
 
 import dev.chromastudio.client.ChromaStudioClient;
 import dev.chromastudio.client.ModSettings;
-import dev.chromastudio.client.OverflowMode;
 import dev.chromastudio.client.axiom.AxiomBridge;
 import dev.chromastudio.client.ui.Hud;
+import dev.chromastudio.core.hotbar.CommandReplies;
+import dev.chromastudio.core.hotbar.HotbarPlan;
 import dev.chromastudio.core.hotbar.HotbarWrites;
+import dev.chromastudio.core.hotbar.OverflowMode;
 import dev.chromastudio.core.palette.PaletteEntry;
 import java.util.ArrayList;
 import java.util.Collections;
