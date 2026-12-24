@@ -92,7 +92,6 @@ public final class ChromaStudioApi {
      * @return the colour, or empty when the block isn't in the index
      */
     public static Optional<Integer> colourOf(BlockState state, Direction face, @Nullable ResourceKey<Biome> biome) {
-        // The index's faces are in the order of the game's directions.
         Face side = Face.values()[face.ordinal()];
         return BlockIndex.get().colourOf(state, side, biome == null ? TintContext.HERE : TintContext.biome(biome)).map(Color::rgb);
     }
@@ -101,14 +100,14 @@ public final class ChromaStudioApi {
      * The blocks closest to a colour, nearest first, each as the state whose best face comes closest. They are
      * matched as the Match tab does with nothing changed: in OKLab, on any face, at eight texels to a block, tinted
      * as where the player stands. Technical blocks follow the player's setting, and blocks a block entity draws,
-     * such as chests and banners, are left out. The Match tab's other filters don't apply here.
+     * such as chests and banners, are left out. The Match tab's other filters don't apply here, and a block appears
+     * once even when the player lists its states separately.
      *
      * @param limit the most to return. Nothing is returned for zero or less.
      */
     public static List<BlockState> closest(int rgb, int limit) {
         if (limit <= 0) return List.of();
         Query query = new Query().limit(limit);
-        // One state a block, whatever the player's setting lists in the Match tab.
         query.statesSeparately = false;
         List<BlockState> out = new ArrayList<>();
         for (BlockIndex.Match m : BlockIndex.get().closest(Target.of(Color.ofRgb(rgb & 0xFFFFFF)), query)) out.add(m.entry().state());

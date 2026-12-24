@@ -113,17 +113,6 @@ dependencies {
 test {
 	useJUnitPlatform()
 	systemProperty 'chroma.timing', System.getProperty('chroma.timing', 'false')
-	def sourceRules = fileTree(rootDir) {
-		include '**/*.java', '**/CLAUDE.md', '**/AGENTS.md', '**/build.gradle'
-		exclude '**/.git/**', '**/.gradle/**', '**/.idea/**'
-		['', 'fabric/', 'neoforge/'].each { dir -> ['bin', 'build', 'logs', 'out', 'run'].each { exclude "${dir}${it}/**" } }
-	}
-	inputs.files(sourceRules).withPropertyName('sourceRules')
-	inputs.property('sourceRuleLinks', providers.provider {
-		sourceRules.matching { include '**/AGENTS.md' }.files
-				.findAll { java.nio.file.Files.isSymbolicLink(it.toPath()) }
-				.collect { "${rootDir.toPath().relativize(it.toPath())} ${java.nio.file.Files.readSymbolicLink(it.toPath())}".toString() }.sort()
-	})
 	testLogging {
 		events "failed"
 		exceptionFormat = "full"
@@ -131,8 +120,9 @@ test {
 }
 
 processResources {
-	inputs.property "version", project.version
+	def metadata = [version: project.version]
+	inputs.properties metadata
 	filesMatching("fabric.mod.json") {
-		expand "version": project.version
+		expand metadata
 	}
 }
