@@ -75,7 +75,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
         with:
-          cache-read-only: ${{ github.base_ref == 'main' }}
+          cache-read-only: true
 
       - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
 
