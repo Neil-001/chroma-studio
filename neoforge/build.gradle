@@ -3,6 +3,8 @@ plugins {
 	id 'net.ltgt.errorprone'
 }
 
+evaluationDependsOn ':core'
+
 repositories {
 	maven {
 		name = 'Masa'
@@ -69,19 +71,21 @@ neoForge {
 	mods {
 		"chromastudio" {
 			sourceSet sourceSets.main
+			sourceSet project(':core').sourceSets.main
 		}
 	}
 }
 
 sourceSets {
 	main {
-		java.srcDir rootProject.file('src/main/java')
 		java.srcDir rootProject.file('src/client/java')
 		resources.srcDir rootProject.file('src/main/resources')
 	}
 }
 
 dependencies {
+	implementation project(':core')
+
 	compileOnly("com.github.Moulberry:AxiomClientAPI:${project.axiom_api_version}") { transitive = false }
 	compileOnly("com.github.moulberry.imgui-java:imgui-java-binding:${project.axiom_imgui_version}") { transitive = false }
 	compileOnly("fi.dy.masa.litematica:litematica-fabric-${project.minecraft_version}:${project.litematica_version}") { transitive = false }
@@ -96,6 +100,10 @@ dependencies {
 	if (findProperty('viewer') == 'rei') {
 		runtimeOnly("me.shedaniel:RoughlyEnoughItems-neoforge:${project.rei_version}")
 	}
+}
+
+jar {
+	from project(':core').sourceSets.main.output
 }
 
 processResources {

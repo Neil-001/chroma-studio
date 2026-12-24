@@ -7,6 +7,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import dev.chromastudio.client.index.Kind;
+import dev.chromastudio.core.color.ColourFormat;
+import dev.chromastudio.core.hotbar.OverflowMode;
 import dev.chromastudio.core.palette.StoredGradient;
 import java.io.IOException;
 import java.lang.reflect.Field;

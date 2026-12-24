@@ -7,6 +7,7 @@ import com.moulberry.axiomclientapi.regions.BlockRegion;
 import dev.chromastudio.client.axiom.AxiomBridge.Refused;
 import dev.chromastudio.core.palette.BuildSearch;
 import dev.chromastudio.core.palette.QueuedChanges;
+import dev.chromastudio.core.ui.Drawn;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;

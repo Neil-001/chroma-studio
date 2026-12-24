@@ -12,6 +12,7 @@ import dev.chromastudio.core.color.Badge;
 import dev.chromastudio.core.color.Face;
 import dev.chromastudio.core.color.Oklch;
 import dev.chromastudio.core.color.Scale;
+import dev.chromastudio.core.color.TargetModel;
 import dev.chromastudio.core.color.Tone;
 import dev.chromastudio.core.palette.Analyzer;
 import java.util.EnumSet;
