@@ -58,6 +58,7 @@ subprojects {
 
 		tasks.withType(Test).configureEach {
 			useJUnitPlatform()
+			systemProperty 'chroma.timing', System.getProperty('chroma.timing', 'false')
 			testLogging {
 				events 'failed'
 				exceptionFormat = 'full'

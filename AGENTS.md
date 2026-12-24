@@ -6,7 +6,7 @@ Chroma Studio is a client-only Fabric and NeoForge mod for Minecraft Java 26.4.X
 
 Use JDK 25 and run `./gradlew build` after every change. Javac warnings fail the build, and IDE warnings stay at zero. Use `_` for unused lambda and catch parameters.
 
-- Add `-Dchroma.timing=true` to `./gradlew :fabric:test` for timing tests. Run `GameIndexTest` when changing what the index lists or how it reads models. Inspect real models with `/chroma debug <block id>`.
+- Add `-Dchroma.timing=true` to `./gradlew test` for timing tests. Run `GameIndexTest` when changing what the index lists or how it reads models. Inspect real models with `/chroma debug <block id>`.
 - To try JEI or REI in a dev client, pass `-Pviewer=jei` or `-Pviewer=rei` and the newer loader API version from `.github/workflows/build.yml`. For a virtual display, unset `WAYLAND_DISPLAY` and set `SDL_VIDEODRIVER=x11`.
 - Error Prone runs in every compile, and its findings fail the build. The root `build.gradle` lists the checks that are off. Fix a new finding instead of adding its check to that list.
 - `./gradlew spotlessApply` formats Java with Palantir's formatter and removes unused imports. `build` fails on unformatted code. `./gradlew checkstyle` checks the source rules. `.claude/hooks/check.sh` runs both and compiles both loaders when an agent finishes with uncommitted source changes.

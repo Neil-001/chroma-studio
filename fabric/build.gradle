@@ -110,10 +110,6 @@ dependencies {
 	testImplementation "org.luaj:luaj-jse:3.0.1"
 }
 
-test {
-	systemProperty 'chroma.timing', System.getProperty('chroma.timing', 'false')
-}
-
 jar {
 	from project(':core').sourceSets.main.output
 }
