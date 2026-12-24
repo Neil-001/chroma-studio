@@ -1,11 +1,12 @@
 package dev.chromastudio.client.ui.tabs;
 
-import dev.chromastudio.client.ColourFormat;
 import dev.chromastudio.client.ModSettings;
 import dev.chromastudio.client.ui.Bounds;
 import dev.chromastudio.client.ui.Theme;
 import dev.chromastudio.core.color.Color;
+import dev.chromastudio.core.color.ColourFormat;
 import dev.chromastudio.core.color.Oklch;
+import dev.chromastudio.core.color.TargetModel;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;

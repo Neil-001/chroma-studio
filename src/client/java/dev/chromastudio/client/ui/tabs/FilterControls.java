@@ -7,6 +7,7 @@ import dev.chromastudio.client.ui.Bounds;
 import dev.chromastudio.client.ui.Theme;
 import dev.chromastudio.client.ui.Widgets;
 import dev.chromastudio.core.color.Badge;
+import dev.chromastudio.core.color.TargetModel;
 import dev.chromastudio.core.color.Tone;
 import java.util.ArrayList;
 import java.util.List;
