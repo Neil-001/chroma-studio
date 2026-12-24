@@ -112,6 +112,7 @@ dependencies {
 
 jar {
 	from project(':core').sourceSets.main.output
+	notCompatibleWithConfigurationCache('Loom lists the client files in the manifest before they are compiled')
 }
 
 processResources {
