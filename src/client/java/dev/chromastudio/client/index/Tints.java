@@ -46,8 +46,11 @@ public final class Tints {
 
     static TintContext biome(ResourceKey<Biome> key) {
         return (source, state) -> {
-            Optional<Holder.Reference<Biome>> biome = registries().lookupOrThrow(Registries.BIOME).get(key);
-            return biome.isEmpty() ? TintContext.NO_TINT : colour(source, state, new OneBiome(biome.get().value()), SPOT);
+            Optional<Holder.Reference<Biome>> biome =
+                    registries().lookupOrThrow(Registries.BIOME).get(key);
+            return biome.isEmpty()
+                    ? TintContext.NO_TINT
+                    : colour(source, state, new OneBiome(biome.get().value()), SPOT);
         };
     }
 
@@ -90,13 +93,44 @@ public final class Tints {
     }
 
     private record OneBiome(Biome biome) implements BlockAndTintGetter {
-        @Override public int getBlockTint(BlockPos pos, ColorResolver resolver) { return resolver.getColor(biome, pos.getX(), pos.getZ()); }
-        @Override public float getShade(Direction direction, boolean shaded) { return 1; }
-        @Override public LevelLightEngine getLightEngine() { return null; }
-        @Override public BlockEntity getBlockEntity(BlockPos pos) { return null; }
-        @Override public BlockState getBlockState(BlockPos pos) { return Blocks.AIR.defaultBlockState(); }
-        @Override public FluidState getFluidState(BlockPos pos) { return Fluids.EMPTY.defaultFluidState(); }
-        @Override public int getHeight() { return 0; }
-        @Override public int getMinBuildHeight() { return 0; }
+        @Override
+        public int getBlockTint(BlockPos pos, ColorResolver resolver) {
+            return resolver.getColor(biome, pos.getX(), pos.getZ());
+        }
+
+        @Override
+        public float getShade(Direction direction, boolean shaded) {
+            return 1;
+        }
+
+        @Override
+        public LevelLightEngine getLightEngine() {
+            return null;
+        }
+
+        @Override
+        public BlockEntity getBlockEntity(BlockPos pos) {
+            return null;
+        }
+
+        @Override
+        public BlockState getBlockState(BlockPos pos) {
+            return Blocks.AIR.defaultBlockState();
+        }
+
+        @Override
+        public FluidState getFluidState(BlockPos pos) {
+            return Fluids.EMPTY.defaultFluidState();
+        }
+
+        @Override
+        public int getHeight() {
+            return 0;
+        }
+
+        @Override
+        public int getMinBuildHeight() {
+            return 0;
+        }
     }
 }

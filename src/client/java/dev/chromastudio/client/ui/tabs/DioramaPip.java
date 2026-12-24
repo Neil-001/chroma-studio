@@ -24,7 +24,20 @@ public final class DioramaPip {
     private static final float FOV = 50;
     private static final float FIT = 0.85f;
 
-    public static void draw(GuiGraphics g, int x, int y, int w, int h, float scale, int width, int height, int depth, BlockState[] cells, float yaw, float pitch, boolean perspective) {
+    public static void draw(
+            GuiGraphics g,
+            int x,
+            int y,
+            int w,
+            int h,
+            float scale,
+            int width,
+            int height,
+            int depth,
+            BlockState[] cells,
+            float yaw,
+            float pitch,
+            boolean perspective) {
         g.flush();
         g.enableScissor(x, y, x + w, y + h);
         RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
@@ -43,7 +56,8 @@ public final class DioramaPip {
         pose.mulPose(Axis.YP.rotationDegrees(yaw));
         pose.translate(-width / 2f, -height / 2f, -depth / 2f);
         MultiBufferSource.BufferSource gui = g.bufferSource();
-        MultiBufferSource buffers = type -> gui.getBuffer(type == Sheets.translucentItemSheet() ? Sheets.translucentCullBlockSheet() : type);
+        MultiBufferSource buffers = type ->
+                gui.getBuffer(type == Sheets.translucentItemSheet() ? Sheets.translucentCullBlockSheet() : type);
         for (int i = 0; i < cells.length; i++) {
             if (cells[i] == null) continue;
             int col = i % width, back = i / width % depth, row = i / (width * depth);

@@ -8,7 +8,14 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 
 final class IconButton extends AbstractButton {
-    enum Glyph { UP, DOWN, REMOVE, CLOSE, ADD, SWAP }
+    enum Glyph {
+        UP,
+        DOWN,
+        REMOVE,
+        CLOSE,
+        ADD,
+        SWAP
+    }
 
     private final Glyph glyph;
     private final Runnable action;
@@ -21,13 +28,22 @@ final class IconButton extends AbstractButton {
     }
 
     @Override
-    public void onPress() { action.run(); }
+    public void onPress() {
+        action.run();
+    }
 
     @Override
     protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float delta) {
         int x = getX(), y = getY();
         boolean close = glyph == Glyph.CLOSE || glyph == Glyph.REMOVE;
-        g.fill(x, y, x + width, y + height, !active ? Theme.CONTROL_OFF : isHovered() ? (close ? Theme.DANGER : Theme.CONTROL_HOVER) : Theme.CONTROL);
+        g.fill(
+                x,
+                y,
+                x + width,
+                y + height,
+                !active
+                        ? Theme.CONTROL_OFF
+                        : isHovered() ? (close ? Theme.DANGER : Theme.CONTROL_HOVER) : Theme.CONTROL);
         int c = active ? Theme.TEXT : Theme.GREYED, cx = x + width / 2, cy = y + height / 2;
         switch (glyph) {
             case UP, DOWN -> {
@@ -59,5 +75,7 @@ final class IconButton extends AbstractButton {
     }
 
     @Override
-    protected void updateWidgetNarration(NarrationElementOutput builder) { defaultButtonNarrationText(builder); }
+    protected void updateWidgetNarration(NarrationElementOutput builder) {
+        defaultButtonNarrationText(builder);
+    }
 }

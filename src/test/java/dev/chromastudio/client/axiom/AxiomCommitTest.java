@@ -9,18 +9,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.moulberry.axiom.editor.EditorUI;
 import com.moulberry.axiom.editor.EditorWindowType;
-import com.moulberry.axiom.mask.MaskManager;
 import com.moulberry.axiom.editor.windows.global_mask.ToolMaskWindow;
 import com.moulberry.axiom.mask.MaskContext;
-import dev.chromastudio.client.GradientStore;
-import dev.chromastudio.client.PaletteStore;
-import dev.chromastudio.core.palette.StoredGradient;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-import java.util.IdentityHashMap;
+import com.moulberry.axiom.mask.MaskManager;
 import com.moulberry.axiom.tools.Tool;
 import com.moulberry.axiom.tools.ToolManager;
 import com.moulberry.axiomclientapi.CustomTool;
+import dev.chromastudio.client.GradientStore;
+import dev.chromastudio.client.PaletteStore;
 import dev.chromastudio.client.index.TestIndex;
 import dev.chromastudio.client.index.TintContext;
 import dev.chromastudio.core.color.Face;
@@ -29,7 +25,11 @@ import dev.chromastudio.core.palette.Palette;
 import dev.chromastudio.core.palette.PaletteEntry;
 import dev.chromastudio.core.palette.QueuedChanges;
 import dev.chromastudio.core.palette.Recolour;
+import dev.chromastudio.core.palette.StoredGradient;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -72,11 +72,17 @@ class AxiomCommitTest {
     }
 
     @AfterEach
-    void uninstall() { FakeAxiom.uninstall(); }
+    void uninstall() {
+        FakeAxiom.uninstall();
+    }
 
     private BrushStroke bricks() throws Exception {
         BrushStroke stroke = new BrushStroke();
-        stroke.start(axiom.level, AxiomChanges.queue(axiom.level), 1, level -> (x, y, z, now, admit, put) -> put.put(x, y, z, BRICKS));
+        stroke.start(
+                axiom.level,
+                AxiomChanges.queue(axiom.level),
+                1,
+                level -> (x, y, z, now, admit, put) -> put.put(x, y, z, BRICKS));
         return stroke;
     }
 
@@ -87,7 +93,9 @@ class AxiomCommitTest {
         stroke.render(axiom.rc);
     }
 
-    private static BlockPos at(int x) { return new BlockPos(x, 0, 0); }
+    private static BlockPos at(int x) {
+        return new BlockPos(x, 0, 0);
+    }
 
     @Test
     void aLuaMaskThatFailsPartwayThroughAStrokeSendsNothing() throws Exception {
@@ -125,8 +133,16 @@ class AxiomCommitTest {
         return mask -> {
             QueuedChanges<BlockState> q = AxiomChanges.queue(axiom.level);
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-            BuildSearch.Found found = BuildSearch.from(0, 0, 0, (x, y, z) -> y == 0 && z == 0 && x >= 0 && x <= 2
-                    && !axiom.level.getBlockState(pos.set(x, y, z)).isAir(), 100);
+            BuildSearch.Found found = BuildSearch.from(
+                    0,
+                    0,
+                    0,
+                    (x, y, z) -> y == 0
+                            && z == 0
+                            && x >= 0
+                            && x <= 2
+                            && !axiom.level.getBlockState(pos.set(x, y, z)).isAir(),
+                    100);
             for (long p : found.blocks()) {
                 int x = BuildSearch.x(p);
                 BlockState now = axiom.level.getBlockState(pos.set(x, 0, 0));
@@ -142,7 +158,9 @@ class AxiomCommitTest {
         axiom.level.put(0, 0, 0, STONE);
         BuildPreview preview = preview(row());
         EditorUI.enabled = false;
-        assertEquals(Component.translatable("axiom.chromastudio.refused.editor"), preview.apply().orElse(null));
+        assertEquals(
+                Component.translatable("axiom.chromastudio.refused.editor"),
+                preview.apply().orElse(null));
         assertEquals(List.of(), axiom.tools.pushed);
     }
 
@@ -194,7 +212,9 @@ class AxiomCommitTest {
         BuildPreview preview = preview(row());
         assertEquals(1, preview.count());
         MaskManager.mask = ignored -> true;
-        assertEquals(Component.translatable("axiom.chromastudio.refused.masks_differ"), preview.apply().orElse(null));
+        assertEquals(
+                Component.translatable("axiom.chromastudio.refused.masks_differ"),
+                preview.apply().orElse(null));
         assertEquals(List.of(), axiom.tools.pushed);
     }
 
@@ -208,7 +228,9 @@ class AxiomCommitTest {
         assertEquals(1, preview.count());
         EditorWindowType.TOOL_MASKS.open = false;
         assertEquals(java.util.Optional.of(true), AxiomMask.windowClosed());
-        assertEquals(Component.translatable("axiom.chromastudio.refused.masks_differ"), preview.apply().orElse(null));
+        assertEquals(
+                Component.translatable("axiom.chromastudio.refused.masks_differ"),
+                preview.apply().orElse(null));
         assertEquals(List.of(), axiom.tools.pushed);
     }
 
@@ -230,16 +252,24 @@ class AxiomCommitTest {
         axiom.level.put(0, 0, 0, STONE);
         BuildPreview preview = new BuildPreview("test");
         QueuedChanges.Plan<BlockState> plan = row();
-        CustomTool registered = axiom.register(new CustomTool() {
-            @Override
-            public String name() { return "Test tool"; }
+        CustomTool registered = axiom.register(
+                new CustomTool() {
+                    @Override
+                    public String name() {
+                        return "Test tool";
+                    }
 
-            @Override
-            public void reset() { preview.clear(); }
+                    @Override
+                    public void reset() {
+                        preview.clear();
+                    }
 
-            @Override
-            public boolean callConfirm() { return preview.apply().isEmpty(); }
-        }, 'x');
+                    @Override
+                    public boolean callConfirm() {
+                        return preview.apply().isEmpty();
+                    }
+                },
+                'x');
         preview.show(plan.make(AxiomMask.now(axiom.level)), AxiomMask.now(axiom.level), new long[0], plan);
         axiom.tools.failPush = new AbstractMethodError("pushBlockRegionChange");
         assertDoesNotThrow(registered::callConfirm);
@@ -256,7 +286,9 @@ class AxiomCommitTest {
 
     @Test
     void aLoneDoorHalfWhoseOtherHalfIsBuiltBeforeReleaseSendsNothing() throws Exception {
-        BlockState lower = TestIndex.block("oak_door").defaultBlockState().setValue(DoorBlock.FACING, Direction.EAST)
+        BlockState lower = TestIndex.block("oak_door")
+                .defaultBlockState()
+                .setValue(DoorBlock.FACING, Direction.EAST)
                 .setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER);
         axiom.level.put(0, 0, 0, lower);
         Palette spruce = new Palette("Spruce");
@@ -316,16 +348,24 @@ class AxiomCommitTest {
     void anAxiomThatThrowsWhileLettingGoOfThePreviewStillLetsGoOfIt() {
         axiom.level.put(0, 0, 0, STONE);
         PreviewTool tool = new PreviewTool();
-        CustomTool registered = axiom.register(new CustomTool() {
-            @Override
-            public String name() { return "Test tool"; }
+        CustomTool registered = axiom.register(
+                new CustomTool() {
+                    @Override
+                    public String name() {
+                        return "Test tool";
+                    }
 
-            @Override
-            public void reset() { tool.preview.clear(); }
+                    @Override
+                    public void reset() {
+                        tool.preview.clear();
+                    }
 
-            @Override
-            public boolean callConfirm() { return tool.preview.apply().isEmpty(); }
-        }, 'x');
+                    @Override
+                    public boolean callConfirm() {
+                        return tool.preview.apply().isEmpty();
+                    }
+                },
+                'x');
         QueuedChanges.Plan<BlockState> plan = row();
         AxiomMask.Test mask = AxiomMask.now(axiom.level);
         assertTrue(tool.preview.show(plan.make(mask), mask, new long[0], plan));
@@ -337,9 +377,18 @@ class AxiomCommitTest {
     }
 
     private static void saveGradient(String name, String from, String to) {
-        GradientStore.get().put(new StoredGradient(name, List.of(StoredGradient.Stop.colour(0), StoredGradient.Stop.colour(0xFFFFFF)), 2,
-                "LINEAR", "SHORTEST", false, "", List.of(new StoredGradient.Step(0, new PaletteEntry(from, ""), false),
-                new StoredGradient.Step(0xFFFFFF, new PaletteEntry(to, ""), false))));
+        GradientStore.get()
+                .put(new StoredGradient(
+                        name,
+                        List.of(StoredGradient.Stop.colour(0), StoredGradient.Stop.colour(0xFFFFFF)),
+                        2,
+                        "LINEAR",
+                        "SHORTEST",
+                        false,
+                        "",
+                        List.of(
+                                new StoredGradient.Step(0, new PaletteEntry(from, ""), false),
+                                new StoredGradient.Step(0xFFFFFF, new PaletteEntry(to, ""), false))));
     }
 
     private GradientTool gradientAcrossARow() {
@@ -385,8 +434,10 @@ class AxiomCommitTest {
         axiom.client();
         BlockState oak = TestIndex.block("oak_planks").defaultBlockState();
         for (int x = 0; x <= 2; x++) axiom.level.put(x, 0, 0, oak);
-        Palette spruce = PaletteStore.get().create("Commit test spruce", List.of(new PaletteEntry("minecraft:spruce_planks", "")));
-        Palette other = PaletteStore.get().create("Commit test oak", List.of(new PaletteEntry("minecraft:oak_planks", "")));
+        Palette spruce = PaletteStore.get()
+                .create("Commit test spruce", List.of(new PaletteEntry("minecraft:spruce_planks", "")));
+        Palette other =
+                PaletteStore.get().create("Commit test oak", List.of(new PaletteEntry("minecraft:oak_planks", "")));
         try {
             PaletteBrushTool tool = new PaletteBrushTool();
             Method keys = PaletteBrushTool.class.getDeclaredMethod("keys", List.class);
@@ -417,8 +468,12 @@ class AxiomCommitTest {
     void aShadeStrokeWorksItsShadesOutAgainWhenLetGo() {
         axiom.client();
         axiom.level.put(0, 0, 0, BRICKS);
-        Palette shades = PaletteStore.get().create("Commit test shades",
-                new ArrayList<>(List.of(new PaletteEntry("minecraft:stone_bricks", ""), new PaletteEntry("minecraft:tuff_bricks", ""))));
+        Palette shades = PaletteStore.get()
+                .create(
+                        "Commit test shades",
+                        new ArrayList<>(List.of(
+                                new PaletteEntry("minecraft:stone_bricks", ""),
+                                new PaletteEntry("minecraft:tuff_bricks", ""))));
         try {
             ShadeBrushTool tool = new ShadeBrushTool();
             FakeAxiom.set(ShadeBrushTool.class, tool, "from", shades);
@@ -443,8 +498,12 @@ class AxiomCommitTest {
     void anOrdinaryShadeStrokeIsSent() {
         axiom.client();
         axiom.level.put(0, 0, 0, BRICKS);
-        Palette shades = PaletteStore.get().create("Commit test shades",
-                new ArrayList<>(List.of(new PaletteEntry("minecraft:stone_bricks", ""), new PaletteEntry("minecraft:tuff_bricks", ""))));
+        Palette shades = PaletteStore.get()
+                .create(
+                        "Commit test shades",
+                        new ArrayList<>(List.of(
+                                new PaletteEntry("minecraft:stone_bricks", ""),
+                                new PaletteEntry("minecraft:tuff_bricks", ""))));
         try {
             ShadeBrushTool tool = new ShadeBrushTool();
             FakeAxiom.set(ShadeBrushTool.class, tool, "from", shades);
@@ -456,7 +515,8 @@ class AxiomCommitTest {
             axiom.frame++;
             axiom.tools.down = false;
             tool.render(axiom.rc);
-            assertEquals(List.of(Map.of(at(0), TestIndex.block("tuff_bricks").defaultBlockState())), axiom.tools.pushed);
+            assertEquals(
+                    List.of(Map.of(at(0), TestIndex.block("tuff_bricks").defaultBlockState())), axiom.tools.pushed);
         } finally {
             PaletteStore.get().delete(shades);
         }
@@ -494,7 +554,9 @@ class AxiomCommitTest {
         MaskManager.luaScript = null;
         assertEquals(FakeAxiom.refusal("mask_failed"), preview.apply().orElse(null));
         assertEquals(List.of(), axiom.tools.pushed);
-        assertEquals(java.util.Optional.of(Component.translatable("axiom.chromastudio.mask.lua_invalid")), AxiomMask.unavailable());
+        assertEquals(
+                java.util.Optional.of(Component.translatable("axiom.chromastudio.mask.lua_invalid")),
+                AxiomMask.unavailable());
     }
 
     @Test
@@ -524,8 +586,12 @@ class AxiomCommitTest {
     void aShadeStrokeWhoseRadiusWasChangedWhileHeldSendsNothing() {
         axiom.client();
         axiom.level.put(0, 0, 0, BRICKS);
-        Palette shades = PaletteStore.get().create("Commit test shades",
-                new ArrayList<>(List.of(new PaletteEntry("minecraft:stone_bricks", ""), new PaletteEntry("minecraft:tuff_bricks", ""))));
+        Palette shades = PaletteStore.get()
+                .create(
+                        "Commit test shades",
+                        new ArrayList<>(List.of(
+                                new PaletteEntry("minecraft:stone_bricks", ""),
+                                new PaletteEntry("minecraft:tuff_bricks", ""))));
         try {
             ShadeBrushTool tool = new ShadeBrushTool();
             FakeAxiom.set(ShadeBrushTool.class, tool, "from", shades);
@@ -548,7 +614,9 @@ class AxiomCommitTest {
 
     @Test
     void tellingThePlayerWhyNeverRunsTheMasksAgain() throws Exception {
-        BlockState lower = TestIndex.block("oak_door").defaultBlockState().setValue(DoorBlock.FACING, Direction.EAST)
+        BlockState lower = TestIndex.block("oak_door")
+                .defaultBlockState()
+                .setValue(DoorBlock.FACING, Direction.EAST)
                 .setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER);
         axiom.level.put(0, 0, 0, lower);
         Palette spruce = new Palette("Spruce");
@@ -685,7 +753,8 @@ class AxiomCommitTest {
     @Test
     void onlyBlocksLikeTheFirstSearchesOnlyTheBlocksLikeTheFirst() {
         BlockState tuff = Blocks.TUFF_BRICKS.defaultBlockState();
-        for (int x = -3; x <= 9; x++) for (int z = -3; z <= 3; z++) for (int y = -4; y <= -1; y++) axiom.level.put(x, y, z, tuff);
+        for (int x = -3; x <= 9; x++)
+            for (int z = -3; z <= 3; z++) for (int y = -4; y <= -1; y++) axiom.level.put(x, y, z, tuff);
         for (int x = 0; x <= 6; x++) axiom.level.put(x, 0, 0, BRICKS);
         GradientTool.Search s = GradientTool.search(axiom.level, at(0), at(6), at(0), true, 64);
         assertEquals(7, s.found().blocks().length);
@@ -715,10 +784,14 @@ class AxiomCommitTest {
         final BuildPreview preview = new BuildPreview("test");
 
         @Override
-        public String name() { return "Test tool"; }
+        public String name() {
+            return "Test tool";
+        }
 
         @Override
-        public void putAway() { preview.clear(); }
+        public void putAway() {
+            preview.clear();
+        }
     }
 
     @Test
@@ -726,15 +799,20 @@ class AxiomCommitTest {
         axiom.level.put(0, 0, 0, STONE);
         ToolManager.tools.add(new Tool() {
             @Override
-            public char iconChar() { return 'o'; }
+            public char iconChar() {
+                return 'o';
+            }
 
             @Override
-            public String name() { return "Test tool"; }
+            public String name() {
+                return "Test tool";
+            }
         });
         PreviewTool tool = new PreviewTool();
         axiom.register(tool, 'x');
         QueuedChanges.Plan<BlockState> plan = row();
-        assertTrue(tool.preview.show(plan.make(AxiomMask.now(axiom.level)), AxiomMask.now(axiom.level), new long[0], plan));
+        assertTrue(tool.preview.show(
+                plan.make(AxiomMask.now(axiom.level)), AxiomMask.now(axiom.level), new long[0], plan));
         ToolManager.tools.getFirst().toolDeselected();
         assertEquals(java.util.Set.of(), axiom.tools.overriding);
         assertTrue(tool.preview.isEmpty());
@@ -758,10 +836,14 @@ class AxiomCommitTest {
     void anIconIsLeftAsThePencilWhenAxiomKeysTheToolsEntry() {
         Tool entry = new Tool() {
             @Override
-            public char iconChar() { return 'o'; }
+            public char iconChar() {
+                return 'o';
+            }
 
             @Override
-            public String name() { return "Test tool"; }
+            public String name() {
+                return "Test tool";
+            }
         };
         ToolManager.tools.add(entry);
         ToolManager.keybindMap.put(entry, "bound");
@@ -773,10 +855,14 @@ class AxiomCommitTest {
     void anIconIsSwappedWhenNothingKeysTheToolsEntry() {
         Tool entry = new Tool() {
             @Override
-            public char iconChar() { return 'o'; }
+            public char iconChar() {
+                return 'o';
+            }
 
             @Override
-            public String name() { return "Test tool"; }
+            public String name() {
+                return "Test tool";
+            }
         };
         ToolManager.tools.add(entry);
         AxiomIcons.give(new GuardedTool(() -> "Test tool"), 'x');

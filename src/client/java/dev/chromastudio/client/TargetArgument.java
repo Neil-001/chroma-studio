@@ -20,7 +20,9 @@ final class TargetArgument implements ArgumentType<Object> {
     public Object parse(StringReader reader) throws CommandSyntaxException {
         int start = reader.getCursor();
         while (reader.canRead() && !Character.isWhitespace(reader.peek())) reader.skip();
-        Object target = ChromaCommand.parse(reader.getString().substring(start, reader.getCursor()), id -> BuiltInRegistries.BLOCK.containsKey(ResourceLocation.parse(id)));
+        Object target = ChromaCommand.parse(
+                reader.getString().substring(start, reader.getCursor()),
+                id -> BuiltInRegistries.BLOCK.containsKey(ResourceLocation.parse(id)));
         if (!(target instanceof Component problem)) return target;
         reader.setCursor(start);
         throw new SimpleCommandExceptionType(problem).createWithContext(reader);
@@ -32,5 +34,7 @@ final class TargetArgument implements ArgumentType<Object> {
     }
 
     @Override
-    public Collection<String> getExamples() { return List.of("oak_planks", "minecraft:stone", "#ff8800"); }
+    public Collection<String> getExamples() {
+        return List.of("oak_planks", "minecraft:stone", "#ff8800");
+    }
 }

@@ -8,7 +8,7 @@
 
 A client-only Fabric and NeoForge mod for Minecraft Java 1.21 and 1.21.1. It finds the blocks closest to a colour, builds palettes and gradients from them, and exports them as schematics. With [Axiom](https://modrinth.com/mod/axiom) on Fabric, it also adds tools to Axiom's editor. The [wiki](https://github.com/Neil-001/chroma-studio/wiki) covers matching, palettes, gradients, exports, Axiom and settings.
 
-Building requires JDK 21 or newer.
+Building requires JDK 21.0.8 or newer.
 
 ```
 ./gradlew build                 # builds both jars and runs the tests

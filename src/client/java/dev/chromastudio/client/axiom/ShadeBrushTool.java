@@ -61,13 +61,19 @@ import org.jetbrains.annotations.Nullable;
 
 final class ShadeBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
     private static final double[] STEPS = {0.03, 0.045, 0.06, 0.08, 0.1};
-    private static final List<Kind> CHANGEABLE = List.of(Kind.FULL, Kind.SLAB, Kind.STAIRS, Kind.WALL, Kind.FENCE, Kind.FENCE_GATE);
+    private static final List<Kind> CHANGEABLE =
+            List.of(Kind.FULL, Kind.SLAB, Kind.STAIRS, Kind.WALL, Kind.FENCE, Kind.FENCE_GATE);
     private static final Set<Kind> SHAPES = EnumSet.of(Kind.SLAB, Kind.STAIRS, Kind.WALL);
 
     private static final int MASK_FRAMES = 20;
     private static final float SWATCH_SCALE = 1.5f;
 
-    private static final Set<Block> STORAGE = Set.of(Blocks.COAL_BLOCK, Blocks.LAPIS_BLOCK, Blocks.RAW_IRON_BLOCK, Blocks.RAW_COPPER_BLOCK, Blocks.RAW_GOLD_BLOCK);
+    private static final Set<Block> STORAGE = Set.of(
+            Blocks.COAL_BLOCK,
+            Blocks.LAPIS_BLOCK,
+            Blocks.RAW_IRON_BLOCK,
+            Blocks.RAW_COPPER_BLOCK,
+            Blocks.RAW_GOLD_BLOCK);
 
     private final BrushStroke stroke = new BrushStroke();
     private boolean dropped;
@@ -91,7 +97,9 @@ final class ShadeBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
     private @Nullable Plan plan;
 
     @Override
-    public String name() { return tr("axiom.chromastudio.shade"); }
+    public String name() {
+        return tr("axiom.chromastudio.shade");
+    }
 
     @Override
     public void reset() {
@@ -100,7 +108,9 @@ final class ShadeBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
     }
 
     @Override
-    public void putAway() { stroke.away(); }
+    public void putAway() {
+        stroke.away();
+    }
 
     @Override
     public boolean callUseTool() {
@@ -133,7 +143,9 @@ final class ShadeBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
         };
     }
 
-    void tick() { stroke.tick(); }
+    void tick() {
+        stroke.tick();
+    }
 
     @Override
     public void render(WorldRender rc) {
@@ -160,7 +172,8 @@ final class ShadeBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
         if (!at.equals(maskedAsked) || frame - maskedFrame >= MASK_FRAMES || frame < maskedFrame) {
             maskedAsked = at.immutable();
             maskedFrame = frame;
-            masked = !AxiomMask.scripted() && !AxiomMask.peek(level, at.getX(), at.getY(), at.getZ()).orElse(true);
+            masked = !AxiomMask.scripted()
+                    && !AxiomMask.peek(level, at.getX(), at.getY(), at.getZ()).orElse(true);
         }
         int r = AxiomPanel.radius(radius);
         if (outlineRadius != r) {
@@ -184,13 +197,28 @@ final class ShadeBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
             if (AxiomPanel.radio(tr(key), direction == d, true, tr(key + ".tip"))) layout.later(() -> direction = d);
         }
         AxiomPanel.radius(radius, true, tr("axiom.chromastudio.shade.radius.tip", ModSettings.BRUSH_MAX_RADIUS));
-        AxiomPanel.slider(tr("axiom.chromastudio.shade.step"), stepSize, 1, STEPS.length, "%d", true, tr("axiom.chromastudio.shade.step.tip"));
-        AxiomPanel.slider(tr("axiom.chromastudio.shade.strength"), strength, 10, 100, "%d%%", true, tr("axiom.chromastudio.shade.strength.tip"));
+        AxiomPanel.slider(
+                tr("axiom.chromastudio.shade.step"),
+                stepSize,
+                1,
+                STEPS.length,
+                "%d",
+                true,
+                tr("axiom.chromastudio.shade.step.tip"));
+        AxiomPanel.slider(
+                tr("axiom.chromastudio.shade.strength"),
+                strength,
+                10,
+                100,
+                "%d%%",
+                true,
+                tr("axiom.chromastudio.shade.strength.tip"));
 
         List<Palette> all = PaletteStore.get().all();
         Palette chosen = from();
         String any = tr("axiom.chromastudio.shade.any");
-        String shown = chosen == null ? any : AxiomBridge.fromName(chosen), fitted = AxiomPanel.fit(shown, AxiomPanel.comboWidth());
+        String shown = chosen == null ? any : AxiomBridge.fromName(chosen),
+                fitted = AxiomPanel.fit(shown, AxiomPanel.comboWidth());
         if (ImGui.beginCombo(tr("axiom.chromastudio.shade.from") + "##shades", fitted)) {
             if (ImGui.selectable(any + "##any", chosen == null)) layout.later(() -> from = null);
             for (int i = 0; i < all.size(); i++) {
@@ -199,17 +227,23 @@ final class ShadeBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
             }
             ImGui.endCombo();
         }
-        AxiomPanel.tip(fitted.equals(shown) ? tr("axiom.chromastudio.shade.from.tip") : shown + "\n" + tr("axiom.chromastudio.shade.from.tip"));
+        AxiomPanel.tip(
+                fitted.equals(shown)
+                        ? tr("axiom.chromastudio.shade.from.tip")
+                        : shown + "\n" + tr("axiom.chromastudio.shade.from.tip"));
 
-        String on = kinds.size() == CHANGEABLE.size() ? tr("axiom.chromastudio.shade.kinds.all") : tr("axiom.chromastudio.shade.kinds.some", kinds.size(), CHANGEABLE.size());
+        String on = kinds.size() == CHANGEABLE.size()
+                ? tr("axiom.chromastudio.shade.kinds.all")
+                : tr("axiom.chromastudio.shade.kinds.some", kinds.size(), CHANGEABLE.size());
         if (AxiomPanel.disclosure(tr("axiom.chromastudio.shade.kinds", on), "shapes")) {
             for (int i = 0; i < CHANGEABLE.size(); i++) {
                 Kind k = CHANGEABLE.get(i);
                 String label = tr("kind.chromastudio." + k.name().toLowerCase(Locale.ROOT));
                 if (i > 0) AxiomPanel.besideChoice(label);
-                if (ImGui.checkbox(label + "##kind", kinds.contains(k))) layout.later(() -> {
-                    if (!kinds.remove(k)) kinds.add(k);
-                });
+                if (ImGui.checkbox(label + "##kind", kinds.contains(k)))
+                    layout.later(() -> {
+                        if (!kinds.remove(k)) kinds.add(k);
+                    });
             }
         }
         AxiomPanel.heading(tr("axiom.chromastudio.shade.preview"));
@@ -233,12 +267,17 @@ final class ShadeBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
             return;
         }
         if (plan() == null) {
-            AxiomPanel.status(AxiomPanel.Status.of(tr("axiom.chromastudio.shade.no_shades")).withTip(tr("axiom.chromastudio.shade.no_shades.tip")));
+            AxiomPanel.status(AxiomPanel.Status.of(tr("axiom.chromastudio.shade.no_shades"))
+                    .withTip(tr("axiom.chromastudio.shade.no_shades.tip")));
         }
     }
 
     private void preview() {
-        float top = ImGui.getCursorPosY(), least = (ImGui.getFrameHeight() * SWATCH_SCALE + ImGui.getStyle().getItemSpacingY()) * 2;
+        float top = ImGui.getCursorPosY(),
+                least =
+                        (ImGui.getFrameHeight() * SWATCH_SCALE
+                                        + ImGui.getStyle().getItemSpacingY())
+                                * 2;
         previewRows();
         if (ImGui.getCursorPosY() - top < least) {
             ImGui.setCursorPosY(top + least - ImGui.getStyle().getItemSpacingY());
@@ -250,7 +289,10 @@ final class ShadeBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
     }
 
     private boolean held() {
-        return stroke.refused() != null || dropped || !AxiomEditor.known() || AxiomMask.unavailable().isPresent();
+        return stroke.refused() != null
+                || dropped
+                || !AxiomEditor.known()
+                || AxiomMask.unavailable().isPresent();
     }
 
     private void previewRows() {
@@ -272,7 +314,13 @@ final class ShadeBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
             return;
         }
         boolean scripted = AxiomMask.scripted() && !AxiomMask.windowClosed().orElse(false);
-        named("next", next, pointedFace, tr(scripted ? "axiom.chromastudio.shade.becomes.scripted" : "axiom.chromastudio.shade.becomes", next.getBlock().getName()));
+        named(
+                "next",
+                next,
+                pointedFace,
+                tr(
+                        scripted ? "axiom.chromastudio.shade.becomes.scripted" : "axiom.chromastudio.shade.becomes",
+                        next.getBlock().getName()));
     }
 
     private static void named(String id, BlockState state, Face face, String label) {
@@ -284,7 +332,15 @@ final class ShadeBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
         }
         Color colour = c.get();
         float size = ImGui.getFrameHeight() * SWATCH_SCALE;
-        ImGui.colorButton("##" + id, colour.red() / 255f, colour.green() / 255f, colour.blue() / 255f, 1f, ImGuiColorEditFlags.NoTooltip, size, size);
+        ImGui.colorButton(
+                "##" + id,
+                colour.red() / 255f,
+                colour.green() / 255f,
+                colour.blue() / 255f,
+                1f,
+                ImGuiColorEditFlags.NoTooltip,
+                size,
+                size);
         AxiomPanel.tip(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
         AxiomPanel.sameLine();
         ImGui.setCursorPosY(ImGui.getCursorPosY() + (size - ImGui.getTextLineHeight()) / 2);
@@ -307,7 +363,12 @@ final class ShadeBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
         BlockIndex index = BlockIndex.get();
         if (!index.ready()) return null;
         Palette shades = from();
-        return new Plan.Key(index.version(), shades, shades == null ? 0 : shades.entries.hashCode(), STEPS[AxiomPanel.held(stepSize, 1, STEPS.length) - 1], PaletteBlocks.queryFace(),
+        return new Plan.Key(
+                index.version(),
+                shades,
+                shades == null ? 0 : shades.entries.hashCode(),
+                STEPS[AxiomPanel.held(stepSize, 1, STEPS.length) - 1],
+                PaletteBlocks.queryFace(),
                 ModSettings.biomeMode + " " + ModSettings.biome);
     }
 
@@ -324,7 +385,12 @@ final class ShadeBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
         private final Map<Kind, boolean[]> hasShape = new EnumMap<>(Kind.class);
         private final Map<Direction, Map<Block, Optional<RecolourPlan>>> changes = new EnumMap<>(Direction.class);
 
-        private Plan(Key key, BlockIndex index, TintContext tint, List<Entry> candidates, @Nullable Map<Block, Set<Kind>> listed) {
+        private Plan(
+                Key key,
+                BlockIndex index,
+                TintContext tint,
+                List<Entry> candidates,
+                @Nullable Map<Block, Set<Kind>> listed) {
             this.key = key;
             this.listed = listed;
             this.index = index;
@@ -349,7 +415,11 @@ final class ShadeBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
             if (key.palette == null) {
                 Set<Block> building = buildingTabs();
                 for (Entry e : index.entries()) {
-                    if (e.kind() == Kind.FULL && e.isDefaultState() && anyShade(e) && (building.isEmpty() || building.contains(e.block())) && seen.add(e.block())) shades.add(e);
+                    if (e.kind() == Kind.FULL
+                            && e.isDefaultState()
+                            && anyShade(e)
+                            && (building.isEmpty() || building.contains(e.block()))
+                            && seen.add(e.block())) shades.add(e);
                 }
             } else {
                 listed = new IdentityHashMap<>();
@@ -359,16 +429,20 @@ final class ShadeBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
                     Entry base = e == null ? null : base(index, e);
                     if (base == null || !paletteShade(base) || !CHANGEABLE.contains(e.kind())) continue;
                     if (seen.add(base.block())) shades.add(base);
-                    listed.computeIfAbsent(base.block(), ignored -> EnumSet.noneOf(Kind.class)).add(e.kind());
+                    listed.computeIfAbsent(base.block(), ignored -> EnumSet.noneOf(Kind.class))
+                            .add(e.kind());
                 }
             }
             return new Plan(key, index, tint, shades, listed);
         }
 
-        @Nullable BlockState apply(BlockState here, Direction d, Set<Kind> kinds) {
+        @Nullable
+        BlockState apply(BlockState here, Direction d, Set<Kind> kinds) {
             Entry e = changeable(here, kinds);
             if (e == null) return null;
-            RecolourPlan change = changes.computeIfAbsent(d, ignored -> new IdentityHashMap<>()).computeIfAbsent(here.getBlock(), ignored -> change(e, d)).orElse(null);
+            RecolourPlan change = changes.computeIfAbsent(d, ignored -> new IdentityHashMap<>())
+                    .computeIfAbsent(here.getBlock(), ignored -> change(e, d))
+                    .orElse(null);
             return change == null ? null : change.apply(here);
         }
 
@@ -388,13 +462,19 @@ final class ShadeBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
         }
 
         private static boolean never(BlockState here, Entry e) {
-            return here.isAir() || here.getBlock() instanceof EntityBlock || e.technical() || !CHANGEABLE.contains(e.kind())
-                    || e.kind() == Kind.FULL && !e.opaque() || turns(here, e.kind());
+            return here.isAir()
+                    || here.getBlock() instanceof EntityBlock
+                    || e.technical()
+                    || !CHANGEABLE.contains(e.kind())
+                    || e.kind() == Kind.FULL && !e.opaque()
+                    || turns(here, e.kind());
         }
 
         private static boolean turns(BlockState s, Kind kind) {
-            return kind == Kind.FULL && (s.hasProperty(BlockStateProperties.AXIS) || s.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
-                    || s.hasProperty(BlockStateProperties.FACING));
+            return kind == Kind.FULL
+                    && (s.hasProperty(BlockStateProperties.AXIS)
+                            || s.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
+                            || s.hasProperty(BlockStateProperties.FACING));
         }
 
         private Optional<RecolourPlan> change(Entry e, Direction d) {
@@ -426,7 +506,8 @@ final class ShadeBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
 
         private boolean[] hasShape(Kind kind) {
             boolean[] out = new boolean[shades.size()];
-            for (int i = 0; i < out.length; i++) for (Entry m : index.materialSet(shades.get(i))) out[i] |= m.kind() == kind;
+            for (int i = 0; i < out.length; i++)
+                for (Entry m : index.materialSet(shades.get(i))) out[i] |= m.kind() == kind;
             return out;
         }
 
@@ -434,11 +515,14 @@ final class ShadeBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
             Optional<Color> colour = index.colourOf(e.state(), key.face, tint);
             if (colour.isEmpty()) return null;
             double spread = 0;
-            List<Face> faces = key.face == Face.ANY ? List.of(Face.UP, Face.DOWN, Face.NORTH, Face.SOUTH, Face.WEST, Face.EAST) : List.of(key.face);
+            List<Face> faces = key.face == Face.ANY
+                    ? List.of(Face.UP, Face.DOWN, Face.NORTH, Face.SOUTH, Face.WEST, Face.EAST)
+                    : List.of(key.face);
             for (Face f : faces) spread += e.face(f, tint).spread() / faces.size();
             boolean shaped = false;
             for (Entry m : index.materialSet(e)) shaped |= SHAPES.contains(m.kind());
-            return new ShadeSteps.Look(colour.get(), spread, family(e.id()), material(e.state()), shaped, ShadeSteps.decorated(e.id()));
+            return new ShadeSteps.Look(
+                    colour.get(), spread, family(e.id()), material(e.state()), shaped, ShadeSteps.decorated(e.id()));
         }
 
         private static String material(BlockState s) {
@@ -461,15 +545,27 @@ final class ShadeBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
 
         private static boolean paletteShade(Entry e) {
             Block b = e.block();
-            return e.kind() == Kind.FULL && e.opaque() && !(b instanceof EntityBlock) && !(b instanceof Fallable) && !turns(e.state(), e.kind());
+            return e.kind() == Kind.FULL
+                    && e.opaque()
+                    && !(b instanceof EntityBlock)
+                    && !(b instanceof Fallable)
+                    && !turns(e.state(), e.kind());
         }
 
         private static boolean anyShade(Entry e) {
             Block b = e.block();
             BlockState s = e.state();
-            return paletteShade(e) && !e.technical() && !e.creativeOnly() && !e.lightSource() && !RecolourPlan.ground(s)
-                    && !(b instanceof WeatheringCopper) && !s.isSignalSource() && !s.is(BlockTags.BEACON_BASE_BLOCKS) && !STORAGE.contains(b)
-                    && s.getDestroySpeed(EmptyBlockGetter.INSTANCE, BlockPos.ZERO) >= 0 && !e.id().contains("chiseled");
+            return paletteShade(e)
+                    && !e.technical()
+                    && !e.creativeOnly()
+                    && !e.lightSource()
+                    && !RecolourPlan.ground(s)
+                    && !(b instanceof WeatheringCopper)
+                    && !s.isSignalSource()
+                    && !s.is(BlockTags.BEACON_BASE_BLOCKS)
+                    && !STORAGE.contains(b)
+                    && s.getDestroySpeed(EmptyBlockGetter.INSTANCE, BlockPos.ZERO) >= 0
+                    && !e.id().contains("chiseled");
         }
 
         private static Set<Block> buildingTabs() {
@@ -477,7 +573,8 @@ final class ShadeBrushTool implements WorldRender.Tool, GuardedTool.PutAway {
             for (var key : List.of(CreativeModeTabs.BUILDING_BLOCKS, CreativeModeTabs.COLORED_BLOCKS)) {
                 CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.get(key);
                 if (tab == null) continue;
-                for (ItemStack stack : tab.getDisplayItems()) if (stack.getItem() instanceof BlockItem item) out.add(item.getBlock());
+                for (ItemStack stack : tab.getDisplayItems())
+                    if (stack.getItem() instanceof BlockItem item) out.add(item.getBlock());
             }
             return out;
         }

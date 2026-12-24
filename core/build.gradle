@@ -1,0 +1,29 @@
+plugins {
+	id 'java-library'
+	id 'net.ltgt.errorprone'
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	compileOnly "com.google.code.gson:gson:${gson_version}"
+	compileOnly "org.jspecify:jspecify:${jspecify_version}"
+	errorprone "com.uber.nullaway:nullaway:${nullaway_version}"
+
+	testImplementation "com.google.code.gson:gson:${gson_version}"
+}
+
+tasks.named('compileJava') {
+	options.compilerArgs.add('-XDaddTypeAnnotationsToSymbol=true')
+	options.errorprone {
+		error('NullAway')
+		option('NullAway:AnnotatedPackages', 'dev.chromastudio.core')
+		option('NullAway:JSpecifyMode', 'true')
+	}
+}
+
+tasks.named('compileTestJava') {
+	options.errorprone.disable('NullAway')
+}

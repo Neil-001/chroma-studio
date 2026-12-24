@@ -10,7 +10,7 @@ public final class Keys {
 
     public static final String CATEGORY = "key.category.chromastudio.main";
     public static KeyMapping OPEN, EYEDROPPER, PIN, FULLSCREEN, CAPTURE, RECIPE, SHADE_SCROLL;
-    public static Runnable onEyedropper = () -> { }, onCapture = () -> { };
+    public static Runnable onEyedropper = () -> {}, onCapture = () -> {};
     public static final List<KeyMapping> ALL = new ArrayList<>();
 
     private static KeyMapping key(String name, int code) {

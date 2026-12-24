@@ -44,14 +44,24 @@ final class EyedropperTool implements WorldRender.Tool, GuardedTool.PutAway {
     private static final int CLOSEST = 3;
 
     private record Picked(Color colour, String name, Face face, Entry entry, BlockState state, BlockPos pos) {
-        String detail() { return tr("axiom.chromastudio.eyedropper.detail", Eyedropper.faceName(face), colour.hex()); }
+        String detail() {
+            return tr("axiom.chromastudio.eyedropper.detail", Eyedropper.faceName(face), colour.hex());
+        }
 
-        boolean same(Picked o) { return entry == o.entry && state == o.state && colour.equals(o.colour); }
+        boolean same(Picked o) {
+            return entry == o.entry && state == o.state && colour.equals(o.colour);
+        }
     }
 
     private record Near(Color colour, String name) {}
 
-    private record Look(BlockPos pos, Face face, BlockState state, int version, @Nullable Picked picked, String name) {}
+    private record Look(
+            BlockPos pos,
+            Face face,
+            BlockState state,
+            int version,
+            @Nullable Picked picked,
+            String name) {}
 
     private @Nullable Picked last;
     private final List<Picked> recent = new ArrayList<>();
@@ -70,13 +80,19 @@ final class EyedropperTool implements WorldRender.Tool, GuardedTool.PutAway {
     }
 
     @Override
-    public String name() { return tr("axiom.chromastudio.eyedropper"); }
+    public String name() {
+        return tr("axiom.chromastudio.eyedropper");
+    }
 
     @Override
-    public void reset() { hovered = null; }
+    public void reset() {
+        hovered = null;
+    }
 
     @Override
-    public void putAway() { hovered = null; }
+    public void putAway() {
+        hovered = null;
+    }
 
     private void sync() {
         ClientLevel level = Minecraft.getInstance().level;
@@ -100,8 +116,13 @@ final class EyedropperTool implements WorldRender.Tool, GuardedTool.PutAway {
             return false;
         }
         if (Eyedropper.read(hit, false) && MatchState.entry() != null) {
-            pick(new Picked(MatchState.colour(), MatchState.entry().name().getString(), MatchState.entryFace(),
-                    MatchState.entry(), MatchState.entryState(), hit.getBlockPos().immutable()));
+            pick(new Picked(
+                    MatchState.colour(),
+                    MatchState.entry().name().getString(),
+                    MatchState.entryFace(),
+                    MatchState.entry(),
+                    MatchState.entryState(),
+                    hit.getBlockPos().immutable()));
         } else {
             Look look = look(hit);
             if (look == null) miss(null, tr("axiom.chromastudio.not_ready"));
@@ -153,7 +174,8 @@ final class EyedropperTool implements WorldRender.Tool, GuardedTool.PutAway {
             if (near.size() == CLOSEST) break;
             BlockState state = m.entry().state();
             if (!shown.add(index.material(m.entry()))) continue;
-            index.colourOf(state, m.face(), query.tint).ifPresent(c -> near.add(new Near(c, m.entry().name().getString())));
+            index.colourOf(state, m.face(), query.tint)
+                    .ifPresent(c -> near.add(new Near(c, m.entry().name().getString())));
         }
         closest = List.copyOf(near);
     }
@@ -186,7 +208,11 @@ final class EyedropperTool implements WorldRender.Tool, GuardedTool.PutAway {
         Face face = Face.values()[hit.getDirection().ordinal()];
         BlockState block = level.getBlockState(pos), state = block;
         Look old = hovered;
-        if (old != null && old.pos().equals(pos) && old.face() == face && old.state() == block && old.version() == index.version()) return old;
+        if (old != null
+                && old.pos().equals(pos)
+                && old.face() == face
+                && old.state() == block
+                && old.version() == index.version()) return old;
         Entry entry = index.entryOf(state);
         FluidState fluid = level.getFluidState(pos);
         if (entry == null && !fluid.isEmpty()) {
@@ -228,13 +254,15 @@ final class EyedropperTool implements WorldRender.Tool, GuardedTool.PutAway {
         } else {
             row("picked", p.colour(), pickedSize(), () -> {
                 lines(p);
-                if (AxiomPanel.button(tr("axiom.chromastudio.eyedropper.copy"), true, "")) later = () -> {
-                    Clipboard.copy(p.colour().hex());
-                    copiedUntil = Util.getMillis() + NOTE_MS;
-                };
+                if (AxiomPanel.button(tr("axiom.chromastudio.eyedropper.copy"), true, ""))
+                    later = () -> {
+                        Clipboard.copy(p.colour().hex());
+                        copiedUntil = Util.getMillis() + NOTE_MS;
+                    };
                 if (Util.getMillis() < copiedUntil) {
                     String copied = tr("axiom.chromastudio.eyedropper.copied");
-                    float right = ImGui.getItemRectMaxX() + ImGui.getStyle().getItemSpacingX() + ImGui.calcTextSizeX(copied);
+                    float right =
+                            ImGui.getItemRectMaxX() + ImGui.getStyle().getItemSpacingX() + ImGui.calcTextSizeX(copied);
                     if (right <= ImGui.getWindowPosX() + ImGui.getWindowContentRegionMaxX()) {
                         AxiomPanel.sameLine();
                         ImGui.alignTextToFramePadding();
@@ -250,17 +278,22 @@ final class EyedropperTool implements WorldRender.Tool, GuardedTool.PutAway {
                     AxiomPanel.sameLine();
                     ImGui.alignTextToFramePadding();
                     String hex = "  " + n.colour().hex();
-                    AxiomPanel.text(AxiomPanel.fit(n.name(), ImGui.getContentRegionAvailX() - ImGui.calcTextSizeX(hex)) + hex);
+                    AxiomPanel.text(
+                            AxiomPanel.fit(n.name(), ImGui.getContentRegionAvailX() - ImGui.calcTextSizeX(hex)) + hex);
                 }
             }
         }
         String label = tr("axiom.chromastudio.eyedropper.match");
-        String fitted = AxiomPanel.fit(label, ImGui.getContentRegionAvailX() - ImGui.getStyle().getFramePaddingX() * 2);
-        String why = tr(p == null ? "axiom.chromastudio.eyedropper.match.none" : "axiom.chromastudio.eyedropper.match.tip");
-        if (AxiomPanel.button(fitted + "###match", p != null, fitted.equals(label) ? why : label + "\n" + why) && p != null) later = () -> {
-            MatchState.setEntry(p.entry(), p.state(), p.face(), TintContext.at(p.pos()));
-            ChromaStudioClient.openWindowSoon("match");
-        };
+        String fitted = AxiomPanel.fit(
+                label, ImGui.getContentRegionAvailX() - ImGui.getStyle().getFramePaddingX() * 2);
+        String why =
+                tr(p == null ? "axiom.chromastudio.eyedropper.match.none" : "axiom.chromastudio.eyedropper.match.tip");
+        if (AxiomPanel.button(fitted + "###match", p != null, fitted.equals(label) ? why : label + "\n" + why)
+                && p != null)
+            later = () -> {
+                MatchState.setEntry(p.entry(), p.state(), p.face(), TintContext.at(p.pos()));
+                ChromaStudioClient.openWindowSoon("match");
+            };
 
         AxiomPanel.heading(tr("axiom.chromastudio.eyedropper.pointing"));
         Look look = hovered;
@@ -275,7 +308,11 @@ final class EyedropperTool implements WorldRender.Tool, GuardedTool.PutAway {
         } else if (look == null) {
             row("pointing", null, pointingSize(), () -> AxiomPanel.wrapped(tr("axiom.chromastudio.eyedropper.point")));
         } else if (look.picked() == null) {
-            row("pointing", null, pointingSize(), () -> named(look.name(), tr("axiom.chromastudio.eyedropper.no_colour")));
+            row(
+                    "pointing",
+                    null,
+                    pointingSize(),
+                    () -> named(look.name(), tr("axiom.chromastudio.eyedropper.no_colour")));
         } else {
             Picked h = look.picked();
             row("pointing", h.colour(), pointingSize(), () -> lines(h));
@@ -294,7 +331,15 @@ final class EyedropperTool implements WorldRender.Tool, GuardedTool.PutAway {
         for (int i = 0; i < recent.size(); i++) {
             Picked r = recent.get(i);
             Color c = r.colour();
-            boolean clicked = ImGui.colorButton("##recent" + i, c.red() / 255f, c.green() / 255f, c.blue() / 255f, 1f, ImGuiColorEditFlags.NoTooltip, size, size);
+            boolean clicked = ImGui.colorButton(
+                    "##recent" + i,
+                    c.red() / 255f,
+                    c.green() / 255f,
+                    c.blue() / 255f,
+                    1f,
+                    ImGuiColorEditFlags.NoTooltip,
+                    size,
+                    size);
             AxiomPanel.tip(c.hex());
             AxiomPanel.sameLine();
             String hex = "  " + c.hex();
@@ -323,9 +368,13 @@ final class EyedropperTool implements WorldRender.Tool, GuardedTool.PutAway {
         AxiomPanel.tip(whole);
     }
 
-    private static float pickedSize() { return ImGui.getTextLineHeightWithSpacing() * 2 + ImGui.getFrameHeightWithSpacing(); }
+    private static float pickedSize() {
+        return ImGui.getTextLineHeightWithSpacing() * 2 + ImGui.getFrameHeightWithSpacing();
+    }
 
-    private static float pointingSize() { return ImGui.getTextLineHeightWithSpacing() * 3; }
+    private static float pointingSize() {
+        return ImGui.getTextLineHeightWithSpacing() * 3;
+    }
 
     private static void row(String id, @Nullable Color c, float size, Runnable text) {
         if (c == null) {
@@ -335,7 +384,15 @@ final class EyedropperTool implements WorldRender.Tool, GuardedTool.PutAway {
             ImGui.getWindowDrawList().addRect(x, y, x + size, y + size, edge);
             ImGui.getWindowDrawList().addLine(x + size, y, x, y + size, edge);
         } else {
-            ImGui.colorButton("##" + id, c.red() / 255f, c.green() / 255f, c.blue() / 255f, 1f, ImGuiColorEditFlags.NoTooltip, size, size);
+            ImGui.colorButton(
+                    "##" + id,
+                    c.red() / 255f,
+                    c.green() / 255f,
+                    c.blue() / 255f,
+                    1f,
+                    ImGuiColorEditFlags.NoTooltip,
+                    size,
+                    size);
         }
         AxiomPanel.sameLine();
         ImGui.beginGroup();

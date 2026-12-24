@@ -4,8 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.chromastudio.client.input.KeyEvent;
 import dev.chromastudio.client.input.MouseButtonEvent;
 import dev.chromastudio.client.ui.tabs.ColourPicker;
-import dev.chromastudio.client.ui.tabs.TargetModel;
 import dev.chromastudio.core.color.Color;
+import dev.chromastudio.core.color.TargetModel;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -41,12 +41,18 @@ final class ColourDialog extends Popup {
         picker = new ColourPicker(start, ignored -> picked(-1));
     }
 
-    private static Component tr(String key, Object... args) { return Component.translatable("settings.chromastudio.colour." + key, args); }
+    private static Component tr(String key, Object... args) {
+        return Component.translatable("settings.chromastudio.colour." + key, args);
+    }
 
-    private static Component format(String key) { return Component.translatable("colour.chromastudio." + key); }
+    private static Component format(String key) {
+        return Component.translatable("colour.chromastudio." + key);
+    }
 
     @Override
-    protected boolean fixedColours() { return true; }
+    protected boolean fixedColours() {
+        return true;
+    }
 
     @Override
     protected void build(Bounds in) {
@@ -68,7 +74,9 @@ final class ColourDialog extends Popup {
         compare = new Bounds(cx, in.y() + 3 * ROW + 2, in.right() - cx, Widgets.H);
         old = new Bounds(compare.x(), compare.y(), compare.w() / 2, compare.h());
         Component done = Component.translatable("gui.done"), cancel = Component.translatable("gui.cancel");
-        int y = in.bottom() - Widgets.H, doneW = Widgets.buttonWidth(done) + 14, cancelW = Widgets.buttonWidth(cancel) + 6;
+        int y = in.bottom() - Widgets.H,
+                doneW = Widgets.buttonWidth(done) + 14,
+                cancelW = Widgets.buttonWidth(cancel) + 6;
         this.done = widgets.button(in.right() - doneW, y, doneW, done, this::close);
         widgets.button(in.right() - doneW - 2 - cancelW, y, cancelW, cancel, this::cancel);
         if (focus >= 0) widgets.setFocused(fields[focus]);
@@ -87,7 +95,8 @@ final class ColourDialog extends Popup {
 
     private void showBad() {
         int at = firstBad();
-        for (int i = 0; i < fields.length; i++) fields[i].setTextColor(bad[i] ? Theme.FIELD_BAD : at >= 0 ? STALE : EditBox.DEFAULT_TEXT_COLOR);
+        for (int i = 0; i < fields.length; i++)
+            fields[i].setTextColor(bad[i] ? Theme.FIELD_BAD : at >= 0 ? STALE : EditBox.DEFAULT_TEXT_COLOR);
         done.active = at < 0;
         done.setTooltip(at < 0 ? null : Tooltip.create(tr("fix", format(NAMES[at]))));
     }
@@ -126,15 +135,30 @@ final class ColourDialog extends Popup {
         for (int i = 0; i < NAMES.length; i++) {
             EditBox f = fields[i];
             g.drawString(font, format(NAMES[i]), labelX, f.getY() + 4, Theme.FIXED_SOFT, false);
-            if (bad[i]) g.renderOutline(f.getX() - 1, f.getY() - 1, f.getWidth() + 2, f.getHeight() + 2, Theme.FIELD_BAD);
+            if (bad[i])
+                g.renderOutline(f.getX() - 1, f.getY() - 1, f.getWidth() + 2, f.getHeight() + 2, Theme.FIELD_BAD);
         }
         trackFocus();
         int wrong = firstBad();
-        Component text = wrong >= 0 ? format(NAMES[wrong] + ".bad") : hint == KEYS ? tr("keys.tip") : format(NAMES[hint] + ".bad");
-        g.drawWordWrap(font, text, labelX, compare.bottom() + 4, in.right() - labelX, wrong >= 0 ? Theme.FIELD_BAD : Theme.FIXED_SOFT);
+        Component text = wrong >= 0
+                ? format(NAMES[wrong] + ".bad")
+                : hint == KEYS ? tr("keys.tip") : format(NAMES[hint] + ".bad");
+        g.drawWordWrap(
+                font,
+                text,
+                labelX,
+                compare.bottom() + 4,
+                in.right() - labelX,
+                wrong >= 0 ? Theme.FIELD_BAD : Theme.FIXED_SOFT);
         swatch(g, old.x(), old.w(), start.rgb(), tr("old"));
         swatch(g, old.right(), compare.w() - old.w(), picker.model.colour().rgb(), tr("new"));
-        if (wrong >= 0) g.fill(old.right(), compare.y(), compare.right(), compare.bottom(), 0xB0000000 | Theme.FIXED_PANEL & 0xFFFFFF);
+        if (wrong >= 0)
+            g.fill(
+                    old.right(),
+                    compare.y(),
+                    compare.right(),
+                    compare.bottom(),
+                    0xB0000000 | Theme.FIXED_PANEL & 0xFFFFFF);
         if (old.contains(mouseX, mouseY)) g.renderOutline(old.x(), old.y(), old.w(), old.h(), 0xFFFFFFFF);
     }
 
@@ -175,12 +199,18 @@ final class ColourDialog extends Popup {
     }
 
     @Override
-    boolean mouseDragged(MouseButtonEvent e, double dx, double dy) { return left(e) && picker.mouseDragged(e.x(), e.y()) || super.mouseDragged(e, dx, dy); }
+    boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
+        return left(e) && picker.mouseDragged(e.x(), e.y()) || super.mouseDragged(e, dx, dy);
+    }
 
     @Override
-    boolean mouseReleased(MouseButtonEvent e) { return left(e) && picker.mouseReleased() || super.mouseReleased(e); }
+    boolean mouseReleased(MouseButtonEvent e) {
+        return left(e) && picker.mouseReleased() || super.mouseReleased(e);
+    }
 
-    private static boolean left(MouseButtonEvent e) { return e.button() == InputConstants.MOUSE_BUTTON_LEFT; }
+    private static boolean left(MouseButtonEvent e) {
+        return e.button() == InputConstants.MOUSE_BUTTON_LEFT;
+    }
 
     @Override
     boolean keyPressed(KeyEvent e) {

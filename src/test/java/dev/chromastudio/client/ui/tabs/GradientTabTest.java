@@ -51,11 +51,14 @@ class GradientTabTest {
         Method grid = GradientTab.class.getDeclaredMethod("grid", Bounds.class, int.class, boolean.class);
         grid.setAccessible(true);
         GradientTab tab = new GradientTab();
-        for (Bounds area : new Bounds[] {new Bounds(3, 57, 421, 151), new Bounds(3, 57, 421, 60), new Bounds(10, 40, 900, 400)}) {
+        for (Bounds area :
+                new Bounds[] {new Bounds(3, 57, 421, 151), new Bounds(3, 57, 421, 60), new Bounds(10, 40, 900, 400)}) {
             for (boolean compact : new boolean[] {false, true}) {
                 for (int count = 2; count <= 32; count++) {
                     Object g = grid.invoke(tab, area, count, compact);
-                    Method cellX = g.getClass().getDeclaredMethod("cellX", int.class), cellY = g.getClass().getDeclaredMethod("cellY", int.class), cellH = g.getClass().getDeclaredMethod("cellH");
+                    Method cellX = g.getClass().getDeclaredMethod("cellX", int.class),
+                            cellY = g.getClass().getDeclaredMethod("cellY", int.class),
+                            cellH = g.getClass().getDeclaredMethod("cellH");
                     cellX.setAccessible(true);
                     cellY.setAccessible(true);
                     cellH.setAccessible(true);
@@ -67,7 +70,8 @@ class GradientTabTest {
                         String where = area + " " + compact + " " + count + " step " + i;
                         assertTrue(x >= area.x() && x + w <= area.right(), where);
                         if (!compact && area.h() >= 151) assertTrue(y >= area.y() && y + h <= area.bottom(), where);
-                        if (i > 0 && (int) cellY.invoke(g, i - 1) == y) assertEquals((int) cellX.invoke(g, i - 1) + w, x, where);
+                        if (i > 0 && (int) cellY.invoke(g, i - 1) == y)
+                            assertEquals((int) cellX.invoke(g, i - 1) + w, x, where);
                     }
                 }
             }

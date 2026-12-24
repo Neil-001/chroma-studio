@@ -29,7 +29,8 @@ public final class ChromaStudioClient {
         platform = loader;
         AtomicBoolean told = new AtomicBoolean();
         Distribution.whenUnsolved(e -> {
-            if (told.compareAndSet(false, true)) LOGGER.warn("A colour distance couldn't be worked out exactly, so a rougher one ranks the block", e);
+            if (told.compareAndSet(false, true))
+                LOGGER.warn("A colour distance couldn't be worked out exactly, so a rougher one ranks the block", e);
         });
         ModSettings.load();
         Keys.create();
@@ -62,7 +63,11 @@ public final class ChromaStudioClient {
         AxiomBridge.tick(mc);
     }
 
-    public static void openWindow() { ChromaScreen.open(null); }
+    public static void openWindow() {
+        ChromaScreen.open(null);
+    }
 
-    public static void openWindowSoon(String tabId) { openNext = tabId; }
+    public static void openWindowSoon(String tabId) {
+        openNext = tabId;
+    }
 }

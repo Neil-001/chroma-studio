@@ -36,8 +36,14 @@ final class SavedGradients extends Dialog {
     private Widgets.ScrollList rows;
     private String hovered, target;
 
-    SavedGradients(Function<String, StoredGradient> current, Supplier<Component> unsaveable, Supplier<List<Integer>> preview, String loaded,
-            String suggested, Consumer<StoredGradient> load, Consumer<StoredGradient> stored) {
+    SavedGradients(
+            Function<String, StoredGradient> current,
+            Supplier<Component> unsaveable,
+            Supplier<List<Integer>> preview,
+            String loaded,
+            String suggested,
+            Consumer<StoredGradient> load,
+            Consumer<StoredGradient> stored) {
         super(tr("gradient.chromastudio.store.title"), 340, 206);
         this.current = current;
         this.unsaveable = unsaveable;
@@ -48,20 +54,28 @@ final class SavedGradients extends Dialog {
         this.stored = stored;
     }
 
-    private static Component tr(String key, Object... args) { return Component.translatable(key, args); }
+    private static Component tr(String key, Object... args) {
+        return Component.translatable(key, args);
+    }
 
     @Override
     protected void build(Bounds in) {
         saved = GradientStore.get().all();
         boolean first = field == null;
         Component save = tr("gradient.chromastudio.store.save");
-        int saveW = Math.max(Widgets.buttonWidth(save), Widgets.buttonWidth(tr("gradient.chromastudio.store.overwrite")));
+        int saveW =
+                Math.max(Widgets.buttonWidth(save), Widgets.buttonWidth(tr("gradient.chromastudio.store.overwrite")));
         int fieldX = in.x() + NAME_X;
-        field = widgets.search(fieldX, in.y(), in.right() - saveW - PanelTab.GAP - fieldX, tr("palettes.chromastudio.name_hint"), s -> {
-            if (!s.equals(name)) status = null;
-            name = s;
-            nameChanged();
-        });
+        field = widgets.search(
+                fieldX,
+                in.y(),
+                in.right() - saveW - PanelTab.GAP - fieldX,
+                tr("palettes.chromastudio.name_hint"),
+                s -> {
+                    if (!s.equals(name)) status = null;
+                    name = s;
+                    nameChanged();
+                });
         field.setMaxLength(Integer.MAX_VALUE);
         field.setValue(name);
         Component why = unsaveable.get();
@@ -87,7 +101,8 @@ final class SavedGradients extends Dialog {
         button.setTooltip(blank ? Tooltip.create(NEEDED) : null);
         StoredGradient same = blank ? null : GradientStore.get().get(name);
         target = same == null ? null : same.name();
-        button.setMessage(tr(target != null ? "gradient.chromastudio.store.overwrite" : "gradient.chromastudio.store.save"));
+        button.setMessage(
+                tr(target != null ? "gradient.chromastudio.store.overwrite" : "gradient.chromastudio.store.save"));
         if (blank) status(NEEDED, Theme.FAIR);
         else if (NEEDED.equals(status)) status = null;
     }
@@ -109,9 +124,16 @@ final class SavedGradients extends Dialog {
             return true;
         }
         StoredGradient now = current.apply(n);
-        tab.open(new PaletteDialogs.Confirm(tr("gradient.chromastudio.store.replace.title"), tr("gradient.chromastudio.store.replace.question"), old.name(),
-                List.of(row(tr("gradient.chromastudio.store.replace.saved"), colours(old), old.steps()), row(tr("gradient.chromastudio.store.replace.current"), colours(now), now.steps())),
-                tr("gradient.chromastudio.store.replace"), () -> store(now), () -> tab.open(this)));
+        tab.open(new PaletteDialogs.Confirm(
+                tr("gradient.chromastudio.store.replace.title"),
+                tr("gradient.chromastudio.store.replace.question"),
+                old.name(),
+                List.of(
+                        row(tr("gradient.chromastudio.store.replace.saved"), colours(old), old.steps()),
+                        row(tr("gradient.chromastudio.store.replace.current"), colours(now), now.steps())),
+                tr("gradient.chromastudio.store.replace"),
+                () -> store(now),
+                () -> tab.open(this)));
         return true;
     }
 
@@ -133,12 +155,19 @@ final class SavedGradients extends Dialog {
             int px = in.x() + 4, py = in.y() + 3;
             swatch(g, colours, px, py, SWATCH_W, PanelTab.ROW - 6);
             if (mouseX >= px && mouseX < px + SWATCH_W && mouseY >= py && mouseY < py + PanelTab.ROW - 6)
-                DeferredTooltips.text(PanelTab.font(), tr("gradient.chromastudio.store.preview", colours.size()), mouseX, mouseY);
+                DeferredTooltips.text(
+                        PanelTab.font(), tr("gradient.chromastudio.store.preview", colours.size()), mouseX, mouseY);
         }
         hovered = null;
         rows.render(g, mouseX, mouseY, (g2, i, x, y, w, h, over) -> {
             if (saved.isEmpty()) {
-                g2.drawString(PanelTab.font(), PanelTab.fit(tr("gradient.chromastudio.store.none").getString(), w - 8), x + 4, y + 4, Theme.DIM, false);
+                g2.drawString(
+                        PanelTab.font(),
+                        PanelTab.fit(tr("gradient.chromastudio.store.none").getString(), w - 8),
+                        x + 4,
+                        y + 4,
+                        Theme.DIM,
+                        false);
                 return;
             }
             StoredGradient s = saved.get(i);
@@ -163,26 +192,46 @@ final class SavedGradients extends Dialog {
             g2.drawString(PanelTab.font(), steps, x + w - CROSS - 6 - stepsW, y + 4, Theme.DIM, false);
             String shown = PanelTab.fit(s.name(), x + w - CROSS - 10 - stepsW - textX);
             g2.drawString(PanelTab.font(), shown, textX, y + 4, Theme.TEXT, false);
-            if (onCross) DeferredTooltips.text(PanelTab.font(), tr("gradient.chromastudio.store.delete"), mouseX, mouseY);
+            if (onCross)
+                DeferredTooltips.text(PanelTab.font(), tr("gradient.chromastudio.store.delete"), mouseX, mouseY);
             else if (over && !shown.equals(s.name())) hovered = s.name();
         });
         boolean footer = status == null && !saved.isEmpty();
         if (hovered != null && (!footer || PanelTab.font().width(hovered) > in.w())) {
-            DeferredTooltips.text(PanelTab.font(), Tooltip.splitTooltip(Minecraft.getInstance(), Component.literal(hovered)), mouseX, mouseY);
+            DeferredTooltips.text(
+                    PanelTab.font(),
+                    Tooltip.splitTooltip(Minecraft.getInstance(), Component.literal(hovered)),
+                    mouseX,
+                    mouseY);
             hovered = null;
         }
         if (!footer) return;
-        g.drawString(PanelTab.font(), PanelTab.fit(tr("gradient.chromastudio.store.hint").getString(), in.w()), in.x(), in.bottom() - 9, Theme.DIM, false);
+        g.drawString(
+                PanelTab.font(),
+                PanelTab.fit(tr("gradient.chromastudio.store.hint").getString(), in.w()),
+                in.x(),
+                in.bottom() - 9,
+                Theme.DIM,
+                false);
         if (hovered != null) g.drawString(PanelTab.font(), hovered, in.x(), in.bottom() - 18, Theme.TEXT, false);
         else if (target != null) {
             boolean editing = loaded != null && target.equalsIgnoreCase(loaded.strip());
-            Component note = tr(editing ? "gradient.chromastudio.store.editing" : "gradient.chromastudio.store.replaces", target);
-            g.drawString(PanelTab.font(), PanelTab.fit(note.getString(), in.w()), in.x(), in.bottom() - 18, editing ? Theme.TEXT : Theme.FAIR, false);
+            Component note = tr(
+                    editing ? "gradient.chromastudio.store.editing" : "gradient.chromastudio.store.replaces", target);
+            g.drawString(
+                    PanelTab.font(),
+                    PanelTab.fit(note.getString(), in.w()),
+                    in.x(),
+                    in.bottom() - 18,
+                    editing ? Theme.TEXT : Theme.FAIR,
+                    false);
         }
     }
 
     private static List<Integer> colours(StoredGradient s) {
-        return s.blocks().isEmpty() ? s.stops().stream().map(StoredGradient.Stop::rgb).toList() : s.blocks().stream().map(StoredGradient.Step::ideal).toList();
+        return s.blocks().isEmpty()
+                ? s.stops().stream().map(StoredGradient.Stop::rgb).toList()
+                : s.blocks().stream().map(StoredGradient.Step::ideal).toList();
     }
 
     static void swatch(GuiGraphics g, List<Integer> colours, int x, int y, int w, int h) {
@@ -194,7 +243,9 @@ final class SavedGradients extends Dialog {
         return new PaletteDialogs.Confirm.Row(label, colours, tr("gradient.chromastudio.store.steps", steps));
     }
 
-    private static boolean overCross(int x, int w, double mx) { return mx >= x + w - CROSS - 6 && mx < x + w; }
+    private static boolean overCross(int x, int w, double mx) {
+        return mx >= x + w - CROSS - 6 && mx < x + w;
+    }
 
     @Override
     boolean mouseClicked(MouseButtonEvent e, boolean doubled) {
@@ -204,16 +255,24 @@ final class SavedGradients extends Dialog {
             if (i < 0 || i >= saved.size()) return true;
             StoredGradient s = saved.get(i);
             boolean right = e.button() == InputConstants.MOUSE_BUTTON_RIGHT;
-            if (right || e.button() == InputConstants.MOUSE_BUTTON_LEFT && overCross(rows.area.x(), rowWidth(), e.x())) {
-                tab.open(new PaletteDialogs.Confirm(tr("gradient.chromastudio.store.delete.title"), tr("gradient.chromastudio.store.delete.question"), s.name(),
-                        List.of(row(null, colours(s), s.steps())), tr("gradient.chromastudio.store.delete"), () -> {
+            if (right
+                    || e.button() == InputConstants.MOUSE_BUTTON_LEFT && overCross(rows.area.x(), rowWidth(), e.x())) {
+                tab.open(new PaletteDialogs.Confirm(
+                        tr("gradient.chromastudio.store.delete.title"),
+                        tr("gradient.chromastudio.store.delete.question"),
+                        s.name(),
+                        List.of(row(null, colours(s), s.steps())),
+                        tr("gradient.chromastudio.store.delete"),
+                        () -> {
                             boolean deleted = GradientStore.get().delete(s.name());
-                            SavedGradients again = new SavedGradients(current, unsaveable, preview, loaded, name, load, stored);
+                            SavedGradients again =
+                                    new SavedGradients(current, unsaveable, preview, loaded, name, load, stored);
                             again.name = name;
                             tab.open(again);
                             if (deleted) again.status(tr("gradient.chromastudio.store.deleted", s.name()), Theme.TEXT);
                             else again.status(tr("gradient.chromastudio.store.failed"), Theme.BAD);
-                        }, () -> tab.open(this)));
+                        },
+                        () -> tab.open(this)));
             } else if (e.button() == InputConstants.MOUSE_BUTTON_LEFT) {
                 tab.closeDialog();
                 load.accept(s);
@@ -223,7 +282,9 @@ final class SavedGradients extends Dialog {
         return super.mouseClicked(e, doubled);
     }
 
-    private int rowWidth() { return rows.area.w() - (saved.size() * ROW_H > rows.area.h() ? Widgets.BAR_W + 2 : 0); }
+    private int rowWidth() {
+        return rows.area.w() - (saved.size() * ROW_H > rows.area.h() ? Widgets.BAR_W + 2 : 0);
+    }
 
     @Override
     boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {

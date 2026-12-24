@@ -2,10 +2,12 @@ package dev.chromastudio.client.action;
 
 import dev.chromastudio.client.ChromaStudioClient;
 import dev.chromastudio.client.ModSettings;
-import dev.chromastudio.client.OverflowMode;
 import dev.chromastudio.client.axiom.AxiomBridge;
 import dev.chromastudio.client.ui.Hud;
+import dev.chromastudio.core.hotbar.CommandReplies;
+import dev.chromastudio.core.hotbar.HotbarPlan;
 import dev.chromastudio.core.hotbar.HotbarWrites;
+import dev.chromastudio.core.hotbar.OverflowMode;
 import dev.chromastudio.core.palette.PaletteEntry;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -44,7 +46,10 @@ public final class HotbarFill {
     private static final CommandReplies REPLIES = new CommandReplies();
 
     public static boolean hidesFeedback(Component message, boolean overlay) {
-        return !overlay && message.getSiblings().isEmpty() && message.getContents() instanceof TranslatableContents t && REPLIES.hides(t.getKey());
+        return !overlay
+                && message.getSiblings().isEmpty()
+                && message.getContents() instanceof TranslatableContents t
+                && REPLIES.hides(t.getKey());
     }
 
     private static final int DROP_INTERVAL = 40;
@@ -72,7 +77,9 @@ public final class HotbarFill {
         dropWait = DROP_INTERVAL;
     }
 
-    static void expectReply() { REPLIES.sent(); }
+    static void expectReply() {
+        REPLIES.sent();
+    }
 
     private static void forgetOtherWorlds() {
         if (lastOn != Minecraft.getInstance().getConnection()) {
@@ -83,21 +90,28 @@ public final class HotbarFill {
     }
 
     public static Optional<Component> unavailable() {
-        if (Minecraft.getInstance().player == null) return Optional.of(Component.translatable("palettes.chromastudio.no_world"));
+        if (Minecraft.getInstance().player == null)
+            return Optional.of(Component.translatable("palettes.chromastudio.no_world"));
         return Give.whyNot();
     }
 
     public static Optional<Component> whyNoFill() {
         forgetOtherWorlds();
-        return unavailable().or(() -> lastFailed ? Optional.of(Component.translatable("hotbar.chromastudio.axiom.undo_first")) : Optional.empty());
+        return unavailable()
+                .or(() -> lastFailed
+                        ? Optional.of(Component.translatable("hotbar.chromastudio.axiom.undo_first"))
+                        : Optional.empty());
     }
 
     public static Optional<Component> whyNoUndo() {
         forgetOtherWorlds();
-        if (last.isEmpty() && lastAxiom.isEmpty()) return Optional.of(Component.translatable("hotbar.chromastudio.nothing_to_undo"));
+        if (last.isEmpty() && lastAxiom.isEmpty())
+            return Optional.of(Component.translatable("hotbar.chromastudio.nothing_to_undo"));
         Optional<Component> why = unavailable();
         if (why.isPresent()) return why;
-        if (lastHotbar == UNKNOWN) return Optional.of(AxiomBridge.hotbarsUnsupported().orElse(Component.translatable("hotbar.chromastudio.axiom.changed")));
+        if (lastHotbar == UNKNOWN)
+            return Optional.of(AxiomBridge.hotbarsUnsupported()
+                    .orElse(Component.translatable("hotbar.chromastudio.axiom.changed")));
         return undoNeedsAxiom() ? AxiomBridge.hotbarsUnreachable() : Optional.empty();
     }
 
@@ -105,10 +119,15 @@ public final class HotbarFill {
         return !lastAxiom.isEmpty() || lastHotbar == UNKNOWN || lastHotbar >= 0 && heldHotbar() != lastHotbar;
     }
 
-    public static boolean usesAxiom() { return ModSettings.hotbarAxiom && AxiomBridge.hotbarsUnavailable().isEmpty(); }
+    public static boolean usesAxiom() {
+        return ModSettings.hotbarAxiom && AxiomBridge.hotbarsUnavailable().isEmpty();
+    }
 
     public static Component modeLine(OverflowMode mode) {
-        return Component.translatable("hotbar.chromastudio.mode", Component.translatable("option.chromastudio.overflowmode." + mode.name().toLowerCase(Locale.ROOT)));
+        return Component.translatable(
+                "hotbar.chromastudio.mode",
+                Component.translatable(
+                        "option.chromastudio.overflowmode." + mode.name().toLowerCase(Locale.ROOT)));
     }
 
     public static Component fill(List<PaletteEntry> entries, boolean intoAxiom) {
@@ -124,12 +143,17 @@ public final class HotbarFill {
             if (!stack.isEmpty()) stacks.add(stack);
         }
         if (stacks.isEmpty()) return Component.translatable("hotbar.chromastudio.nothing");
-        if (stacks.size() > HOTBAR && axiom != intoAxiom) return Component.translatable("hotbar.chromastudio.axiom.moved");
+        if (stacks.size() > HOTBAR && axiom != intoAxiom)
+            return Component.translatable("hotbar.chromastudio.axiom.moved");
         if (stacks.size() > HOTBAR && axiom) return fillAxiom(stacks);
         int hotbar = heldHotbar();
 
         List<ItemStack> now = new ArrayList<>();
-        for (int i = 0; i <= Inventory.SLOT_OFFHAND; i++) now.add(i < INVENTORY || i == Inventory.SLOT_OFFHAND ? inventory.getItem(i).copy() : ItemStack.EMPTY);
+        for (int i = 0; i <= Inventory.SLOT_OFFHAND; i++)
+            now.add(
+                    i < INVENTORY || i == Inventory.SLOT_OFFHAND
+                            ? inventory.getItem(i).copy()
+                            : ItemStack.EMPTY);
         List<Was> before = new ArrayList<>();
         int placed = Math.min(HOTBAR, stacks.size());
         for (int i = 0; i < placed; i++) {
@@ -148,7 +172,14 @@ public final class HotbarFill {
         List<Integer> free = new ArrayList<>();
         for (int i = HOTBAR; i < INVENTORY; i++) if (now.get(i).isEmpty()) free.add(i);
         HotbarPlan plan = HotbarPlan.of(mode, rest.size(), free.size());
-        int slotted = plan.slotted(), boxes = 0, boxed = 0, dropped = 0, droppedBoxes = 0, leftOut = 0, at = 0, next = 0;
+        int slotted = plan.slotted(),
+                boxes = 0,
+                boxed = 0,
+                dropped = 0,
+                droppedBoxes = 0,
+                leftOut = 0,
+                at = 0,
+                next = 0;
         for (; at < plan.slotted(); at++) take(free.get(next++), rest.get(at), now, before);
         for (int i = 0; i < plan.boxes().size(); i++) {
             int size = plan.boxes().get(i);
@@ -181,7 +212,8 @@ public final class HotbarFill {
         if (boxes == 1) said.append(" ").append(Component.translatable("hotbar.chromastudio.rest.box", boxed));
         if (boxes > 1) said.append(" ").append(Component.translatable("hotbar.chromastudio.rest.boxes", boxed, boxes));
         if (dropped > 0) said.append(" ").append(Component.translatable("hotbar.chromastudio.dropped", dropped));
-        if (droppedBoxes > 0) said.append(" ").append(Component.translatable("hotbar.chromastudio.dropped_boxes", droppedBoxes));
+        if (droppedBoxes > 0)
+            said.append(" ").append(Component.translatable("hotbar.chromastudio.dropped_boxes", droppedBoxes));
         if (leftOut > 0) said.append(" ").append(Component.translatable("hotbar.chromastudio.left_out", leftOut));
         return said;
     }
@@ -189,7 +221,8 @@ public final class HotbarFill {
     private static Component fillAxiom(List<ItemStack> stacks) {
         LocalPlayer player = Minecraft.getInstance().player;
         for (ItemStack stack : stacks)
-            if (!stack.isItemEnabled(player.connection.enabledFeatures())) return Component.translatable("give.chromastudio.disabled", stack.getHoverName());
+            if (!stack.isItemEnabled(player.connection.enabledFeatures()))
+                return Component.translatable("give.chromastudio.disabled", stack.getHoverName());
         int active;
         try {
             active = AxiomBridge.activeHotbar();
@@ -199,7 +232,8 @@ public final class HotbarFill {
         List<HotbarWrites.Slot> slots = new ArrayList<>();
         for (int i = 0; i < HOTBAR; i++) slots.add(new HotbarWrites.Slot(active, i));
         int rest = stacks.size() - HOTBAR;
-        for (HotbarPlan.Spot at : HotbarPlan.axiom(active, rest)) slots.add(new HotbarWrites.Slot(at.hotbar(), at.slot()));
+        for (HotbarPlan.Spot at : HotbarPlan.axiom(active, rest))
+            slots.add(new HotbarWrites.Slot(at.hotbar(), at.slot()));
         HotbarWrites.Result<ItemStack> result = HotbarWrites.write(axiomHotbars(active), slots, stacks);
         if (!result.worked()) {
             ChromaStudioClient.LOGGER.warn("Axiom's hotbars didn't take the fill", result.failure());
@@ -210,13 +244,17 @@ public final class HotbarFill {
             return Component.translatable("hotbar.chromastudio.axiom.failed_left", slotNames(result.undo()));
         }
         rememberAxiom(result.undo());
-        Hud.strip(stacks.subList(0, HOTBAR), Component.translatable("hotbar.chromastudio.mode.axiom", axiomHotbarNames(active, rest)));
-        return Component.translatable("hotbar.chromastudio.filled.axiom", axiomHotbarNames(active, rest), AxiomBridge.hotbarKey());
+        Hud.strip(
+                stacks.subList(0, HOTBAR),
+                Component.translatable("hotbar.chromastudio.mode.axiom", axiomHotbarNames(active, rest)));
+        return Component.translatable(
+                "hotbar.chromastudio.filled.axiom", axiomHotbarNames(active, rest), AxiomBridge.hotbarKey());
     }
 
     private static Component axiomHotbarNames(int active, int rest) {
         int count = HotbarPlan.axiomHotbars(rest);
-        return count == 1 ? Component.translatable("hotbar.chromastudio.axiom.hotbar", active + 2)
+        return count == 1
+                ? Component.translatable("hotbar.chromastudio.axiom.hotbar", active + 2)
                 : Component.translatable("hotbar.chromastudio.axiom.hotbars", active + 2, active + 1 + count);
     }
 
@@ -226,12 +264,16 @@ public final class HotbarFill {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return 0;
         int free = 0;
-        for (int i = HOTBAR; i < INVENTORY; i++) if (player.getInventory().getItem(i).isEmpty()) free++;
+        for (int i = HOTBAR; i < INVENTORY; i++)
+            if (player.getInventory().getItem(i).isEmpty()) free++;
         return free;
     }
 
     public static List<ItemStack> holdable(List<PaletteEntry> entries) {
-        return entries.stream().map(PaletteBlocks::icon).filter(s -> !s.isEmpty()).toList();
+        return entries.stream()
+                .map(PaletteBlocks::icon)
+                .filter(s -> !s.isEmpty())
+                .toList();
     }
 
     public static Optional<AxiomPreview> axiomPreview(List<ItemStack> stacks) {
@@ -244,7 +286,8 @@ public final class HotbarFill {
                 if (!held.isEmpty() && !ItemStack.isSameItemSameComponents(held, stacks.get(k))) replaced++;
                 k++;
             }
-            return Optional.of(new AxiomPreview(axiomHotbarNames(active, rest), active + 2, active + 1 + HotbarPlan.axiomHotbars(rest), replaced));
+            return Optional.of(new AxiomPreview(
+                    axiomHotbarNames(active, rest), active + 2, active + 1 + HotbarPlan.axiomHotbars(rest), replaced));
         } catch (Throwable ignored) {
             return Optional.empty();
         }
@@ -262,7 +305,9 @@ public final class HotbarFill {
     private static HotbarWrites.Hotbars<ItemStack> axiomHotbars(int active) {
         return new HotbarWrites.Hotbars<>() {
             @Override
-            public ItemStack get(int hotbar, int slot) throws Throwable { return AxiomBridge.hotbarItem(hotbar, slot); }
+            public ItemStack get(int hotbar, int slot) throws Throwable {
+                return AxiomBridge.hotbarItem(hotbar, slot);
+            }
 
             @Override
             public void set(int hotbar, int slot, ItemStack item) throws Throwable {
@@ -271,7 +316,9 @@ public final class HotbarFill {
             }
 
             @Override
-            public boolean same(ItemStack a, ItemStack b) { return ItemStack.matches(a, b); }
+            public boolean same(ItemStack a, ItemStack b) {
+                return ItemStack.matches(a, b);
+            }
         };
     }
 
@@ -282,12 +329,21 @@ public final class HotbarFill {
         for (int i = 0; i < Math.min(NAMED, left.size()); i++) {
             HotbarWrites.Was<ItemStack> w = left.get(i);
             if (i > 0) out.append("; ");
-            out.append(w.item().isEmpty() ? Component.translatable("hotbar.chromastudio.axiom.slot_empty", w.hotbar() + 1, w.slot() + 1)
-                    : Component.translatable("hotbar.chromastudio.axiom.slot", w.hotbar() + 1, w.slot() + 1, w.item().getHoverName()));
+            out.append(
+                    w.item().isEmpty()
+                            ? Component.translatable(
+                                    "hotbar.chromastudio.axiom.slot_empty", w.hotbar() + 1, w.slot() + 1)
+                            : Component.translatable(
+                                    "hotbar.chromastudio.axiom.slot",
+                                    w.hotbar() + 1,
+                                    w.slot() + 1,
+                                    w.item().getHoverName()));
         }
-        if (left.size() > NAMED) out.append("; ").append(Component.translatable("hotbar.chromastudio.axiom.more", left.size() - NAMED));
+        if (left.size() > NAMED)
+            out.append("; ").append(Component.translatable("hotbar.chromastudio.axiom.more", left.size() - NAMED));
         for (HotbarWrites.Was<ItemStack> w : left)
-            ChromaStudioClient.LOGGER.warn("Axiom hotbar {} slot {} is still changed; it held {}", w.hotbar() + 1, w.slot() + 1, w.item());
+            ChromaStudioClient.LOGGER.warn(
+                    "Axiom hotbar {} slot {} is still changed; it held {}", w.hotbar() + 1, w.slot() + 1, w.item());
         return out;
     }
 
@@ -317,7 +373,11 @@ public final class HotbarFill {
         now.set(slot, stack.copy());
     }
 
-    private enum Dropped { ON_THE_GROUND, ONTO_A_STACK, NOT_AT_ALL }
+    private enum Dropped {
+        ON_THE_GROUND,
+        ONTO_A_STACK,
+        NOT_AT_ALL
+    }
 
     private static Dropped drop(ItemStack stack, List<ItemStack> now, List<Was> before) {
         Minecraft mc = Minecraft.getInstance();
@@ -332,7 +392,8 @@ public final class HotbarFill {
         }
         int slot = roomFor(stack, now, player.getInventory().selected);
         if (slot >= 0) {
-            if (before.stream().noneMatch(was -> was.slot == slot)) before.add(new Was(slot, now.get(slot).copy()));
+            if (before.stream().noneMatch(was -> was.slot == slot))
+                before.add(new Was(slot, now.get(slot).copy()));
             now.get(slot).grow(stack.getCount());
         }
         ChromaStudioClient.platform.sendChatCommand("give @s " + Give.commandItem(stack));
@@ -345,7 +406,10 @@ public final class HotbarFill {
         for (int i = 0; i < INVENTORY; i++) order.add(i);
         for (int slot : order) {
             ItemStack held = now.get(slot);
-            if (!held.isEmpty() && held.isStackable() && ItemStack.isSameItemSameComponents(held, stack) && held.getCount() + stack.getCount() <= held.getMaxStackSize()) return slot;
+            if (!held.isEmpty()
+                    && held.isStackable()
+                    && ItemStack.isSameItemSameComponents(held, stack)
+                    && held.getCount() + stack.getCount() <= held.getMaxStackSize()) return slot;
         }
         return -1;
     }
@@ -357,7 +421,8 @@ public final class HotbarFill {
         List<Was> slots = new ArrayList<>();
         boolean axiom = undoNeedsAxiom();
         for (Was was : last) {
-            if (axiom && was.slot < HOTBAR && lastHotbar >= 0) hotbars.add(new HotbarWrites.Was<>(lastHotbar, was.slot, was.stack));
+            if (axiom && was.slot < HOTBAR && lastHotbar >= 0)
+                hotbars.add(new HotbarWrites.Was<>(lastHotbar, was.slot, was.stack));
             else slots.add(was);
         }
         if (!hotbars.isEmpty()) {
@@ -391,8 +456,12 @@ public final class HotbarFill {
         lastHotbar = -1;
         lastFailed = false;
         Hud.strip(List.of());
-        return Component.translatable(wroteAxiom ? "hotbar.chromastudio.undone_axiom" : lastDropped ? "hotbar.chromastudio.undone_dropped"
-                : inventory ? "hotbar.chromastudio.undone_inventory" : "hotbar.chromastudio.undone");
+        return Component.translatable(
+                wroteAxiom
+                        ? "hotbar.chromastudio.undone_axiom"
+                        : lastDropped
+                                ? "hotbar.chromastudio.undone_dropped"
+                                : inventory ? "hotbar.chromastudio.undone_inventory" : "hotbar.chromastudio.undone");
     }
 
     private static void put(int slot, ItemStack stack) {
@@ -401,11 +470,14 @@ public final class HotbarFill {
         boolean offhand = slot == Inventory.SLOT_OFFHAND;
         if (player.hasInfiniteMaterials()) {
             player.getInventory().setItem(slot, stack.copy());
-            mc.gameMode.handleCreativeModeItemAdd(stack.copy(), offhand ? MENU_OFFHAND : slot < HOTBAR ? INVENTORY + slot : slot);
+            mc.gameMode.handleCreativeModeItemAdd(
+                    stack.copy(), offhand ? MENU_OFFHAND : slot < HOTBAR ? INVENTORY + slot : slot);
             return;
         }
         String where = offhand ? "weapon.offhand" : slot < HOTBAR ? "hotbar." + slot : "inventory." + (slot - HOTBAR);
-        String what = stack.isEmpty() ? "minecraft:air" : Give.commandItem(stack) + (stack.getCount() == 1 ? "" : " " + stack.getCount());
+        String what = stack.isEmpty()
+                ? "minecraft:air"
+                : Give.commandItem(stack) + (stack.getCount() == 1 ? "" : " " + stack.getCount());
         ChromaStudioClient.platform.sendChatCommand("item replace entity @s " + where + " with " + what);
         REPLIES.sent();
     }

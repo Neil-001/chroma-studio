@@ -54,19 +54,23 @@ final class Textures {
                 if (whole == 0) rest = Math.max(rest, TextureStats.ALPHA_CUTOFF);
                 int x0 = i % SIDE * per, y0 = i / SIDE * per;
                 for (int n = 0; n < whole; n++) argb[(y0 + n / per) * side + x0 + n % per] = 0xFF000000 | rgb[i];
-                if (rest >= TextureStats.ALPHA_CUTOFF && whole < per * per) argb[(y0 + whole / per) * side + x0 + whole % per] = rest << 24 | rgb[i];
+                if (rest >= TextureStats.ALPHA_CUTOFF && whole < per * per)
+                    argb[(y0 + whole / per) * side + x0 + whole % per] = rest << 24 | rgb[i];
             }
             return TextureStats.of(argb, side, side);
         }
     }
 
     static Frame read(ResourceManager resources, ResourceLocation sprite, boolean averageFrames) {
-        ResourceLocation file = ResourceLocation.fromNamespaceAndPath(sprite.getNamespace(), "textures/" + sprite.getPath() + ".png");
+        ResourceLocation file =
+                ResourceLocation.fromNamespaceAndPath(sprite.getNamespace(), "textures/" + sprite.getPath() + ".png");
         Optional<Resource> found = resources.getResource(file);
         if (found.isEmpty()) return null;
-        try (InputStream in = found.get().open(); NativeImage image = NativeImage.read(in)) {
+        try (InputStream in = found.get().open();
+                NativeImage image = NativeImage.read(in)) {
             int w = image.getWidth(), h = image.getHeight();
-            Optional<AnimationMetadataSection> animation = found.get().metadata().getSection(AnimationMetadataSection.SERIALIZER);
+            Optional<AnimationMetadataSection> animation =
+                    found.get().metadata().getSection(AnimationMetadataSection.SERIALIZER);
             if (animation.isEmpty()) return Frame.of(reduce(image, List.of(new int[] {0, 0, 1}), w, h), false);
 
             FrameSize size = animation.get().calculateFrameSize(w, h);
@@ -78,7 +82,8 @@ final class Textures {
             animation.get().forEachFrame((index, time) -> {
                 if (index < count) frames.add(new int[] {index % columns * fw, index / columns * fh, time});
             });
-            if (frames.isEmpty()) for (int i = 0; i < count; i++) frames.add(new int[] {i % columns * fw, i / columns * fh, frameTime});
+            if (frames.isEmpty())
+                for (int i = 0; i < count; i++) frames.add(new int[] {i % columns * fw, i / columns * fh, frameTime});
             boolean animated = frames.size() > 1;
             return Frame.of(reduce(image, averageFrames ? frames : frames.subList(0, 1), fw, fh), animated);
         } catch (Exception ignored) {
@@ -115,7 +120,9 @@ final class Textures {
         return cells;
     }
 
-    static double linear(int channel) { return LINEAR[channel]; }
+    static double linear(int channel) {
+        return LINEAR[channel];
+    }
 
     private static int encode(double linear) {
         double v = Math.clamp(linear, 0.0, 1.0);

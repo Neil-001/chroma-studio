@@ -44,11 +44,14 @@ public final class SchematicExporter {
     private SchematicExporter() {}
 
     public enum Format {
-        LITEMATIC("litematic"), NBT("nbt");
+        LITEMATIC("litematic"),
+        NBT("nbt");
 
         public final String extension;
 
-        Format(String extension) { this.extension = extension; }
+        Format(String extension) {
+            this.extension = extension;
+        }
     }
 
     public record Result(Path file, List<String> skippedIds) {}
@@ -63,10 +66,13 @@ public final class SchematicExporter {
             this.skippedIds = new ArrayList<>(skippedIds);
         }
 
-        public List<String> skippedIds() { return List.copyOf(skippedIds); }
+        public List<String> skippedIds() {
+            return List.copyOf(skippedIds);
+        }
     }
 
-    private record Volume(int sizeX, int sizeY, int sizeZ, @Nullable BlockState[] cells) {
+    private record Volume(
+            int sizeX, int sizeY, int sizeZ, @Nullable BlockState[] cells) {
         static Volume of(Arrangement a, List<BlockState> states) {
             Volume v = new Volume(a.sizeX(), a.sizeY(), a.sizeZ(), new BlockState[a.sizeX() * a.sizeY() * a.sizeZ()]);
             for (int y = 0; y < a.sizeY(); y++)
@@ -78,9 +84,14 @@ public final class SchematicExporter {
             return v;
         }
 
-        private int index(int x, int y, int z) { return (y * sizeZ + z) * sizeX + x; }
+        private int index(int x, int y, int z) {
+            return (y * sizeZ + z) * sizeX + x;
+        }
 
-        @Nullable BlockState at(int x, int y, int z) { return cells[index(x, y, z)]; }
+        @Nullable
+        BlockState at(int x, int y, int z) {
+            return cells[index(x, y, z)];
+        }
     }
 
     private static final int SCHEMATIC_VERSION = 6, SUB_VERSION = 1;
@@ -92,7 +103,8 @@ public final class SchematicExporter {
     }
 
     public static Result export(Palette p, LayoutOptions o, Format format) throws IOException {
-        return export(p, o, format, directory(), Minecraft.getInstance().getUser().getName());
+        return export(
+                p, o, format, directory(), Minecraft.getInstance().getUser().getName());
     }
 
     public static Result export(Palette p, LayoutOptions o, Path dir, String author) throws IOException {
@@ -120,8 +132,10 @@ public final class SchematicExporter {
             if (house.empty()) throw new NoBlocksException(skipped);
             v = new Volume(House.WIDTH, House.HEIGHT, House.DEPTH, house.cells());
         } else {
-            Arrangement a = Arrangement.of(kept.stream().map(PaletteEntry::weight).toList(), o);
-            for (int i = a.placed(); i < states.size(); i++) skipped.add(kept.get(i).idWithProperties());
+            Arrangement a =
+                    Arrangement.of(kept.stream().map(PaletteEntry::weight).toList(), o);
+            for (int i = a.placed(); i < states.size(); i++)
+                skipped.add(kept.get(i).idWithProperties());
             v = Volume.of(a, states);
         }
 
@@ -142,24 +156,33 @@ public final class SchematicExporter {
 
     public static BlockState stateFor(PaletteEntry e) {
         ResourceLocation id = ResourceLocation.tryParse(e.blockId());
-        Block block = id == null ? null : BuiltInRegistries.BLOCK.getOptional(id).orElse(null);
+        Block block =
+                id == null ? null : BuiltInRegistries.BLOCK.getOptional(id).orElse(null);
         if (block == null) return null;
         BlockState state = block.defaultBlockState();
         if (e.properties().isBlank()) return state;
         for (String pair : e.properties().split(",")) {
             int eq = pair.indexOf('=');
-            Property<?> property = eq < 0 ? null : block.getStateDefinition().getProperty(pair.substring(0, eq).strip());
-            state = property == null ? null : withNamed(state, property, pair.substring(eq + 1).strip());
+            Property<?> property = eq < 0
+                    ? null
+                    : block.getStateDefinition()
+                            .getProperty(pair.substring(0, eq).strip());
+            state = property == null
+                    ? null
+                    : withNamed(state, property, pair.substring(eq + 1).strip());
             if (state == null) return null;
         }
         return state;
     }
 
-    private static <T extends Comparable<T>> BlockState withNamed(BlockState state, Property<T> property, String value) {
+    private static <T extends Comparable<T>> BlockState withNamed(
+            BlockState state, Property<T> property, String value) {
         return property.getValue(value).map(v -> state.setValue(property, v)).orElse(null);
     }
 
-    static String fileName(Palette p, LayoutOptions o) { return fileBase(p) + "-" + o.layout().name().toLowerCase(Locale.ROOT).replace('_', '-'); }
+    static String fileName(Palette p, LayoutOptions o) {
+        return fileBase(p) + "-" + o.layout().name().toLowerCase(Locale.ROOT).replace('_', '-');
+    }
 
     public static String fileBase(Palette p) {
         StringBuilder safe = new StringBuilder();
@@ -201,7 +224,11 @@ public final class SchematicExporter {
 
     private static Path writeNew(CompoundTag root, Path dir, String base) throws IOException {
         Path temp = null;
-        while (temp == null) temp = writeNew(root, dir.resolve(base + "-" + Long.toHexString(ThreadLocalRandom.current().nextLong()) + ".tmp"));
+        while (temp == null)
+            temp = writeNew(
+                    root,
+                    dir.resolve(base + "-"
+                            + Long.toHexString(ThreadLocalRandom.current().nextLong()) + ".tmp"));
         return temp;
     }
 
@@ -228,7 +255,10 @@ public final class SchematicExporter {
                 for (int x = 0; x < sx; x++) {
                     BlockState state = v.at(x, y, z);
                     if (state == null) continue;
-                    values[(y * sz + z) * sx + x] = index.computeIfAbsent(state, s -> { palette.add(s); return palette.size() - 1; });
+                    values[(y * sz + z) * sx + x] = index.computeIfAbsent(state, s -> {
+                        palette.add(s);
+                        return palette.size() - 1;
+                    });
                     if (!state.isAir()) total++;
                 }
 
@@ -277,7 +307,10 @@ public final class SchematicExporter {
                 for (int x = 0; x < v.sizeX(); x++) {
                     BlockState block = v.at(x, y, z);
                     if (block == null) continue;
-                    int state = index.computeIfAbsent(block, s -> { palette.add(NbtUtils.writeBlockState(s)); return palette.size() - 1; });
+                    int state = index.computeIfAbsent(block, s -> {
+                        palette.add(NbtUtils.writeBlockState(s));
+                        return palette.size() - 1;
+                    });
                     CompoundTag placed = new CompoundTag();
                     placed.put("pos", ints(x, y, z));
                     placed.putInt("state", state);
@@ -293,17 +326,23 @@ public final class SchematicExporter {
         return root;
     }
 
-    private static int dataVersion() { return SharedConstants.getCurrentVersion().getDataVersion().getVersion(); }
+    private static int dataVersion() {
+        return SharedConstants.getCurrentVersion().getDataVersion().getVersion();
+    }
 
     private static CompoundTag vec(int x, int y, int z) {
         CompoundTag c = new CompoundTag();
-        c.putInt("x", x); c.putInt("y", y); c.putInt("z", z);
+        c.putInt("x", x);
+        c.putInt("y", y);
+        c.putInt("z", z);
         return c;
     }
 
     private static ListTag ints(int x, int y, int z) {
         ListTag list = new ListTag();
-        list.add(IntTag.valueOf(x)); list.add(IntTag.valueOf(y)); list.add(IntTag.valueOf(z));
+        list.add(IntTag.valueOf(x));
+        list.add(IntTag.valueOf(y));
+        list.add(IntTag.valueOf(z));
         return list;
     }
 }

@@ -71,7 +71,9 @@ final class GradientTool implements WorldRender.Tool, GuardedTool.PutAway {
     }
 
     @Override
-    public String name() { return tr("axiom.chromastudio.gradient_tool"); }
+    public String name() {
+        return tr("axiom.chromastudio.gradient_tool");
+    }
 
     @Override
     public void reset() {
@@ -131,7 +133,9 @@ final class GradientTool implements WorldRender.Tool, GuardedTool.PutAway {
     }
 
     @Override
-    public boolean callConfirm() { return !AxiomTools.off() && apply(); }
+    public boolean callConfirm() {
+        return !AxiomTools.off() && apply();
+    }
 
     @Override
     public boolean callDelete() {
@@ -151,15 +155,24 @@ final class GradientTool implements WorldRender.Tool, GuardedTool.PutAway {
         if (level == null) return;
         if (first != null && endsIn != level) reset();
         Choice choice = current(choices());
-        Object key = Arrays.asList(choice == null ? null : choice.steps(), first, second, seed, reversed, likeFirst,
-                AxiomPanel.held(reach, 1, MAX_REACH), AxiomPanel.held(blend, 0, 100), BlockIndex.get().version());
+        Object key = Arrays.asList(
+                choice == null ? null : choice.steps(),
+                first,
+                second,
+                seed,
+                reversed,
+                likeFirst,
+                AxiomPanel.held(reach, 1, MAX_REACH),
+                AxiomPanel.held(blend, 0, 100),
+                BlockIndex.get().version());
         if (refused == null && !key.equals(previewFor)) {
             preview(level);
             previewFor = key;
         }
         if (second == null) {
             BlockHitResult hit = AxiomTools.tools.raycastBlock();
-            if (hit != null && hit.getType() == HitResult.Type.BLOCK) rc.draw(one, Vec3.atLowerCornerOf(hit.getBlockPos()), Effects.BLUE | Effects.OUTLINE);
+            if (hit != null && hit.getType() == HitResult.Type.BLOCK)
+                rc.draw(one, Vec3.atLowerCornerOf(hit.getBlockPos()), Effects.BLUE | Effects.OUTLINE);
         } else {
             preview.render(rc);
         }
@@ -168,16 +181,22 @@ final class GradientTool implements WorldRender.Tool, GuardedTool.PutAway {
 
     record Search(BuildSearch.Found found, GradientLine line) {}
 
-    static Search search(BlockGetter level, BlockPos first, BlockPos second, BlockPos seed, boolean likeFirst, int reach) {
-        GradientLine l = GradientLine.between(first.getX(), first.getY(), first.getZ(), second.getX(), second.getY(), second.getZ());
+    static Search search(
+            BlockGetter level, BlockPos first, BlockPos second, BlockPos seed, boolean likeFirst, int reach) {
+        GradientLine l = GradientLine.between(
+                first.getX(), first.getY(), first.getZ(), second.getX(), second.getY(), second.getZ());
         Set<Block> like = like(level.getBlockState(seed));
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        BuildSearch.Found found = BuildSearch.from(likeFirst ? starts(level, seed, seed.equals(first) ? second : first) : new long[] {BuildSearch.pack(seed.getX(), seed.getY(), seed.getZ())},
+        BuildSearch.Found found = BuildSearch.from(
+                likeFirst
+                        ? starts(level, seed, seed.equals(first) ? second : first)
+                        : new long[] {BuildSearch.pack(seed.getX(), seed.getY(), seed.getZ())},
                 (x, y, z) -> {
                     BlockState s = level.getBlockState(pos.set(x, y, z));
                     if (s.isAir() || s.getBlock() instanceof LiquidBlock) return false;
                     return (!likeFirst || like.contains(s.getBlock())) && l.reaches(x, y, z, reach);
-                }, FoundBuild.CAP);
+                },
+                FoundBuild.CAP);
         return new Search(found, l);
     }
 
@@ -188,7 +207,9 @@ final class GradientTool implements WorldRender.Tool, GuardedTool.PutAway {
         LongArrayList out = new LongArrayList();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int i = 0; i <= Math.min(n, FoundBuild.CAP); i++) {
-            pos.set(from.getX() + (int) Math.round((double) dx * i / n), from.getY() + (int) Math.round((double) dy * i / n),
+            pos.set(
+                    from.getX() + (int) Math.round((double) dx * i / n),
+                    from.getY() + (int) Math.round((double) dy * i / n),
                     from.getZ() + (int) Math.round((double) dz * i / n));
             BlockState s = level.getBlockState(pos);
             if (s.isAir() || s.getBlock() instanceof LiquidBlock || !onGround && RecolourPlan.ground(s)) break;
@@ -199,8 +220,14 @@ final class GradientTool implements WorldRender.Tool, GuardedTool.PutAway {
 
     record Laid(long[] outlined, int covered, int leftAlone, int masked) {}
 
-    static Laid lay(BlockGetter level, Search s, List<BlockState> steps, boolean reversed, int blend, QueuedChanges.Mask mask,
-                    QueuedChanges<BlockState> into) {
+    static Laid lay(
+            BlockGetter level,
+            Search s,
+            List<BlockState> steps,
+            boolean reversed,
+            int blend,
+            QueuedChanges.Mask mask,
+            QueuedChanges<BlockState> into) {
         GradientShapes shapes = new GradientShapes();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         LongArrayList outlined = new LongArrayList();
@@ -258,14 +285,20 @@ final class GradientTool implements WorldRender.Tool, GuardedTool.PutAway {
 
     private record Made(Search search, Laid laid) {}
 
-    private @Nullable Made layNow(ClientLevel level, QueuedChanges.Mask mask, QueuedChanges<BlockState> into, boolean forPreview) {
+    private @Nullable Made layNow(
+            ClientLevel level, QueuedChanges.Mask mask, QueuedChanges<BlockState> into, boolean forPreview) {
         Choice choice = current(choices());
         List<BlockState> steps = choice == null ? List.of() : states(choice);
-        if (steps.size() < 2 || first == null || second == null || seed == null || !BlockIndex.get().ready()) return null;
+        if (steps.size() < 2
+                || first == null
+                || second == null
+                || seed == null
+                || !BlockIndex.get().ready()) return null;
         int r = AxiomPanel.held(reach, 1, MAX_REACH), mix = AxiomPanel.held(blend, 0, 100);
         Search s;
         if (forPreview) {
-            Object searchKey = Arrays.asList(level, first, second, seed, likeFirst, r, BlockIndex.get().version());
+            Object searchKey = Arrays.asList(
+                    level, first, second, seed, likeFirst, r, BlockIndex.get().version());
             if (searched == null || !searchKey.equals(searchedFor)) {
                 searched = search(level, first, second, seed, likeFirst, r);
                 searchedFor = searchKey;
@@ -295,19 +328,29 @@ final class GradientTool implements WorldRender.Tool, GuardedTool.PutAway {
     }
 
     @Override
-    public void displayImguiOptions() { layout.draw(this::options, this::bottom); }
+    public void displayImguiOptions() {
+        layout.draw(this::options, this::bottom);
+    }
 
     private void options() {
         List<Choice> all = choices();
         Choice shown = current(all);
-        AxiomPanel.steps(List.of(tr("axiom.chromastudio.gradient_tool.step.start"), tr("axiom.chromastudio.gradient_tool.step.end"),
-                tr("axiom.chromastudio.gradient_tool.step.apply")), first == null ? 0 : second == null ? 1 : 2);
+        AxiomPanel.steps(
+                List.of(
+                        tr("axiom.chromastudio.gradient_tool.step.start"),
+                        tr("axiom.chromastudio.gradient_tool.step.end"),
+                        tr("axiom.chromastudio.gradient_tool.step.apply")),
+                first == null ? 0 : second == null ? 1 : 2);
         AxiomPanel.heading(tr("axiom.chromastudio.gradient_tool.gradient"));
         if (all.isEmpty()) {
             AxiomPanel.note(tr("axiom.chromastudio.gradient_tool.none"));
         } else {
             boolean ready = BlockIndex.get().ready();
-            List<String> labels = all.stream().map(c -> ready && states(c).size() < 2 ? tr("axiom.chromastudio.gradient_tool.unusable_mark", c.label()) : c.label()).toList();
+            List<String> labels = all.stream()
+                    .map(c -> ready && states(c).size() < 2
+                            ? tr("axiom.chromastudio.gradient_tool.unusable_mark", c.label())
+                            : c.label())
+                    .toList();
             int clicked = AxiomPanel.list(layout, "##gradients", labels, all.indexOf(shown));
             if (clicked >= 0) {
                 String key = all.get(clicked).key();
@@ -315,7 +358,11 @@ final class GradientTool implements WorldRender.Tool, GuardedTool.PutAway {
             }
             if (shown != null) {
                 List<AxiomPanel.Swatch> painted = AxiomPanel.Swatch.of(shown.steps());
-                AxiomPanel.stripe("step", reversed ? painted.reversed() : painted, tr("axiom.chromastudio.gradient_tool.start_label"), tr("axiom.chromastudio.gradient_tool.end_label"));
+                AxiomPanel.stripe(
+                        "step",
+                        reversed ? painted.reversed() : painted,
+                        tr("axiom.chromastudio.gradient_tool.start_label"),
+                        tr("axiom.chromastudio.gradient_tool.end_label"));
             }
         }
         int usable = shown == null ? 0 : states(shown).size();
@@ -324,23 +371,44 @@ final class GradientTool implements WorldRender.Tool, GuardedTool.PutAway {
             AxiomPanel.note(AxiomTools.count("axiom.chromastudio.gradient_tool.steps_left", left, left));
             AxiomPanel.tip(tr("axiom.chromastudio.gradient_tool.steps_left.tip"));
         }
-        if (AxiomPanel.button(tr("axiom.chromastudio.gradient_tool.open_tab"), true, tr("axiom.chromastudio.gradient_tool.open_tab.tip"))) {
+        if (AxiomPanel.button(
+                tr("axiom.chromastudio.gradient_tool.open_tab"),
+                true,
+                tr("axiom.chromastudio.gradient_tool.open_tab.tip"))) {
             ChromaStudioClient.openWindowSoon("gradient");
         }
 
         AxiomPanel.heading(tr("axiom.chromastudio.heading.settings"));
-        AxiomPanel.sliderAbove(tr("axiom.chromastudio.gradient_tool.blend"), blend, 0, 100, "%d%%", tr("axiom.chromastudio.gradient_tool.blend.tip"));
+        AxiomPanel.sliderAbove(
+                tr("axiom.chromastudio.gradient_tool.blend"),
+                blend,
+                0,
+                100,
+                "%d%%",
+                tr("axiom.chromastudio.gradient_tool.blend.tip"));
         int r = AxiomPanel.held(reach, 1, MAX_REACH);
         String reachShown = AxiomTools.count("axiom.chromastudio.gradient_tool.reach.value", r, "%d");
-        AxiomPanel.sliderAbove(tr("axiom.chromastudio.gradient_tool.reach"), reach, 1, MAX_REACH, reachShown, tr("axiom.chromastudio.gradient_tool.reach.tip"));
-        if (AxiomPanel.checkbox(tr("axiom.chromastudio.gradient_tool.like_first"), likeFirst, true, tr("axiom.chromastudio.gradient_tool.like_first.tip"))) {
+        AxiomPanel.sliderAbove(
+                tr("axiom.chromastudio.gradient_tool.reach"),
+                reach,
+                1,
+                MAX_REACH,
+                reachShown,
+                tr("axiom.chromastudio.gradient_tool.reach.tip"));
+        if (AxiomPanel.checkbox(
+                tr("axiom.chromastudio.gradient_tool.like_first"),
+                likeFirst,
+                true,
+                tr("axiom.chromastudio.gradient_tool.like_first.tip"))) {
             layout.later(() -> likeFirst = !likeFirst);
         }
         ClientLevel level = Minecraft.getInstance().level;
         if (likeFirst && seed != null && level != null && level == endsIn) {
             BlockState start = level.getBlockState(seed);
-            AxiomPanel.soft(tr("axiom.chromastudio.gradient_tool.like", start.getBlock().getName()));
-            if (!start.isCollisionShapeFullBlock(level, seed)) AxiomPanel.tip(tr("axiom.chromastudio.gradient_tool.like.tip"));
+            AxiomPanel.soft(
+                    tr("axiom.chromastudio.gradient_tool.like", start.getBlock().getName()));
+            if (!start.isCollisionShapeFullBlock(level, seed))
+                AxiomPanel.tip(tr("axiom.chromastudio.gradient_tool.like.tip"));
         } else if (likeFirst) {
             AxiomPanel.soft(tr("axiom.chromastudio.gradient_tool.like.any"));
         }
@@ -361,15 +429,30 @@ final class GradientTool implements WorldRender.Tool, GuardedTool.PutAway {
         }
         AxiomPanel.holdLines(top, STATUS_LINES);
         boolean ready = BlockIndex.get().ready();
-        String applyWhy = status != null && preview.isEmpty() && !applied ? status.text()
-                : tr(applied ? "axiom.chromastudio.gradient_tool.start"
-                : second != null && !ready ? "axiom.chromastudio.not_ready" : "axiom.chromastudio.gradient_tool.apply.none");
-        AxiomPanel.applyCancel(!preview.isEmpty(), applyWhy, first != null, this::apply, () -> layout.later(this::cancel), () -> {
-            AxiomPanel.besideButton(tr("axiom.chromastudio.gradient_tool.swap"));
-            boolean canSwap = laid();
-            String swapWhy = second == null ? tr("axiom.chromastudio.gradient_tool.swap.none") : canSwap || status == null ? "" : status.text();
-            if (AxiomPanel.button(tr("axiom.chromastudio.gradient_tool.swap"), canSwap, swapWhy)) layout.later(() -> reversed = !reversed);
-        }, true);
+        String applyWhy = status != null && preview.isEmpty() && !applied
+                ? status.text()
+                : tr(
+                        applied
+                                ? "axiom.chromastudio.gradient_tool.start"
+                                : second != null && !ready
+                                        ? "axiom.chromastudio.not_ready"
+                                        : "axiom.chromastudio.gradient_tool.apply.none");
+        AxiomPanel.applyCancel(
+                !preview.isEmpty(),
+                applyWhy,
+                first != null,
+                this::apply,
+                () -> layout.later(this::cancel),
+                () -> {
+                    AxiomPanel.besideButton(tr("axiom.chromastudio.gradient_tool.swap"));
+                    boolean canSwap = laid();
+                    String swapWhy = second == null
+                            ? tr("axiom.chromastudio.gradient_tool.swap.none")
+                            : canSwap || status == null ? "" : status.text();
+                    if (AxiomPanel.button(tr("axiom.chromastudio.gradient_tool.swap"), canSwap, swapWhy))
+                        layout.later(() -> reversed = !reversed);
+                },
+                true);
     }
 
     private AxiomPanel.@Nullable Status problem() {
@@ -379,27 +462,35 @@ final class GradientTool implements WorldRender.Tool, GuardedTool.PutAway {
         Choice shown = current(choices());
         if (shown == null) return AxiomPanel.Status.of(tr("axiom.chromastudio.gradient_tool.need"));
         if (BlockIndex.get().ready() && states(shown).size() < 2) {
-            return AxiomPanel.Status.of(tr("axiom.chromastudio.gradient_tool.unusable")).withTip(tr("axiom.chromastudio.gradient_tool.unusable.tip"));
+            return AxiomPanel.Status.of(tr("axiom.chromastudio.gradient_tool.unusable"))
+                    .withTip(tr("axiom.chromastudio.gradient_tool.unusable.tip"));
         }
         return null;
     }
 
     private AxiomPanel.@Nullable Status progress() {
-        if (receipt > 0 && first == null) return AxiomPanel.Status.receipt(AxiomTools.count("axiom.chromastudio.changed", receipt, receipt));
+        if (receipt > 0 && first == null)
+            return AxiomPanel.Status.receipt(AxiomTools.count("axiom.chromastudio.changed", receipt, receipt));
         if (first == null) return AxiomPanel.Status.of(tr("axiom.chromastudio.gradient_tool.start"));
         if (second == null) return AxiomPanel.Status.of(tr("axiom.chromastudio.gradient_tool.end"));
         if (!BlockIndex.get().ready()) return AxiomPanel.Status.of(tr("axiom.chromastudio.not_ready"));
         if (line == null) return null;
-        AxiomPanel.Status s = AxiomPanel.Status.of(AxiomTools.count("axiom.chromastudio.count", covered, preview.count(), covered));
+        AxiomPanel.Status s =
+                AxiomPanel.Status.of(AxiomTools.count("axiom.chromastudio.count", covered, preview.count(), covered));
         if (line.straightened()) s = s.withTip(tr("axiom.chromastudio.gradient_tool.straightened"));
         else if (line.slanted()) s = s.withTip(tr("axiom.chromastudio.gradient_tool.diagonal"));
-        if (leftAlone > 0) s = s.withTip(AxiomTools.count("axiom.chromastudio.gradient_tool.left_alone", leftAlone, leftAlone));
+        if (leftAlone > 0)
+            s = s.withTip(AxiomTools.count("axiom.chromastudio.gradient_tool.left_alone", leftAlone, leftAlone));
         if (masked > 0) s = s.withTip(AxiomTools.count("axiom.chromastudio.masked", masked, masked));
-        if (found != null && found.capped()) s = s.withTip(tr("axiom.chromastudio.capped", FoundBuild.CAP) + " " + tr("axiom.chromastudio.gradient_tool.capped"));
+        if (found != null && found.capped())
+            s = s.withTip(tr("axiom.chromastudio.capped", FoundBuild.CAP) + " "
+                    + tr("axiom.chromastudio.gradient_tool.capped"));
         return s;
     }
 
-    private boolean laid() { return second != null && line != null && refused == null; }
+    private boolean laid() {
+        return second != null && line != null && refused == null;
+    }
 
     private String next() {
         if (!laid() || first == null) return "";
@@ -408,9 +499,15 @@ final class GradientTool implements WorldRender.Tool, GuardedTool.PutAway {
         if (steps < 2) return "";
         double length = Math.sqrt(first.distSqr(second)) + 1;
         int matching = covered - preview.count();
-        String already = matching > 0 ? AxiomTools.count("axiom.chromastudio.gradient_tool.already", matching, matching) + "\n" : "";
-        return already + tr("axiom.chromastudio.gradient_tool.length", Math.round(length), String.format("%.1f", length / steps)) + "\n"
-                + tr("axiom.chromastudio.gradient_tool.adjust");
+        String already = matching > 0
+                ? AxiomTools.count("axiom.chromastudio.gradient_tool.already", matching, matching) + "\n"
+                : "";
+        return already
+                + tr(
+                        "axiom.chromastudio.gradient_tool.length",
+                        Math.round(length),
+                        String.format("%.1f", length / steps))
+                + "\n" + tr("axiom.chromastudio.gradient_tool.adjust");
     }
 
     private void cancel() {
@@ -423,7 +520,10 @@ final class GradientTool implements WorldRender.Tool, GuardedTool.PutAway {
         List<PaletteEntry> onTab = GradientTab.stepsOnShow();
         if (!onTab.isEmpty()) out.add(new Choice(ON_TAB, tr("axiom.chromastudio.gradient_tool.on_tab"), onTab));
         for (StoredGradient g : GradientStore.get().all()) {
-            out.add(new Choice(g.name(), g.name(), g.blocks().stream().map(StoredGradient.Step::block).toList()));
+            out.add(new Choice(
+                    g.name(),
+                    g.name(),
+                    g.blocks().stream().map(StoredGradient.Step::block).toList()));
         }
         return out;
     }

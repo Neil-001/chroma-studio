@@ -123,7 +123,10 @@ class PanelTest {
             frame(tool, "axiom.chromastudio.sampler.clear");
             frame(tool, "axiom.chromastudio.sampler.undo");
             frame(tool, "axiom.chromastudio.sampler.save");
-            assertSame(saved, PaletteStore.get().selected(), "undo keeps the sample saved, so Save makes no second palette");
+            assertSame(
+                    saved,
+                    PaletteStore.get().selected(),
+                    "undo keeps the sample saved, so Save makes no second palette");
         } finally {
             PaletteStore.get().delete(saved);
         }
@@ -143,7 +146,10 @@ class PanelTest {
             same = store.create("Panel test from", List.of(new PaletteEntry("minecraft:oak_planks", "")));
             tool.tick();
             assertSame(bricks, from(tool), "a new palette with the old name doesn't become From");
-            assertEquals(((List<?>) keys().invoke(null, List.of(bricks))).getFirst(), ModSettings.brushFrom, "the renamed palette's key is saved");
+            assertEquals(
+                    ((List<?>) keys().invoke(null, List.of(bricks))).getFirst(),
+                    ModSettings.brushFrom,
+                    "the renamed palette's key is saved");
             store.delete(bricks);
             tool.tick();
             assertNull(from(tool), "a deleted From stays gone");
@@ -190,14 +196,19 @@ class PanelTest {
             PaletteBrushTool brush = new PaletteBrushTool();
             Method keys = PaletteBrushTool.class.getDeclaredMethod("keys", List.class);
             keys.setAccessible(true);
-            FakeAxiom.set(PaletteBrushTool.class, brush, "paletteKey", ((List<?>) keys.invoke(null, List.of(empty))).getFirst());
+            FakeAxiom.set(
+                    PaletteBrushTool.class,
+                    brush,
+                    "paletteKey",
+                    ((List<?>) keys.invoke(null, List.of(empty))).getFirst());
             FakeAxiom.set(PaletteBrushTool.class, brush, "wholeBuild", true);
             GuardedTool tool = new GuardedTool(brush);
             frame(tool);
             frame(tool, "axiom.chromastudio.brush.recolour");
             ImGui.drawn.clear();
             frame(tool);
-            assertTrue(ImGui.drawn.contains(AxiomTools.tr("axiom.chromastudio.brush.no_entries")), ImGui.drawn.toString());
+            assertTrue(
+                    ImGui.drawn.contains(AxiomTools.tr("axiom.chromastudio.brush.no_entries")), ImGui.drawn.toString());
             assertFalse(ImGui.drawn.contains(AxiomTools.tr("axiom.chromastudio.brush.pick")), ImGui.drawn.toString());
         } finally {
             PaletteStore.get().delete(empty);
@@ -207,8 +218,15 @@ class PanelTest {
     @Test
     void withNoUsableGradientTheGradientToolDoesntAskForAStart() {
         PaletteEntry slab = new PaletteEntry("minecraft:stone_brick_slab", "");
-        StoredGradient slabs = new StoredGradient("Panel test slabs", List.of(StoredGradient.Stop.colour(0), StoredGradient.Stop.colour(0xFFFFFF)), 2,
-                "LINEAR", "SHORTEST", false, "", List.of(new StoredGradient.Step(0, slab, false), new StoredGradient.Step(0xFFFFFF, slab, false)));
+        StoredGradient slabs = new StoredGradient(
+                "Panel test slabs",
+                List.of(StoredGradient.Stop.colour(0), StoredGradient.Stop.colour(0xFFFFFF)),
+                2,
+                "LINEAR",
+                "SHORTEST",
+                false,
+                "",
+                List.of(new StoredGradient.Step(0, slab, false), new StoredGradient.Step(0xFFFFFF, slab, false)));
         assertTrue(GradientStore.get().put(slabs));
         try {
             GradientTool gradient = new GradientTool();
@@ -216,9 +234,13 @@ class PanelTest {
             frame(new GuardedTool(gradient));
             String unusable = AxiomTools.tr("axiom.chromastudio.gradient_tool.unusable");
             assertTrue(ImGui.drawn.stream().anyMatch(s -> s.startsWith(unusable)), ImGui.drawn.toString());
-            assertFalse(ImGui.drawn.contains(AxiomTools.tr("axiom.chromastudio.gradient_tool.start")), ImGui.drawn.toString());
+            assertFalse(
+                    ImGui.drawn.contains(AxiomTools.tr("axiom.chromastudio.gradient_tool.start")),
+                    ImGui.drawn.toString());
             assertTrue(AxiomBridge.whyNot().isEmpty(), ImGui.drawn.toString());
-            assertTrue(ImGui.disabledButtons.contains(AxiomTools.tr("axiom.chromastudio.apply")), ImGui.disabledButtons.toString());
+            assertTrue(
+                    ImGui.disabledButtons.contains(AxiomTools.tr("axiom.chromastudio.apply")),
+                    ImGui.disabledButtons.toString());
         } finally {
             GradientStore.get().delete(slabs.name());
         }
@@ -242,8 +264,12 @@ class PanelTest {
         axiom.level.put(0, 0, 0, Blocks.STONE_BRICKS.defaultBlockState());
         axiom.tools.hit = new BlockPos(0, 0, 0);
         MaskManager.mask = ignored -> true;
-        Palette shades = PaletteStore.get().create("Panel test named shades",
-                List.of(new PaletteEntry("minecraft:stone_bricks", ""), new PaletteEntry("minecraft:tuff_bricks", "")));
+        Palette shades = PaletteStore.get()
+                .create(
+                        "Panel test named shades",
+                        List.of(
+                                new PaletteEntry("minecraft:stone_bricks", ""),
+                                new PaletteEntry("minecraft:tuff_bricks", "")));
         try {
             ShadeBrushTool shade = new ShadeBrushTool();
             FakeAxiom.set(ShadeBrushTool.class, shade, "from", shades);
@@ -251,7 +277,9 @@ class PanelTest {
             axiom.render(tool);
             frame(tool);
             frame(tool);
-            String tuff = AxiomTools.tr("axiom.chromastudio.shade.becomes", TestIndex.block("tuff_bricks").getName());
+            String tuff = AxiomTools.tr(
+                    "axiom.chromastudio.shade.becomes",
+                    TestIndex.block("tuff_bricks").getName());
             assertTrue(ImGui.drawn.contains(Blocks.STONE_BRICKS.getName().getString()), ImGui.drawn.toString());
             assertTrue(ImGui.drawn.contains(tuff), ImGui.drawn.toString());
             assertFalse(ImGui.tips.contains(tuff), ImGui.tips.toString());
@@ -285,8 +313,11 @@ class PanelTest {
             GuardedTool tool = new GuardedTool(shade);
             frame(tool);
             frame(tool);
-            assertTrue(ImGui.drawn.contains(AxiomTools.tr("axiom.chromastudio.shade.no_shades")), ImGui.drawn.toString());
-            assertTrue(ImGui.drawn.contains(AxiomTools.count("axiom.chromastudio.changed", 40, 40)), ImGui.drawn.toString());
+            assertTrue(
+                    ImGui.drawn.contains(AxiomTools.tr("axiom.chromastudio.shade.no_shades")), ImGui.drawn.toString());
+            assertTrue(
+                    ImGui.drawn.contains(AxiomTools.count("axiom.chromastudio.changed", 40, 40)),
+                    ImGui.drawn.toString());
         } finally {
             PaletteStore.get().delete(logs);
         }
@@ -297,8 +328,12 @@ class PanelTest {
         axiom.level.put(0, 0, 0, Blocks.STONE_BRICKS.defaultBlockState());
         axiom.tools.hit = new BlockPos(0, 0, 0);
         MaskManager.mask = ignored -> false;
-        Palette shades = PaletteStore.get().create("Panel test shades",
-                List.of(new PaletteEntry("minecraft:stone_bricks", ""), new PaletteEntry("minecraft:tuff_bricks", "")));
+        Palette shades = PaletteStore.get()
+                .create(
+                        "Panel test shades",
+                        List.of(
+                                new PaletteEntry("minecraft:stone_bricks", ""),
+                                new PaletteEntry("minecraft:tuff_bricks", "")));
         try {
             ShadeBrushTool shade = new ShadeBrushTool();
             FakeAxiom.set(ShadeBrushTool.class, shade, "from", shades);
@@ -306,7 +341,9 @@ class PanelTest {
             axiom.render(tool);
             frame(tool);
             frame(tool);
-            assertTrue(ImGui.drawn.contains(AxiomTools.tr("axiom.chromastudio.shade.left.masked")), ImGui.drawn.toString());
+            assertTrue(
+                    ImGui.drawn.contains(AxiomTools.tr("axiom.chromastudio.shade.left.masked")),
+                    ImGui.drawn.toString());
 
             MaskManager.useLuaScript = true;
             MaskManager.luaScript = "return false";
@@ -315,13 +352,19 @@ class PanelTest {
             Component tuff = TestIndex.block("tuff_bricks").getName();
             String scripted = AxiomTools.tr("axiom.chromastudio.shade.becomes.scripted", tuff);
             assertTrue(ImGui.drawn.contains(scripted), ImGui.drawn.toString());
-            assertFalse(ImGui.drawn.contains(AxiomTools.tr("axiom.chromastudio.shade.becomes", tuff)), ImGui.drawn.toString());
-            assertFalse(ImGui.drawn.contains(AxiomTools.tr("axiom.chromastudio.shade.left.masked")), ImGui.drawn.toString());
+            assertFalse(
+                    ImGui.drawn.contains(AxiomTools.tr("axiom.chromastudio.shade.becomes", tuff)),
+                    ImGui.drawn.toString());
+            assertFalse(
+                    ImGui.drawn.contains(AxiomTools.tr("axiom.chromastudio.shade.left.masked")),
+                    ImGui.drawn.toString());
 
             EditorWindowType.TOOL_MASKS.open = false;
             ImGui.reset();
             frame(tool);
-            assertTrue(ImGui.drawn.contains(AxiomTools.tr("axiom.chromastudio.shade.becomes", tuff)), ImGui.drawn.toString());
+            assertTrue(
+                    ImGui.drawn.contains(AxiomTools.tr("axiom.chromastudio.shade.becomes", tuff)),
+                    ImGui.drawn.toString());
         } finally {
             PaletteStore.get().delete(shades);
         }
@@ -335,6 +378,8 @@ class PanelTest {
             throw new IllegalStateException("a mask that fails");
         };
         axiom.render(new GuardedTool(new ShadeBrushTool()));
-        assertTrue(AxiomMask.INTERNALS.reason().isEmpty(), AxiomMask.INTERNALS.reason().toString());
+        assertTrue(
+                AxiomMask.INTERNALS.reason().isEmpty(),
+                AxiomMask.INTERNALS.reason().toString());
     }
 }

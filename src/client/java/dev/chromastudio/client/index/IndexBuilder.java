@@ -54,8 +54,12 @@ final class IndexBuilder {
     private final Map<String, Sampled> sampled = new HashMap<>();
     private final Map<BakedModel, Look> byModel = new IdentityHashMap<>();
 
-    IndexBuilder(BlockModelShaper models, BlockColors colours, ResourceManager resources,
-                 Map<String, Textures.Frame> frames, IndexOptions options) {
+    IndexBuilder(
+            BlockModelShaper models,
+            BlockColors colours,
+            ResourceManager resources,
+            Map<String, Textures.Frame> frames,
+            IndexOptions options) {
         this.models = models;
         this.colours = colours;
         this.resources = resources;
@@ -73,11 +77,21 @@ final class IndexBuilder {
         String id = BuiltInRegistries.BLOCK.getKey(block).toString();
         Map<String, Entry> kept = new LinkedHashMap<>();
         for (BlockState state : states) {
-            if (state != byDefault && state.getOptionalValue(BlockStateProperties.WATERLOGGED).orElse(false)) continue;
-            Look look = liquid && vanillaFluid(state) ? fluidLook(state) : byModel.computeIfAbsent(models.getBlockModel(state), model -> modelLook(model, state));
+            if (state != byDefault
+                    && state.getOptionalValue(BlockStateProperties.WATERLOGGED).orElse(false)) continue;
+            Look look = liquid && vanillaFluid(state)
+                    ? fluidLook(state)
+                    : byModel.computeIfAbsent(models.getBlockModel(state), model -> modelLook(model, state));
             Entry entry = kept.get(look.key);
             if (entry == null && kept.size() < Math.max(1, options.statesCap())) {
-                entry = new Entry(state, id, properties(state, byDefault), technical, solid(state), look.drawn, layers(state, look.faces));
+                entry = new Entry(
+                        state,
+                        id,
+                        properties(state, byDefault),
+                        technical,
+                        solid(state),
+                        look.drawn,
+                        layers(state, look.faces));
                 kept.put(look.key, entry);
             }
             byState.put(state, entry != null ? entry : kept.values().iterator().next());
@@ -94,17 +108,21 @@ final class IndexBuilder {
     static String properties(BlockState state, BlockState byDefault) {
         List<String> out = new ArrayList<>();
         state.getValues().forEach((property, value) -> {
-            if (!value.equals(byDefault.getValue(property))) out.add(property.getName() + "=" + valueName(property, value));
+            if (!value.equals(byDefault.getValue(property)))
+                out.add(property.getName() + "=" + valueName(property, value));
         });
         return String.join(",", out);
     }
 
     @SuppressWarnings("unchecked")
-    static <T extends Comparable<T>> String valueName(Property<T> property, Comparable<?> value) { return property.getName((T) value); }
+    static <T extends Comparable<T>> String valueName(Property<T> property, Comparable<?> value) {
+        return property.getName((T) value);
+    }
 
     private static boolean solid(BlockState state) {
         try {
-            return !state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+            return !state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)
+                    .isEmpty();
         } catch (RuntimeException ignored) {
             return true;
         }
@@ -112,13 +130,17 @@ final class IndexBuilder {
 
     private static Look modelLook(BakedModel model, BlockState state) {
         List<Map<Tex, Double>> faces = emptyFaces();
-        for (Direction side : DIRECTIONS) for (BakedQuad q : ChromaStudioClient.platform.quads(model, state, side, RandomSource.create(42L))) add(faces, q);
-        for (BakedQuad q : ChromaStudioClient.platform.quads(model, state, null, RandomSource.create(42L))) add(faces, q);
+        for (Direction side : DIRECTIONS)
+            for (BakedQuad q : ChromaStudioClient.platform.quads(model, state, side, RandomSource.create(42L)))
+                add(faces, q);
+        for (BakedQuad q : ChromaStudioClient.platform.quads(model, state, null, RandomSource.create(42L)))
+            add(faces, q);
         boolean drawn = faces.stream().anyMatch(f -> !f.isEmpty());
         TextureAtlasSprite particle = ChromaStudioClient.platform.particleIcon(model, state);
         ResourceLocation name = particle.contents().name();
         int tintIndex = -1;
-        for (Map<Tex, Double> face : faces) for (Tex t : face.keySet()) if (t.sprite.equals(name)) tintIndex = Math.max(tintIndex, t.tintIndex);
+        for (Map<Tex, Double> face : faces)
+            for (Tex t : face.keySet()) if (t.sprite.equals(name)) tintIndex = Math.max(tintIndex, t.tintIndex);
         for (Map<Tex, Double> face : faces) if (face.isEmpty()) face.put(new Tex(name, tintIndex), 1.0);
         return new Look(faces, drawn);
     }
@@ -138,7 +160,8 @@ final class IndexBuilder {
     static Vector3f position(BakedQuad q, int vertex) {
         int[] v = q.getVertices();
         int at = vertex * VERTEX_INTS;
-        return new Vector3f(Float.intBitsToFloat(v[at]), Float.intBitsToFloat(v[at + 1]), Float.intBitsToFloat(v[at + 2]));
+        return new Vector3f(
+                Float.intBitsToFloat(v[at]), Float.intBitsToFloat(v[at + 1]), Float.intBitsToFloat(v[at + 2]));
     }
 
     static Vector2f uv(BakedQuad q, int vertex) {
@@ -149,16 +172,21 @@ final class IndexBuilder {
 
     private static boolean vanillaFluid(BlockState state) {
         Fluid fluid = state.getFluidState().getType();
-        return fluid == Fluids.WATER || fluid == Fluids.FLOWING_WATER || fluid == Fluids.LAVA || fluid == Fluids.FLOWING_LAVA;
+        return fluid == Fluids.WATER
+                || fluid == Fluids.FLOWING_WATER
+                || fluid == Fluids.LAVA
+                || fluid == Fluids.FLOWING_LAVA;
     }
 
     private static Look fluidLook(BlockState state) {
-        boolean water = state.getFluidState().is(Fluids.WATER) || state.getFluidState().is(Fluids.FLOWING_WATER);
+        boolean water =
+                state.getFluidState().is(Fluids.WATER) || state.getFluidState().is(Fluids.FLOWING_WATER);
         String name = water ? "water" : "lava";
         int tintIndex = water ? 0 : -1;
         List<Map<Tex, Double>> faces = emptyFaces();
         for (Direction side : DIRECTIONS) {
-            ResourceLocation sprite = ResourceLocation.withDefaultNamespace("block/" + name + (side.getAxis().isVertical() ? "_still" : "_flow"));
+            ResourceLocation sprite = ResourceLocation.withDefaultNamespace(
+                    "block/" + name + (side.getAxis().isVertical() ? "_still" : "_flow"));
             faces.get(side.ordinal()).put(new Tex(sprite, tintIndex), 1.0);
         }
         return new Look(faces, true);
@@ -176,7 +204,9 @@ final class IndexBuilder {
             List<FaceLayers.Layer> layers = new ArrayList<>();
             faces.get(i).forEach((tex, area) -> {
                 Sampled plain = sampled(tex.sprite);
-                if (plain != null) layers.add(new FaceLayers.Layer(tex.sprite.toString(), plain, tex.tintIndex, tintSource(tex.tintIndex), area));
+                if (plain != null)
+                    layers.add(new FaceLayers.Layer(
+                            tex.sprite.toString(), plain, tex.tintIndex, tintSource(tex.tintIndex), area));
             });
             if (layers.isEmpty()) layers.add(new FaceLayers.Layer("map colour", mapColour(state), -1, null, 1));
             return new FaceLayers(layers);

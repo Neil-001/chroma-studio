@@ -36,12 +36,18 @@ public final class ExportCommand {
             @Override
             public <S> void attach(LiteralArgumentBuilder<S> root) {
                 root.then(LiteralArgumentBuilder.<S>literal("export")
-                        .executes(context -> { ChromaCommand.say(Component.translatable("command.chromastudio.export.usage")); return 0; })
+                        .executes(context -> {
+                            ChromaCommand.say(Component.translatable("command.chromastudio.export.usage"));
+                            return 0;
+                        })
                         .then(RequiredArgumentBuilder.<S, String>argument("palette", StringArgumentType.greedyString())
                                 .suggests((context, builder) -> suggestOptions(builder))
                                 .executes(ctx -> export(StringArgumentType.getString(ctx, "palette")))));
                 root.then(LiteralArgumentBuilder.<S>literal(PLACE)
-                        .executes(context -> { ChromaCommand.say(Component.translatable("command.chromastudio.place.usage")); return 0; })
+                        .executes(context -> {
+                            ChromaCommand.say(Component.translatable("command.chromastudio.place.usage"));
+                            return 0;
+                        })
                         .then(RequiredArgumentBuilder.<S, String>argument("file", StringArgumentType.greedyString())
                                 .suggests((context, builder) -> suggestFiles(builder))
                                 .executes(ctx -> place(StringArgumentType.getString(ctx, "file")))));
@@ -74,12 +80,15 @@ public final class ExportCommand {
             else break;
             words.remove(words.size() - 1);
         }
-        if (quoted != null && !words.isEmpty()) return Component.translatable("command.chromastudio.export.unknown_option", String.join(" ", words));
+        if (quoted != null && !words.isEmpty())
+            return Component.translatable("command.chromastudio.export.unknown_option", String.join(" ", words));
         String share = quoted != null ? quoted : rest.substring(0, endOf(rest, words.size()));
         if (quoted == null && !readable(share)) {
             for (int kept = words.size() - 1; kept > 0; kept--) {
                 if (!readable(rest.substring(0, endOf(rest, kept)))) continue;
-                return Component.translatable("command.chromastudio.export.unknown_option", String.join(" ", words.subList(kept, words.size())));
+                return Component.translatable(
+                        "command.chromastudio.export.unknown_option",
+                        String.join(" ", words.subList(kept, words.size())));
             }
         }
         if (share.isBlank()) return Component.translatable("command.chromastudio.export.usage");
@@ -129,26 +138,34 @@ public final class ExportCommand {
             return 0;
         }
         Layout layout = request.layout() != null ? request.layout() : Layout.valueOf(ModSettings.defaultLayout.name());
-        LayoutOptions options = LayoutOptions.of(layout, ModSettings.patchSize, ModSettings.exportGap, layout == Layout.HOUSE ? 0 : System.nanoTime());
+        LayoutOptions options = LayoutOptions.of(
+                layout, ModSettings.patchSize, ModSettings.exportGap, layout == Layout.HOUSE ? 0 : System.nanoTime());
         SchematicExporter.Result result;
         try {
-            result = SchematicExporter.export(palette, options, request.format() != null ? request.format() : Format.LITEMATIC);
+            result = SchematicExporter.export(
+                    palette, options, request.format() != null ? request.format() : Format.LITEMATIC);
         } catch (SchematicExporter.NoBlocksException e) {
             ChromaCommand.say(Component.translatable("command.chromastudio.export.empty"));
             saySkipped(e.skippedIds());
             return 0;
         } catch (IOException e) {
-            ChromaCommand.say(Component.translatable("command.chromastudio.export.failed", String.valueOf(e.getMessage())));
+            ChromaCommand.say(
+                    Component.translatable("command.chromastudio.export.failed", String.valueOf(e.getMessage())));
             return 0;
         }
-        ChromaCommand.say(Component.translatable("command.chromastudio.export.done", result.file().toString()));
+        ChromaCommand.say(Component.translatable(
+                "command.chromastudio.export.done", result.file().toString()));
         saySkipped(result.skippedIds());
-        if (request.place()) placeFile(result.file(), palette.name == null || palette.name.isBlank() ? baseName(result.file()) : palette.name);
+        if (request.place())
+            placeFile(
+                    result.file(),
+                    palette.name == null || palette.name.isBlank() ? baseName(result.file()) : palette.name);
         return 1;
     }
 
     private static void saySkipped(List<String> ids) {
-        if (!ids.isEmpty()) ChromaCommand.say(Component.translatable("command.chromastudio.export.skipped", String.join(", ", ids)));
+        if (!ids.isEmpty())
+            ChromaCommand.say(Component.translatable("command.chromastudio.export.skipped", String.join(", ", ids)));
     }
 
     private static int place(String name) {
@@ -157,11 +174,13 @@ public final class ExportCommand {
             dir = SchematicExporter.directory();
             file = find(dir, name.strip());
         } catch (IOException | RuntimeException e) {
-            ChromaCommand.say(Component.translatable("command.chromastudio.export.failed", String.valueOf(e.getMessage())));
+            ChromaCommand.say(
+                    Component.translatable("command.chromastudio.export.failed", String.valueOf(e.getMessage())));
             return 0;
         }
         if (file == null) {
-            ChromaCommand.say(Component.translatable("command.chromastudio.place.no_file", name.strip(), dir.toString()));
+            ChromaCommand.say(
+                    Component.translatable("command.chromastudio.place.no_file", name.strip(), dir.toString()));
             return 0;
         }
         return placeFile(file, baseName(file)) ? 1 : 0;
@@ -179,7 +198,8 @@ public final class ExportCommand {
     private static boolean placeFile(Path file, String name) {
         BlockPos origin = LitematicaBridge.originFor(ModSettings.litematicaPlacement);
         Optional<Component> problem = LitematicaBridge.place(file, origin, name);
-        ChromaCommand.say(problem.orElseGet(() -> Component.translatable("command.chromastudio.place.done", name, origin.getX(), origin.getY(), origin.getZ())));
+        ChromaCommand.say(problem.orElseGet(() -> Component.translatable(
+                "command.chromastudio.place.done", name, origin.getX(), origin.getY(), origin.getZ())));
         return problem.isEmpty();
     }
 
@@ -195,17 +215,23 @@ public final class ExportCommand {
         if (space < 0) return builder.buildFuture();
         SuggestionsBuilder word = builder.createOffset(builder.getStart() + space + 1);
         String start = word.getRemainingLowerCase();
-        Stream.concat(Stream.of(Layout.values()).map(l -> l.name().toLowerCase(Locale.ROOT)), Stream.concat(Stream.of(Format.values()).map(f -> f.extension), Stream.of(PLACE)))
-                .filter(option -> option.startsWith(start)).forEach(word::suggest);
+        Stream.concat(
+                        Stream.of(Layout.values()).map(l -> l.name().toLowerCase(Locale.ROOT)),
+                        Stream.concat(Stream.of(Format.values()).map(f -> f.extension), Stream.of(PLACE)))
+                .filter(option -> option.startsWith(start))
+                .forEach(word::suggest);
         return word.buildFuture();
     }
 
     private static CompletableFuture<Suggestions> suggestFiles(SuggestionsBuilder builder) {
         String start = builder.getRemainingLowerCase();
         try (Stream<Path> files = Files.list(SchematicExporter.directory())) {
-            files.filter(Files::isRegularFile).map(f -> f.getFileName().toString())
-                    .filter(n -> format(n.substring(n.lastIndexOf('.') + 1)) != null && n.toLowerCase(Locale.ROOT).startsWith(start))
-                    .sorted().forEach(builder::suggest);
+            files.filter(Files::isRegularFile)
+                    .map(f -> f.getFileName().toString())
+                    .filter(n -> format(n.substring(n.lastIndexOf('.') + 1)) != null
+                            && n.toLowerCase(Locale.ROOT).startsWith(start))
+                    .sorted()
+                    .forEach(builder::suggest);
         } catch (IOException | RuntimeException ignored) {
             return builder.buildFuture();
         }

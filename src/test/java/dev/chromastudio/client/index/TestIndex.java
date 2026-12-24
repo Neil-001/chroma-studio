@@ -37,8 +37,11 @@ public final class TestIndex {
         Bootstrap.bootStrap();
         try (MultiPackResourceManager data = new MultiPackResourceManager(PackType.SERVER_DATA, List.of(vanilla()))) {
             Map<TagKey<Block>, List<Holder<Block>>> tags = new HashMap<>();
-            new TagLoader<Holder<Block>>(id -> BuiltInRegistries.BLOCK.getHolder(ResourceKey.create(Registries.BLOCK, id)), Registries.tagsDirPath(Registries.BLOCK))
-                    .loadAndBuild(data).forEach((id, blocks) -> tags.put(TagKey.create(Registries.BLOCK, id), List.copyOf(blocks)));
+            new TagLoader<Holder<Block>>(
+                            id -> BuiltInRegistries.BLOCK.getHolder(ResourceKey.create(Registries.BLOCK, id)),
+                            Registries.tagsDirPath(Registries.BLOCK))
+                    .loadAndBuild(data)
+                    .forEach((id, blocks) -> tags.put(TagKey.create(Registries.BLOCK, id), List.copyOf(blocks)));
             BuiltInRegistries.BLOCK.bindTags(tags);
         }
         resources = new MultiPackResourceManager(PackType.CLIENT_RESOURCES, List.of(vanilla()));
@@ -50,12 +53,17 @@ public final class TestIndex {
     }
 
     private static PackResources vanilla() {
-        return new VanillaPackResourcesBuilder().exposeNamespace("minecraft").pushJarResources()
-                .build(new PackLocationInfo("vanilla", Component.literal("vanilla"), PackSource.BUILT_IN, Optional.empty()));
+        return new VanillaPackResourcesBuilder()
+                .exposeNamespace("minecraft")
+                .pushJarResources()
+                .build(new PackLocationInfo(
+                        "vanilla", Component.literal("vanilla"), PackSource.BUILT_IN, Optional.empty()));
     }
 
     public static Block block(String path) {
-        return BuiltInRegistries.BLOCK.getOptional(ResourceLocation.withDefaultNamespace(path)).orElseThrow(() -> new AssertionError("No block " + path));
+        return BuiltInRegistries.BLOCK
+                .getOptional(ResourceLocation.withDefaultNamespace(path))
+                .orElseThrow(() -> new AssertionError("No block " + path));
     }
 
     public static BlockIndex index(Map<String, String> blocksAndTextures) {
@@ -63,9 +71,11 @@ public final class TestIndex {
         Map<BlockState, Entry> byState = new IdentityHashMap<>();
         blocksAndTextures.forEach((path, sprite) -> {
             Block block = block(path);
-            Sampled sampled = new Sampled(Textures.read(resources, ResourceLocation.withDefaultNamespace(sprite), true));
+            Sampled sampled =
+                    new Sampled(Textures.read(resources, ResourceLocation.withDefaultNamespace(sprite), true));
             FaceLayers[] faces = new FaceLayers[6];
-            for (int i = 0; i < 6; i++) faces[i] = new FaceLayers(List.of(new FaceLayers.Layer("minecraft:" + sprite, sampled, -1, null, 1)));
+            for (int i = 0; i < 6; i++)
+                faces[i] = new FaceLayers(List.of(new FaceLayers.Layer("minecraft:" + sprite, sampled, -1, null, 1)));
             Entry e = new Entry(block.defaultBlockState(), "minecraft:" + path, "", false, true, faces);
             blocks.add(List.of(e));
             byState.put(e.state(), e);

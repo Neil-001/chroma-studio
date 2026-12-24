@@ -26,7 +26,23 @@ import net.minecraft.world.level.block.WaterloggedTransparentBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 public enum Kind {
-    FULL, SLAB, STAIRS, WALL, FENCE, FENCE_GATE, PANE, TRAPDOOR, DOOR, SHELF, CARPET, GLASS, LEAVES, PLANT, FLUID, LIGHT, OTHER;
+    FULL,
+    SLAB,
+    STAIRS,
+    WALL,
+    FENCE,
+    FENCE_GATE,
+    PANE,
+    TRAPDOOR,
+    DOOR,
+    SHELF,
+    CARPET,
+    GLASS,
+    LEAVES,
+    PLANT,
+    FLUID,
+    LIGHT,
+    OTHER;
 
     private record Rule(Class<? extends Block> type, Kind kind) {}
 
@@ -63,7 +79,9 @@ public enum Kind {
     }
 
     @SuppressWarnings("deprecation")
-    static int lightEmission(BlockState state) { return state.getLightEmission(); }
+    static int lightEmission(BlockState state) {
+        return state.getLightEmission();
+    }
 
     public static boolean fullCube(BlockState state) {
         try {

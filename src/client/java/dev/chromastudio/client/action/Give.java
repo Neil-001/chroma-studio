@@ -24,16 +24,20 @@ public final class Give {
     }
 
     public static Optional<Component> whyNot() {
-        if (Minecraft.getInstance().player == null) return Optional.of(Component.translatable("give.chromastudio.no_world"));
+        if (Minecraft.getInstance().player == null)
+            return Optional.of(Component.translatable("give.chromastudio.no_world"));
         return canGive() ? Optional.empty() : Optional.of(Component.translatable("give.chromastudio.no_permission"));
     }
 
-    private static boolean operator(LocalPlayer player) { return player.hasPermissions(2); }
+    private static boolean operator(LocalPlayer player) {
+        return player.hasPermissions(2);
+    }
 
     public static Optional<Component> stack(ItemStack stack, int hotbarSlot) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || mc.gameMode == null) return Optional.of(Component.translatable("give.chromastudio.no_world"));
+        if (player == null || mc.gameMode == null)
+            return Optional.of(Component.translatable("give.chromastudio.no_world"));
         if (stack.isEmpty()) return Optional.of(Component.translatable("give.chromastudio.no_item"));
         if (!stack.isItemEnabled(player.connection.enabledFeatures())) {
             return Optional.of(Component.translatable("give.chromastudio.disabled", stack.getHoverName()));
@@ -48,8 +52,10 @@ public final class Give {
         if (!operator(player)) return Optional.of(Component.translatable("give.chromastudio.no_permission"));
         String item = commandItem(stack);
         String count = stack.getCount() == 1 ? "" : " " + stack.getCount();
-        ChromaStudioClient.platform.sendChatCommand(hotbarSlot >= 0 ? "item replace entity @s hotbar." + hotbarSlot + " with " + item + count
-                : "give @s " + item + count);
+        ChromaStudioClient.platform.sendChatCommand(
+                hotbarSlot >= 0
+                        ? "item replace entity @s hotbar." + hotbarSlot + " with " + item + count
+                        : "give @s " + item + count);
         return Optional.empty();
     }
 
@@ -62,7 +68,10 @@ public final class Give {
         var patch = stack.getComponentsPatch().split();
         for (var added : patch.added()) {
             if (added.type().codec() == null) continue;
-            added.encodeValue(ops).result().ifPresent(value -> parts.add(BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(added.type()) + "=" + value));
+            added.encodeValue(ops)
+                    .result()
+                    .ifPresent(value ->
+                            parts.add(BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(added.type()) + "=" + value));
         }
         for (var removed : patch.removed()) parts.add("!" + BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(removed));
         return parts.isEmpty() ? id : id + "[" + String.join(",", parts) + "]";

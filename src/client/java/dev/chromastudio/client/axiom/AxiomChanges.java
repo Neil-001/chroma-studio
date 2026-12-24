@@ -16,9 +16,12 @@ final class AxiomChanges {
         return new QueuedChanges.Origin(level, BlockIndex.get().version(), AxiomTools.visit());
     }
 
-    static QueuedChanges<BlockState> queue(ClientLevel level) { return new QueuedChanges<>(origin(level)); }
+    static QueuedChanges<BlockState> queue(ClientLevel level) {
+        return new QueuedChanges<>(origin(level));
+    }
 
-    static Optional<Component> send(QueuedChanges<BlockState> changes, AxiomMask.Test before, QueuedChanges.Plan<BlockState> again) {
+    static Optional<Component> send(
+            QueuedChanges<BlockState> changes, AxiomMask.Test before, QueuedChanges.Plan<BlockState> again) {
         if (changes.isEmpty()) return Optional.empty();
         Optional<Component> off = AxiomBridge.whyNot();
         if (off.isPresent()) return off;
@@ -26,15 +29,19 @@ final class AxiomChanges {
         if (level == null) return Optional.of(refusal(QueuedChanges.Refusal.WORLD));
         if (!AxiomEditor.known()) return Optional.of(Component.translatable("axiom.chromastudio.editor.unknown.tools"));
         AxiomMask.Test[] fresh = new AxiomMask.Test[1];
-        QueuedChanges.Refusal why = changes.check(() -> origin(level), AxiomTools::editorOn, () -> fresh[0] = AxiomMask.now(level), again);
-        if (why == QueuedChanges.Refusal.CHANGED && fresh[0] != null && AxiomMask.differ(before, fresh[0])
+        QueuedChanges.Refusal why =
+                changes.check(() -> origin(level), AxiomTools::editorOn, () -> fresh[0] = AxiomMask.now(level), again);
+        if (why == QueuedChanges.Refusal.CHANGED
+                && fresh[0] != null
+                && AxiomMask.differ(before, fresh[0])
                 && AxiomMask.aloneChanged(changes, before, fresh[0], again)) {
             return Optional.of(Component.translatable("axiom.chromastudio.refused.masks_differ"));
         }
         if (why != QueuedChanges.Refusal.NONE) return Optional.of(refusal(why));
         BlockRegion region = AxiomTools.regions.createBlock();
         for (QueuedChanges.Change<BlockState> c : changes.changes()) region.addBlock(c.x(), c.y(), c.z(), c.next());
-        if (BlockIndex.get().version() != changes.origin().index()) return Optional.of(refusal(QueuedChanges.Refusal.INDEX));
+        if (BlockIndex.get().version() != changes.origin().index())
+            return Optional.of(refusal(QueuedChanges.Refusal.INDEX));
         AxiomTools.tools.pushBlockRegionChange(region);
         return Optional.empty();
     }

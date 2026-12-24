@@ -32,6 +32,7 @@ import dev.chromastudio.core.palette.BuildSample;
 import dev.chromastudio.core.palette.Palette;
 import dev.chromastudio.core.palette.PaletteEntry;
 import dev.chromastudio.core.text.Plural;
+import dev.chromastudio.core.ui.PaletteSearch;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -55,9 +56,13 @@ import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 
 public final class PalettesTab extends PanelTab {
-    private enum Panel { ENTRIES, ANALYSE, DIORAMA }
-    private static final int WEIGHT_W = 40, MIN_NAME_W = 60;
+    private enum Panel {
+        ENTRIES,
+        ANALYSE,
+        DIORAMA
+    }
 
+    private static final int WEIGHT_W = 40, MIN_NAME_W = 60;
     private static final int LIST_ROW = 19, ENTRY_ROW = 18, TITLE_H = 11, LEFT_MIN = 110;
     private static final long SAVE_AFTER_MS = 400;
 
@@ -94,14 +99,20 @@ public final class PalettesTab extends PanelTab {
         return rows;
     }
 
-    private static Component tr(String key, Object... args) { return Component.translatable(key, args); }
+    private static Component tr(String key, Object... args) {
+        return Component.translatable(key, args);
+    }
 
     private Component name(Palette p) {
         String preset = store.presetId(p);
-        return preset == null ? Component.literal(p.name) : Component.translatableWithFallback("preset.chromastudio." + preset, p.name);
+        return preset == null
+                ? Component.literal(p.name)
+                : Component.translatableWithFallback("preset.chromastudio." + preset, p.name);
     }
 
-    private Palette selected() { return store.selected(); }
+    private Palette selected() {
+        return store.selected();
+    }
 
     private void select(Palette p) {
         flush();
@@ -139,33 +150,93 @@ public final class PalettesTab extends PanelTab {
         copyToEdit = null;
         switch (panel) {
             case ANALYSE -> analyse.layout(widgets, body, this::showEntries);
-            case DIORAMA -> diorama.layout(widgets, body, this::showEntries, this::rebuild, (layout, seed) -> open(new PaletteDialogs.Export(selected(), layout, seed)));
+            case DIORAMA ->
+                diorama.layout(
+                        widgets,
+                        body,
+                        this::showEntries,
+                        this::rebuild,
+                        (layout, seed) -> open(new PaletteDialogs.Export(selected(), layout, seed)));
             default -> layoutEntries(body, p);
         }
     }
 
     private PaletteDialogs.Import importer(@Nullable Path file) {
-        return new PaletteDialogs.Import(file, made -> { say(tr("palettes.chromastudio.imported", made.name), GOOD); showEntries(); });
+        return new PaletteDialogs.Import(file, made -> {
+            say(tr("palettes.chromastudio.imported", made.name), GOOD);
+            showEntries();
+        });
     }
 
     private int layoutList(Bounds b, Palette p) {
         record Action(String key, Runnable run, Component unavailable) {}
-        Component needsOne = tr("palettes.chromastudio.need_palette"), presetFixed = tr("palettes.chromastudio.preset_fixed");
+        Component needsOne = tr("palettes.chromastudio.need_palette"),
+                presetFixed = tr("palettes.chromastudio.preset_fixed");
         Component editable = p == null ? needsOne : p.preset ? presetFixed : null;
         List<Action> top = List.of(
-                new Action("new", () -> open(new PaletteDialogs.Name(tr("palettes.chromastudio.new.title"), tr("palettes.chromastudio.create"), "",
-                        name -> store.taken(name, null), name -> { store.create(name, List.of()); showEntries(); })), null),
-                new Action("rename", () -> open(new PaletteDialogs.Name(tr("palettes.chromastudio.rename.title"), tr("palettes.chromastudio.rename"), p.name,
-                        name -> store.taken(name, p), name -> { flush(); store.rename(p, name); rebuild(); })), editable),
-                new Action("delete", () -> open(new PaletteDialogs.Confirm(tr("palettes.chromastudio.delete.title"), tr("palettes.chromastudio.delete.question"), p.name,
-                        List.of(new PaletteDialogs.Confirm.Row(null, null, tr("palettes.chromastudio.count", p.entries.size()))), tr("palettes.chromastudio.delete"), () -> { dirty = false; store.delete(p); say(tr("palettes.chromastudio.deleted", p.name)); showEntries(); }, null)), editable));
+                new Action(
+                        "new",
+                        () -> open(new PaletteDialogs.Name(
+                                tr("palettes.chromastudio.new.title"),
+                                tr("palettes.chromastudio.create"),
+                                "",
+                                name -> store.taken(name, null),
+                                name -> {
+                                    store.create(name, List.of());
+                                    showEntries();
+                                })),
+                        null),
+                new Action(
+                        "rename",
+                        () -> open(new PaletteDialogs.Name(
+                                tr("palettes.chromastudio.rename.title"),
+                                tr("palettes.chromastudio.rename"),
+                                p.name,
+                                name -> store.taken(name, p),
+                                name -> {
+                                    flush();
+                                    store.rename(p, name);
+                                    rebuild();
+                                })),
+                        editable),
+                new Action(
+                        "delete",
+                        () -> open(new PaletteDialogs.Confirm(
+                                tr("palettes.chromastudio.delete.title"),
+                                tr("palettes.chromastudio.delete.question"),
+                                p.name,
+                                List.of(new PaletteDialogs.Confirm.Row(
+                                        null, null, tr("palettes.chromastudio.count", p.entries.size()))),
+                                tr("palettes.chromastudio.delete"),
+                                () -> {
+                                    dirty = false;
+                                    store.delete(p);
+                                    say(tr("palettes.chromastudio.deleted", p.name));
+                                    showEntries();
+                                },
+                                null)),
+                        editable));
         List<Action> bottom = List.of(
                 new Action("import", () -> open(importer(null)), null),
-                new Action("share", () -> {
-                    Component problem = Clipboard.copy(PaletteDialogs.share(p)).orElse(null);
-                    open(new PaletteDialogs.Share(p, problem != null ? problem : tr("palettes.chromastudio.shared"), problem != null ? BAD : GOOD));
-                }, p == null ? needsOne : p.entries.isEmpty() ? tr("palettes.chromastudio.need_entries") : null),
-                new Action("copy", () -> { flush(); store.copy(p); showEntries(); }, p == null ? needsOne : null));
+                new Action(
+                        "share",
+                        () -> {
+                            Component problem =
+                                    Clipboard.copy(PaletteDialogs.share(p)).orElse(null);
+                            open(new PaletteDialogs.Share(
+                                    p,
+                                    problem != null ? problem : tr("palettes.chromastudio.shared"),
+                                    problem != null ? BAD : GOOD));
+                        },
+                        p == null ? needsOne : p.entries.isEmpty() ? tr("palettes.chromastudio.need_entries") : null),
+                new Action(
+                        "copy",
+                        () -> {
+                            flush();
+                            store.copy(p);
+                            showEntries();
+                        },
+                        p == null ? needsOne : null));
 
         int leftW = LEFT_MIN;
         for (List<Action> row : List.of(top, bottom)) {
@@ -209,7 +280,9 @@ public final class PalettesTab extends PanelTab {
         listed = all;
     }
 
-    private boolean kept(Palette p) { return PaletteSearch.matches(search, name(p).getString(), p.tags); }
+    private boolean kept(Palette p) {
+        return PaletteSearch.matches(search, name(p).getString(), p.tags);
+    }
 
     private static Component whole(String text, Component reason) {
         if (text == null || text.isBlank()) return reason;
@@ -219,23 +292,74 @@ public final class PalettesTab extends PanelTab {
     private record Tool(String key, ItemStack icon, Runnable run, Component unavailable, boolean lit) {}
 
     private int layoutToolbar(int x0, int y, int width, Palette p) {
-        Component needsBlocks = p == null ? tr("palettes.chromastudio.need_palette") : p.entries.isEmpty() ? tr("palettes.chromastudio.need_entries") : null;
+        Component needsBlocks = p == null
+                ? tr("palettes.chromastudio.need_palette")
+                : p.entries.isEmpty() ? tr("palettes.chromastudio.need_entries") : null;
         Component needsIndex = PaletteDialogs.indexReady() ? null : tr("palettes.chromastudio.index_building");
         Component noAxiom = AxiomBridge.whyNot().orElse(null);
         List<Tool> tools = Stream.of(
-                new Tool("generate", new ItemStack(Items.AMETHYST_SHARD), () -> open(new PaletteDialogs.Generate(MatchState.colour(), ignored -> showEntries())), needsIndex, false),
-                new Tool("capture", new ItemStack(Items.SPYGLASS), this::capture, Capture.unavailable().orElse(null), Capture.armed()),
-                new Tool("image", new ItemStack(Items.PAINTING), () -> open(new PaletteDialogs.Image(made -> showEntries())), needsIndex, false),
-                new Tool("analyse", new ItemStack(Items.WRITABLE_BOOK), () -> togglePanel(Panel.ANALYSE), needsBlocks != null ? needsBlocks : needsIndex, panel == Panel.ANALYSE),
-                new Tool("diorama", new ItemStack(Items.BRICKS), () -> togglePanel(Panel.DIORAMA), needsBlocks != null ? needsBlocks : needsIndex, panel == Panel.DIORAMA),
-                new Tool("export", new ItemStack(Items.PAPER), () -> open(new PaletteDialogs.Export(p, Layout.valueOf(ModSettings.defaultLayout.name()), 0)), needsBlocks, false),
-                new Tool("worldedit", new ItemStack(Items.WOODEN_AXE), () -> open(new PaletteDialogs.WorldEdit(p)), needsBlocks, false),
-                new Tool("axiom", new ItemStack(Items.BRUSH), () -> open(new PaletteDialogs.Axiom(p)),
-                        noAxiom != null ? noAxiom : needsBlocks != null ? needsBlocks : needsIndex, false),
-                new Tool("hotbar", new ItemStack(Items.CHEST), () -> open(new PaletteDialogs.Hotbar(p.entries)),
-                        needsBlocks != null ? needsBlocks : HotbarFill.unavailable().orElse(null), false))
-                .filter(t -> !t.key.equals("axiom") || AxiomBridge.isPresent()).toList();
-        int[] widths = tools.stream().mapToInt(t -> ToolButton.labelledWidth(tr("palettes.chromastudio.tool." + t.key))).toArray();
+                        new Tool(
+                                "generate",
+                                new ItemStack(Items.AMETHYST_SHARD),
+                                () -> open(new PaletteDialogs.Generate(MatchState.colour(), ignored -> showEntries())),
+                                needsIndex,
+                                false),
+                        new Tool(
+                                "capture",
+                                new ItemStack(Items.SPYGLASS),
+                                this::capture,
+                                Capture.unavailable().orElse(null),
+                                Capture.armed()),
+                        new Tool(
+                                "image",
+                                new ItemStack(Items.PAINTING),
+                                () -> open(new PaletteDialogs.Image(made -> showEntries())),
+                                needsIndex,
+                                false),
+                        new Tool(
+                                "analyse",
+                                new ItemStack(Items.WRITABLE_BOOK),
+                                () -> togglePanel(Panel.ANALYSE),
+                                needsBlocks != null ? needsBlocks : needsIndex,
+                                panel == Panel.ANALYSE),
+                        new Tool(
+                                "diorama",
+                                new ItemStack(Items.BRICKS),
+                                () -> togglePanel(Panel.DIORAMA),
+                                needsBlocks != null ? needsBlocks : needsIndex,
+                                panel == Panel.DIORAMA),
+                        new Tool(
+                                "export",
+                                new ItemStack(Items.PAPER),
+                                () -> open(new PaletteDialogs.Export(
+                                        p, Layout.valueOf(ModSettings.defaultLayout.name()), 0)),
+                                needsBlocks,
+                                false),
+                        new Tool(
+                                "worldedit",
+                                new ItemStack(Items.WOODEN_AXE),
+                                () -> open(new PaletteDialogs.WorldEdit(p)),
+                                needsBlocks,
+                                false),
+                        new Tool(
+                                "axiom",
+                                new ItemStack(Items.BRUSH),
+                                () -> open(new PaletteDialogs.Axiom(p)),
+                                noAxiom != null ? noAxiom : needsBlocks != null ? needsBlocks : needsIndex,
+                                false),
+                        new Tool(
+                                "hotbar",
+                                new ItemStack(Items.CHEST),
+                                () -> open(new PaletteDialogs.Hotbar(p.entries)),
+                                needsBlocks != null
+                                        ? needsBlocks
+                                        : HotbarFill.unavailable().orElse(null),
+                                false))
+                .filter(t -> !t.key.equals("axiom") || AxiomBridge.isPresent())
+                .toList();
+        int[] widths = tools.stream()
+                .mapToInt(t -> ToolButton.labelledWidth(tr("palettes.chromastudio.tool." + t.key)))
+                .toArray();
         int n = tools.size(), cols = (n + 1) / 2, oneRow = (n - 1) * GAP, grid = (cols - 1) * GAP;
         int[] columns = new int[cols];
         for (int i = 0; i < n; i++) {
@@ -255,12 +379,23 @@ public final class PalettesTab extends PanelTab {
             }
             int w = !labels ? ToolButton.ICON : inGrid ? columns[i % cols] : widths[i];
             ToolButton button = widgets.add(new ToolButton(x, y, w, t.icon, label, labels, t.lit, t.run));
-            if (t.unavailable != null) Widgets.disable(button, labels ? t.unavailable : Component.empty().append(label).append("\n").append(t.unavailable));
+            if (t.unavailable != null)
+                Widgets.disable(
+                        button,
+                        labels
+                                ? t.unavailable
+                                : Component.empty().append(label).append("\n").append(t.unavailable));
             else if (t.key.equals("capture")) {
-                Component tip = tr(t.lit ? "palettes.chromastudio.tool.capture.cancel" : "palettes.chromastudio.tool.capture.tip");
-                button.setTooltip(Tooltip.create(labels ? tip : Component.empty().append(label).append("\n").append(tip.copy().withColor(Theme.TIP_DIM))));
-            }
-            else if (!labels) button.setTooltip(Tooltip.create(label));
+                Component tip = tr(
+                        t.lit ? "palettes.chromastudio.tool.capture.cancel" : "palettes.chromastudio.tool.capture.tip");
+                button.setTooltip(Tooltip.create(
+                        labels
+                                ? tip
+                                : Component.empty()
+                                        .append(label)
+                                        .append("\n")
+                                        .append(tip.copy().withColor(Theme.TIP_DIM))));
+            } else if (!labels) button.setTooltip(Tooltip.create(label));
             x += w + GAP;
         }
         return inGrid ? 2 : 1;
@@ -301,22 +436,40 @@ public final class PalettesTab extends PanelTab {
         notesY = body.bottom() - Widgets.H;
         tagsY = notesY - ROW;
         entriesWell = new Bounds(body.x(), body.y(), body.w(), tagsY - GAP - body.y());
-        missing = p == null || !BlockIndex.get().ready() ? 0 : PaletteBlocks.missing(p).size();
+        missing = p == null || !BlockIndex.get().ready()
+                ? 0
+                : PaletteBlocks.missing(p).size();
         int bannerH = missing > 0 && !p.preset ? ROW : 0;
-        entriesArea = new Bounds(body.x(), body.y() + bannerH, body.w(), (entriesWell.h() - bannerH) / ENTRY_ROW * ENTRY_ROW);
+        entriesArea =
+                new Bounds(body.x(), body.y() + bannerH, body.w(), (entriesWell.h() - bannerH) / ENTRY_ROW * ENTRY_ROW);
         if (bannerH > 0) {
             Component replace = tr("palettes.chromastudio.missing.replace");
             int w = Widgets.tw(replace) + 8;
-            widgets.add(new SmallButton(body.right() - w - 2, body.y() + 1, w, ROW - 3, replace, () -> open(new PaletteDialogs.Missing(p, this::rebuild))));
+            widgets.add(new SmallButton(
+                    body.right() - w - 2,
+                    body.y() + 1,
+                    w,
+                    ROW - 3,
+                    replace,
+                    () -> open(new PaletteDialogs.Missing(p, this::rebuild))));
         }
-        Component fixed = p == null ? tr("palettes.chromastudio.need_palette") : p.preset ? tr("palettes.chromastudio.preset_fixed") : null;
+        Component fixed = p == null
+                ? tr("palettes.chromastudio.need_palette")
+                : p.preset ? tr("palettes.chromastudio.preset_fixed") : null;
 
         labelX = body.x();
-        int fieldX = labelX + Math.max(Widgets.tw(tr("palettes.chromastudio.tags.label")), Widgets.tw(tr("palettes.chromastudio.notes.label"))) + 5;
+        int fieldX = labelX
+                + Math.max(
+                        Widgets.tw(tr("palettes.chromastudio.tags.label")),
+                        Widgets.tw(tr("palettes.chromastudio.notes.label")))
+                + 5;
         int fieldW = body.right() - fieldX;
         EditBox tags = widgets.search(fieldX, tagsY, fieldW, hint("palettes.chromastudio.tags.hint", fieldW), s -> {
             if (loading || p == null || p.preset) return;
-            p.tags = new ArrayList<>(Arrays.stream(s.split(",")).map(String::strip).filter(t -> !t.isEmpty()).toList());
+            p.tags = new ArrayList<>(Arrays.stream(s.split(","))
+                    .map(String::strip)
+                    .filter(t -> !t.isEmpty())
+                    .toList());
             tagsField.setTooltip(Tooltip.create(whole(s, tr("palettes.chromastudio.tags.tip"))));
             touch();
         });
@@ -349,32 +502,75 @@ public final class PalettesTab extends PanelTab {
 
         int n = p.entries.size();
         int left = entriesArea.x(), right = entriesArea.right() - 6;
-        int removeX = right - 12, shareX = removeX - 3 - font().width("100%"), spinX = shareX - 3 - WEIGHT_W, cellX = left + 13;
+        int removeX = right - 12,
+                shareX = removeX - 3 - font().width("100%"),
+                spinX = shareX - 3 - WEIGHT_W,
+                cellX = left + 13;
         if (n > 0) weightX = spinX + WEIGHT_W - 9;
         shareRight = removeX - 3;
         if (p.preset) {
             Component label = tr("palettes.chromastudio.copy_to_edit");
             int w = Widgets.tw(label) + 6;
-            int bx = (n > 0 ? weightX - Widgets.tw(tr("palettes.chromastudio.entry.weight")) - 4 : titleArea.right() - 3) - w;
+            int bx =
+                    (n > 0 ? weightX - Widgets.tw(tr("palettes.chromastudio.entry.weight")) - 4 : titleArea.right() - 3)
+                            - w;
             if (bx - 4 - titleArea.x() - 3 >= Math.min(Widgets.tw(name(p)), MIN_NAME_W)) {
-                copyToEdit = widgets.add(new SmallButton(bx, titleArea.y() - 1, w, TITLE_H + 2, label, () -> { flush(); store.copy(p); showEntries(); }));
+                copyToEdit = widgets.add(new SmallButton(bx, titleArea.y() - 1, w, TITLE_H + 2, label, () -> {
+                    flush();
+                    store.copy(p);
+                    showEntries();
+                }));
             }
         }
         for (int i = 0; i < n; i++) {
             int index = i, y = entriesArea.y() + i * ENTRY_ROW;
             PaletteEntry e = p.entries.get(i);
-            rows.add(new EntryCell(cellX, y, spinX - 3 - cellX, ENTRY_ROW - 1, p, e, index, i % 2 == 1 ? left : 0, right, shareRight, () -> shownShares));
-            IconButton up = rows.add(new IconButton(left + 1, y + 1, 10, 8, IconButton.Glyph.UP, tr("palettes.chromastudio.entry.up"), () -> move(index, -1)));
-            IconButton down = rows.add(new IconButton(left + 1, y + 9, 10, 8, IconButton.Glyph.DOWN, tr("palettes.chromastudio.entry.down"), () -> move(index, 1)));
+            rows.add(new EntryCell(
+                    cellX,
+                    y,
+                    spinX - 3 - cellX,
+                    ENTRY_ROW - 1,
+                    p,
+                    e,
+                    index,
+                    i % 2 == 1 ? left : 0,
+                    right,
+                    shareRight,
+                    () -> shownShares));
+            IconButton up = rows.add(new IconButton(
+                    left + 1,
+                    y + 1,
+                    10,
+                    8,
+                    IconButton.Glyph.UP,
+                    tr("palettes.chromastudio.entry.up"),
+                    () -> move(index, -1)));
+            IconButton down = rows.add(new IconButton(
+                    left + 1,
+                    y + 9,
+                    10,
+                    8,
+                    IconButton.Glyph.DOWN,
+                    tr("palettes.chromastudio.entry.down"),
+                    () -> move(index, 1)));
             if (p.preset) rows.add(new EntryCell.Weight(spinX, y, WEIGHT_W, ENTRY_ROW - 1, e.weight(), fixed));
-            EditBox weight = p.preset ? null : rows.spin(spinX, y + 1, WEIGHT_W, e.weight(), 1, 1, BuildSample.MAX_WEIGHT, true, v -> {
-                p.entries.set(index, p.entries.get(index).withWeight((int) v));
-                touch();
-            });
-            IconButton remove = rows.add(new IconButton(removeX, y + 1, 12, Widgets.H, IconButton.Glyph.REMOVE, tr("palettes.chromastudio.entry.remove"), () -> {
-                p.entries.remove(index);
-                changed();
-            }));
+            EditBox weight = p.preset
+                    ? null
+                    : rows.spin(spinX, y + 1, WEIGHT_W, e.weight(), 1, 1, BuildSample.MAX_WEIGHT, true, v -> {
+                        p.entries.set(index, p.entries.get(index).withWeight((int) v));
+                        touch();
+                    });
+            IconButton remove = rows.add(new IconButton(
+                    removeX,
+                    y + 1,
+                    12,
+                    Widgets.H,
+                    IconButton.Glyph.REMOVE,
+                    tr("palettes.chromastudio.entry.remove"),
+                    () -> {
+                        p.entries.remove(index);
+                        changed();
+                    }));
             if (p.preset) {
                 for (AbstractWidget w : List.of(up, down, remove)) Widgets.disable(w, fixed);
                 continue;
@@ -386,7 +582,9 @@ public final class PalettesTab extends PanelTab {
         rows.viewport(entriesArea, n * ENTRY_ROW);
     }
 
-    private static Component hint(String key, int fieldW) { return Component.literal(fit(tr(key).getString(), fieldW - 8)); }
+    private static Component hint(String key, int fieldW) {
+        return Component.literal(fit(tr(key).getString(), fieldW - 8));
+    }
 
     private void move(int index, int by) {
         Palette p = selected();
@@ -413,7 +611,8 @@ public final class PalettesTab extends PanelTab {
         dirty = false;
         Palette p = edited;
         edited = null;
-        if (p != null && !p.preset && store.own().contains(p) && !store.save(p)) say(tr("palettes.chromastudio.save_failed"), BAD);
+        if (p != null && !p.preset && store.own().contains(p) && !store.save(p))
+            say(tr("palettes.chromastudio.save_failed"), BAD);
     }
 
     private static final class EntryCell extends AbstractWidget {
@@ -424,7 +623,18 @@ public final class PalettesTab extends PanelTab {
         private final Color colour;
         private final boolean known;
 
-        EntryCell(int x, int y, int w, int h, Palette palette, PaletteEntry entry, int index, int stripeFrom, int stripeTo, int shareRight, Supplier<int[]> shares) {
+        EntryCell(
+                int x,
+                int y,
+                int w,
+                int h,
+                Palette palette,
+                PaletteEntry entry,
+                int index,
+                int stripeFrom,
+                int stripeTo,
+                int shareRight,
+                Supplier<int[]> shares) {
             super(x, y, w, h, PaletteBlocks.name(entry));
             this.index = index;
             this.stripeFrom = stripeFrom;
@@ -436,7 +646,10 @@ public final class PalettesTab extends PanelTab {
             colour = PaletteBlocks.shownColour(palette, entry);
             known = PaletteBlocks.state(entry) != null;
             active = false;
-            setTooltip(Tooltip.create(known ? Component.literal(entry.idWithProperties()) : Component.translatable("palettes.chromastudio.entry.unknown", entry.idWithProperties())));
+            setTooltip(Tooltip.create(
+                    known
+                            ? Component.literal(entry.idWithProperties())
+                            : Component.translatable("palettes.chromastudio.entry.unknown", entry.idWithProperties())));
         }
 
         @Override
@@ -453,7 +666,8 @@ public final class PalettesTab extends PanelTab {
             String name = fit(getMessage().getString(), room);
             g.drawString(font(), name, textX, y + 5, known ? TEXT : BAD, false);
             int used = font().width(name) + 4;
-            if (!entry.properties().isEmpty() && room - used > 20) g.drawString(font(), fit(entry.properties(), room - used), textX + used, y + 5, DIM, false);
+            if (!entry.properties().isEmpty() && room - used > 20)
+                g.drawString(font(), fit(entry.properties(), room - used), textX + used, y + 5, DIM, false);
             if (colour != null) {
                 int sx = x + width - swatch - 1, sy = y + 3;
                 g.fill(sx - 1, sy - 1, sx + swatch + 1, sy + swatch + 1, DIM);
@@ -462,7 +676,7 @@ public final class PalettesTab extends PanelTab {
         }
 
         @Override
-        protected void updateWidgetNarration(NarrationElementOutput builder) { }
+        protected void updateWidgetNarration(NarrationElementOutput builder) {}
 
         private static final class Weight extends AbstractWidget {
             Weight(int x, int y, int w, int h, int weight, Component why) {
@@ -477,12 +691,15 @@ public final class PalettesTab extends PanelTab {
             }
 
             @Override
-            protected void updateWidgetNarration(NarrationElementOutput builder) { defaultButtonNarrationText(builder); }
+            protected void updateWidgetNarration(NarrationElementOutput builder) {
+                defaultButtonNarrationText(builder);
+            }
         }
     }
 
     static int[] shares(List<PaletteEntry> entries) {
-        long total = Math.max(1, entries.stream().mapToLong(PaletteEntry::weight).sum());
+        long total =
+                Math.max(1, entries.stream().mapToLong(PaletteEntry::weight).sum());
         int left = 100;
         int[] shares = new int[entries.size()];
         Integer[] order = new Integer[shares.length];
@@ -491,7 +708,11 @@ public final class PalettesTab extends PanelTab {
             left -= shares[i];
             order[i] = i;
         }
-        Arrays.sort(order, (a, b) -> Long.compare(100L * entries.get(b).weight() % total, 100L * entries.get(a).weight() % total));
+        Arrays.sort(
+                order,
+                (a, b) -> Long.compare(
+                        100L * entries.get(b).weight() % total,
+                        100L * entries.get(a).weight() % total));
         for (int i = 0; i < left && i < order.length; i++) shares[order[i]]++;
         return shares;
     }
@@ -505,7 +726,9 @@ public final class PalettesTab extends PanelTab {
         }
 
         @Override
-        public void onPress() { action.run(); }
+        public void onPress() {
+            action.run();
+        }
 
         @Override
         protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float delta) {
@@ -514,7 +737,9 @@ public final class PalettesTab extends PanelTab {
         }
 
         @Override
-        protected void updateWidgetNarration(NarrationElementOutput builder) { defaultButtonNarrationText(builder); }
+        protected void updateWidgetNarration(NarrationElementOutput builder) {
+            defaultButtonNarrationText(builder);
+        }
     }
 
     @Override
@@ -539,16 +764,43 @@ public final class PalettesTab extends PanelTab {
             String count = String.valueOf(row.entries.size());
             int countW = font().width(count);
             gg.drawString(font(), count, x + w - 3 - countW, y + 3, DIM, false);
-            gg.drawString(font(), fit(name(row).getString(), w - 10 - countW), x + 4, y + 3, row.preset ? Theme.SOFT : TEXT, false);
+            gg.drawString(
+                    font(),
+                    fit(name(row).getString(), w - 10 - countW),
+                    x + 4,
+                    y + 3,
+                    row.preset ? Theme.SOFT : TEXT,
+                    false);
             strip(gg, row, x + 4, y + 12, w - 7);
         });
-        if (listed.isEmpty()) g.drawWordWrap(font(), tr("palettes.chromastudio.search.none"), list.area.x() + 4, list.area.y() + 4, list.area.w() - 8, DIM);
+        if (listed.isEmpty())
+            g.drawWordWrap(
+                    font(),
+                    tr("palettes.chromastudio.search.none"),
+                    list.area.x() + 4,
+                    list.area.y() + 4,
+                    list.area.w() - 8,
+                    DIM);
 
         Component note = note();
         g.fill(titleArea.x(), titleArea.y() - 1, titleArea.right(), titleArea.bottom(), Theme.PANEL);
-        if (note != null) g.drawString(font(), fit(note.getString(), titleArea.w() - 6), titleArea.x() + 3, titleArea.y() + 1, noteColour(), false);
+        if (note != null)
+            g.drawString(
+                    font(),
+                    fit(note.getString(), titleArea.w() - 6),
+                    titleArea.x() + 3,
+                    titleArea.y() + 1,
+                    noteColour(),
+                    false);
         else if (p != null) title(g, p);
-        else if (panel == Panel.ENTRIES) g.drawString(font(), tr("palettes.chromastudio.none_selected_short"), titleArea.x() + 3, titleArea.y() + 1, DIM, false);
+        else if (panel == Panel.ENTRIES)
+            g.drawString(
+                    font(),
+                    tr("palettes.chromastudio.none_selected_short"),
+                    titleArea.x() + 3,
+                    titleArea.y() + 1,
+                    DIM,
+                    false);
         if (copyToEdit != null) copyToEdit.visible = note == null;
 
         switch (panel) {
@@ -557,12 +809,27 @@ public final class PalettesTab extends PanelTab {
             default -> {
                 g.fill(entriesWell.x(), entriesWell.y(), entriesWell.right(), entriesWell.bottom(), WELL);
                 track(g, entriesArea);
-                if (entriesArea.y() > entriesWell.y()) g.drawString(font(), fit(tr(Plural.key("palettes.chromastudio.missing", missing), missing).getString(), entriesArea.w() - 12 - Widgets.tw(tr("palettes.chromastudio.missing.replace"))), entriesArea.x() + 4, entriesWell.y() + 5, Theme.FAIR, false);
+                if (entriesArea.y() > entriesWell.y())
+                    g.drawString(
+                            font(),
+                            fit(
+                                    tr(Plural.key("palettes.chromastudio.missing", missing), missing)
+                                            .getString(),
+                                    entriesArea.w() - 12 - Widgets.tw(tr("palettes.chromastudio.missing.replace"))),
+                            entriesArea.x() + 4,
+                            entriesWell.y() + 5,
+                            Theme.FAIR,
+                            false);
                 g.drawString(font(), tr("palettes.chromastudio.tags.label"), labelX, tagsY + 4, DIM, false);
                 g.drawString(font(), tr("palettes.chromastudio.notes.label"), labelX, notesY + 4, DIM, false);
-                Component hint = p == null ? tr("palettes.chromastudio.none_selected") : p.entries.isEmpty() ? tr("palettes.chromastudio.empty") : null;
+                Component hint = p == null
+                        ? tr("palettes.chromastudio.none_selected")
+                        : p.entries.isEmpty() ? tr("palettes.chromastudio.empty") : null;
                 if (hint != null) {
-                    Component tools = tr(p == null ? "palettes.chromastudio.tools_need_palette" : "palettes.chromastudio.tools_need_blocks");
+                    Component tools = tr(
+                            p == null
+                                    ? "palettes.chromastudio.tools_need_palette"
+                                    : "palettes.chromastudio.tools_need_blocks");
                     int w = entriesArea.w() - 16, y = entriesArea.y() + 8;
                     g.drawWordWrap(font(), hint, entriesArea.x() + 8, y, w, TEXT);
                     y += font().wordWrapHeight(hint, w) + 6;
@@ -574,11 +841,16 @@ public final class PalettesTab extends PanelTab {
 
     private void strip(GuiGraphics g, Palette p, int x, int y, int w) {
         List<PaletteEntry> entries = p.entries;
-        Color[] colours = strips.computeIfAbsent(p, palette -> entries.stream().map(e -> PaletteBlocks.shownColour(p, e)).toArray(Color[]::new));
+        Color[] colours = strips.computeIfAbsent(
+                p,
+                palette -> entries.stream()
+                        .map(e -> PaletteBlocks.shownColour(p, e))
+                        .toArray(Color[]::new));
         if (colours.length != entries.size()) return;
         long total = entries.stream().mapToLong(PaletteEntry::weight).sum(), before = 0;
         for (int i = 0; i < colours.length; i++) {
-            int from = x + (int) (w * before / total), to = x + (int) (w * (before += entries.get(i).weight()) / total);
+            int from = x + (int) (w * before / total),
+                    to = x + (int) (w * (before += entries.get(i).weight()) / total);
             if (colours[i] != null) g.fill(from, y, to, y + 3, 0xFF000000 | colours[i].rgb());
         }
     }
@@ -586,7 +858,8 @@ public final class PalettesTab extends PanelTab {
     private void title(GuiGraphics g, Palette p) {
         int y = titleArea.y() + 1, x = titleArea.x() + 3, right = titleArea.right() - 3;
         if (panel == Panel.ENTRIES && weightX >= 0) {
-            String weight = tr("palettes.chromastudio.entry.weight").getString(), share = tr("palettes.chromastudio.entry.share").getString();
+            String weight = tr("palettes.chromastudio.entry.weight").getString(),
+                    share = tr("palettes.chromastudio.entry.share").getString();
             int wx = weightX - font().width(weight), sx = shareRight - font().width(share);
             g.drawString(font(), weight, wx, y, DIM, false);
             if (wx + font().width(weight) + 4 <= sx) g.drawString(font(), share, sx, y, DIM, false);
@@ -603,7 +876,9 @@ public final class PalettesTab extends PanelTab {
             right -= countW + 10;
         }
         int room = right - x;
-        int badgeW = badge.isEmpty() || Math.min(nameW, MIN_NAME_W) + 4 + font().width(badge) + 6 > room ? 0 : font().width(badge) + 6;
+        int badgeW = badge.isEmpty() || Math.min(nameW, MIN_NAME_W) + 4 + font().width(badge) + 6 > room
+                ? 0
+                : font().width(badge) + 6;
         String name = fit(full, room - (badgeW > 0 ? badgeW + 4 : 0));
         g.drawString(font(), name, x, y, TEXT, false);
         if (badgeW == 0) return;
@@ -624,7 +899,13 @@ public final class PalettesTab extends PanelTab {
         shownShares = p == null ? new int[0] : shares(p.entries);
         rows.render(g, inside ? mouseX : -1, inside ? mouseY : -1, delta);
         if (p != null && p.entries.size() * ENTRY_ROW - rows.scrolled() > entriesArea.h())
-            g.fillGradient(entriesArea.x(), entriesArea.bottom() - 6, entriesArea.right() - 6, entriesArea.bottom(), WELL & 0xFFFFFF, WELL);
+            g.fillGradient(
+                    entriesArea.x(),
+                    entriesArea.bottom() - 6,
+                    entriesArea.right() - 6,
+                    entriesArea.bottom(),
+                    WELL & 0xFFFFFF,
+                    WELL);
     }
 
     @Override
@@ -632,18 +913,21 @@ public final class PalettesTab extends PanelTab {
         Palette p = selected();
         int text = ARGB.multiplyAlpha(TEXT, opacity), dim = ARGB.multiplyAlpha(DIM, opacity);
         if (p == null) {
-            Widgets.centred(g, tr("palettes.chromastudio.none_selected_short"), b.x() + b.w() / 2, b.y() + b.h() / 2 - 4, dim);
+            Widgets.centred(
+                    g, tr("palettes.chromastudio.none_selected_short"), b.x() + b.w() / 2, b.y() + b.h() / 2 - 4, dim);
             return;
         }
         g.drawString(font(), fit(name(p).getString(), b.w() - 2 * PAD), b.x() + PAD, b.y() + PAD, text, false);
         int top = b.y() + PAD + TITLE_H, perColumn = Math.max(1, (b.bottom() - PAD - top) / ENTRY_ROW);
-        int columns = Math.max(1, Math.min(b.w() / 150, (p.entries.size() + perColumn - 1) / perColumn)), columnW = (b.w() - 2 * PAD) / columns;
+        int columns = Math.max(1, Math.min(b.w() / 150, (p.entries.size() + perColumn - 1) / perColumn)),
+                columnW = (b.w() - 2 * PAD) / columns;
         for (int i = 0; i < Math.min(p.entries.size(), perColumn * columns); i++) {
             PaletteEntry e = p.entries.get(i);
             int x = b.x() + PAD + i / perColumn * columnW, y = top + i % perColumn * ENTRY_ROW;
             Widgets.blockIcon(g, PaletteBlocks.icon(e), x, y);
             Color colour = PaletteBlocks.colour(e);
-            if (colour != null) g.fill(x + 19, y + 3, x + 29, y + 13, ARGB.multiplyAlpha(0xFF000000 | colour.rgb(), opacity));
+            if (colour != null)
+                g.fill(x + 19, y + 3, x + 29, y + 13, ARGB.multiplyAlpha(0xFF000000 | colour.rgb(), opacity));
             g.drawString(font(), fit(PaletteBlocks.name(e).getString(), columnW - 36), x + 33, y + 4, text, false);
         }
     }
@@ -696,13 +980,19 @@ public final class PalettesTab extends PanelTab {
     }
 
     @Override
-    protected boolean pressed(KeyEvent e) { return panel == Panel.ENTRIES && rows.keyPressed(e); }
+    protected boolean pressed(KeyEvent e) {
+        return panel == Panel.ENTRIES && rows.keyPressed(e);
+    }
 
     @Override
-    protected boolean typed(CharacterEvent e) { return panel == Panel.ENTRIES && rows.charTyped(e); }
+    protected boolean typed(CharacterEvent e) {
+        return panel == Panel.ENTRIES && rows.charTyped(e);
+    }
 
     @Override
-    protected boolean typingElsewhere() { return panel == Panel.ENTRIES && rows.typing(); }
+    protected boolean typingElsewhere() {
+        return panel == Panel.ENTRIES && rows.typing();
+    }
 
     @Override
     public void tick() {
