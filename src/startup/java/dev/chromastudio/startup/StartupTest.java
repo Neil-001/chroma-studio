@@ -3,6 +3,7 @@ package dev.chromastudio.startup;
 import dev.chromastudio.api.ChromaStudioApi;
 import dev.chromastudio.client.ui.ChromaScreen;
 import dev.chromastudio.client.ui.SettingsScreen;
+import dev.chromastudio.client.ui.tabs.WorldEditPresetsScreen;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -55,6 +56,14 @@ public final class StartupTest {
                 "the settings",
                 () -> waited > SETTLE && mc.gui.screen() instanceof SettingsScreen,
                 () -> capture("settings")));
+        steps.add(new Step(
+                "the settings",
+                () -> waited > SETTLE,
+                () -> mc.gui.setScreen(new WorldEditPresetsScreen(mc.gui.screen()))));
+        steps.add(new Step(
+                "the WorldEdit presets",
+                () -> waited > SETTLE && mc.gui.screen() instanceof WorldEditPresetsScreen,
+                () -> capture("worldedit_presets")));
         steps.add(new Step(
                 "the pictures", () -> waited > SETTLE && pictures.stream().allMatch(Files::exists), this::pass));
     }

@@ -26,6 +26,17 @@ class ReorderTest {
     }
 
     @Test
+    void theGapInAGridIsInTheRowUnderThePointer() {
+        assertEquals(0, Reorder.gap(0, 0, 60, 18, 5, 7));
+        assertEquals(2, Reorder.gap(110, 17, 60, 18, 5, 7));
+        assertEquals(5, Reorder.gap(299, 10, 60, 18, 5, 7), "the end of the first row");
+        assertEquals(5, Reorder.gap(5, 18, 60, 18, 5, 7), "the start of the second");
+        assertEquals(6, Reorder.gap(65, 90, 60, 18, 5, 7), "below the last row is still the last row");
+        assertEquals(7, Reorder.gap(299, 20, 60, 18, 5, 7), "past the last item");
+        assertEquals(5, Reorder.gap(299, 30, 60, 18, 5, 5), "a full row has no row after it");
+    }
+
+    @Test
     void anItemMovesPastOneOrSeveralEitherWay() {
         assertEquals(List.of("b", "a", "c", "d", "e"), moved(0, 2));
         assertEquals(List.of("b", "c", "d", "a", "e"), moved(0, 4));
