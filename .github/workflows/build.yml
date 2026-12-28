@@ -80,7 +80,7 @@ jobs:
 
       - name: Start the game with the newer loader API
         run: |
-          if [ "${{ matrix.loader }}" = neoforge ]; then ./gradlew :neoforge:jar; fi
+          ./gradlew :${{ matrix.loader }}:jar
           latest=$(sed -n 's/^latest_neoforge_version=//p' gradle.properties)
           xvfb-run -a ./gradlew :${{ matrix.loader }}:startupTest -Pneoforge_version="$latest" -x :neoforge:jar
 
