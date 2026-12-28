@@ -9,7 +9,8 @@
 
 - Give each `ModSettings` field a default and a group, with bounds for numeric settings. Field names double as file keys. Save after changes.
 - Hold the `GradientStore` lock during its private `load` and `save` because `ChromaStudioApi` reads the store from other threads.
-- Preserve unreadable store files, including files from newer versions. `GradientStore` moves them aside and `PaletteStore` reserves their names.
+- Preserve unreadable store files, including files from newer versions. `SavedFile` moves them aside and `PaletteStore` reserves their names.
+- `WorldEditPresetStore` has its own file so that resetting the settings can't delete the player's commands.
 
 ## Export
 
