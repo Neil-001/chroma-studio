@@ -7,7 +7,8 @@ Chroma Studio is a client-only Fabric and NeoForge mod for Minecraft Java 1.21.1
 Use JDK 21.0.8 or newer and run `./gradlew build` after every change. The code compiles for Java 21, which is also what CI and the release workflow build with. Javac warnings fail the build, and IDE warnings stay at zero. Java 21 has no unnamed `_` variables, so name an unused catch parameter `ignored` and give an unused lambda parameter a plain name.
 
 - Add `-Dchroma.timing=true` to `./gradlew test` for timing tests. Run `GameIndexTest` when changing what the index lists or how it reads models. Inspect real models with `/chroma debug <block id>`.
-- To try JEI or REI in a dev client, pass `-Pviewer=jei` or `-Pviewer=rei` and the newer loader API version from `.github/workflows/build.yml`. For a virtual display, unset `WAYLAND_DISPLAY`, since the game opens on a Wayland desktop whenever there is one.
+- `./gradlew :fabric:startupTest` and `./gradlew :neoforge:startupTest` start the game with the built jar, check that the block index finds a block, open every tab in a new world and save screenshots in `<loader>/build/startup/screenshots/`. CI uses the `latest_*` versions in `gradle.properties`. It builds NeoForge's jar first and skips `jar` in the test, because `-Pneoforge_version` would also change what the jar compiles against. Add a screen to `StartupTest` when you add one to the mod.
+- To try JEI or REI in a dev client, pass `-Pviewer=jei` or `-Pviewer=rei` and the loader API version from `latest_fabric_version` or `latest_neoforge_version`. For a virtual display, unset `WAYLAND_DISPLAY`, since the game opens on a Wayland desktop whenever there is one.
 - Error Prone runs in every compile, and its findings fail the build. The root `build.gradle` lists the checks that are off. Fix a new finding instead of adding its check to that list.
 - The exports in `org.gradle.jvmargs` let Error Prone run inside the Gradle daemon. Without them Gradle forks separate compiler JVMs and keeps them alive, which stalls an 8 GB machine.
 - `./gradlew spotlessApply` formats Java with Palantir's formatter and removes unused imports. `build` fails on unformatted code. `./gradlew checkstyle` checks the source rules.
@@ -38,8 +39,9 @@ Use JDK 21.0.8 or newer and run `./gradlew build` after every change. The code c
 ## Minecraft 1.21.11
 
 - 1.21.11 is obfuscated. Fabric uses `fabric-loom-remap` 1.17 with `loom.officialMojangMappings()`, compiles against mods with `modCompileOnly` and remaps the jar to intermediary names. Loom 1.18 and later need Java 25 to run Gradle. NeoForge runs on Mojang's names as they are.
+- Loom's production client loads intermediary names, so `remapStartupJar` remaps the Fabric test mod too. `StartupTest` uses a flat world because 1.21.11 lacks `WorldPresets.createTestWorldDimensions`.
 - The Fabric jar carries intermediary names, so a Fabric mod compiles against the API with `modCompileOnly`, and against NeoForge's jar with `compileOnly`. `ApiSignaturesTest` records the same signatures as on `main`.
-- The builds use the first Fabric API after 1.21.11's release and NeoForge's first stable 1.21.11 build. CI also compiles against the newer versions in `build.yml`.
+- The builds use the first Fabric API after 1.21.11's release and NeoForge's first stable 1.21.11 build. CI runs the startup tests with the newer versions in `gradle.properties`.
 - The GUI draws through `GuiGraphics`, `main`'s `GuiGraphicsExtractor`. Screens override `render` and `renderBackground`, and widgets override `renderWidget` and `renderContents`. Draw text with `drawString`, which is `main`'s `text`, and the rest with `drawCenteredString`, `drawWordWrap`, `renderOutline`, `hLine` and `renderFakeItem`. The open screen is `mc.screen`, set with `mc.setScreen`.
 - Models come from `BlockModelShaper` as `BlockStateModel` with `BlockModelPart`s. A quad holds its own `sprite()` and `tintIndex()`, and a model's particle texture is a `TextureAtlasSprite`.
 - `BlockState.getValues()` is a map from property to value, with their types apart.
@@ -63,7 +65,7 @@ Use conventional commit prefixes and short PR bodies. `git config blame.ignoreRe
 
 Develop on `main` for the newest Minecraft version. Port applicable changes to each supported `<line>/stable` branch and record version-specific differences in its `AGENTS.md`. `1.21.1/stable` is this branch ported back.
 
-1. Open a PR to bump `mod_version` and prepend `# <version>` to `CHANGELOG.md`. Use `-beta.1` or `-alpha.1` for prereleases. Stable branches use the changelog from `main` with any line-specific notes.
+1. Open a PR to bump `mod_version` and prepend `# <version>` to `CHANGELOG.md`. Use `-beta.1` or `-alpha.1` for prereleases. Keep each release’s changelog identical across all branches so Modrinth can group it. Omit Minecraft versions and loaders from the introduction. Include every change on every branch. If a change applies only to certain loaders or Minecraft versions, name them in the bullet, for example `on NeoForge 1.21.1`.
 2. All three sites publish the changelog verbatim. Open with a short paragraph for players. List merged PRs under `## Features` and `## Fixes`, ending each bullet with its PR number, such as `(#21)`. Omit CI, refactors and docs.
 3. After merge, run `gh workflow run release.yml --ref main -f dry_run=true` and check the jars and notes in the summary. Use `-f branches=26.2/stable` for one stable line or `-f branches=all` for all. Publish with the same branches and omit `dry_run`.
 4. Run `listing.yml` for description, gallery or icon changes. Update CurseForge by hand using `listing/README.md`.

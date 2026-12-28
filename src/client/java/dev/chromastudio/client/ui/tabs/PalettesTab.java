@@ -27,6 +27,7 @@ import dev.chromastudio.core.export.Layout;
 import dev.chromastudio.core.palette.BuildSample;
 import dev.chromastudio.core.palette.Palette;
 import dev.chromastudio.core.palette.PaletteEntry;
+import dev.chromastudio.core.palette.WorldEditPattern;
 import dev.chromastudio.core.text.Plural;
 import dev.chromastudio.core.ui.PaletteSearch;
 import java.nio.file.Path;
@@ -339,7 +340,7 @@ public final class PalettesTab extends PanelTab {
                         new Tool(
                                 "worldedit",
                                 new ItemStack(Items.WOODEN_AXE),
-                                () -> open(new PaletteDialogs.WorldEdit(p)),
+                                () -> openWorldEdit(p),
                                 needsBlocks,
                                 false),
                         new Tool(
@@ -389,17 +390,28 @@ public final class PalettesTab extends PanelTab {
             else if (t.key.equals("capture")) {
                 Component tip = tr(
                         t.lit ? "palettes.chromastudio.tool.capture.cancel" : "palettes.chromastudio.tool.capture.tip");
-                button.setTooltip(Tooltip.create(
-                        labels
-                                ? tip
-                                : Component.empty()
-                                        .append(label)
-                                        .append("\n")
-                                        .append(tip.copy().withColor(Theme.TIP_DIM))));
+                button.setTooltip(Tooltip.create(labels ? tip : described(label, tip)));
+            } else if (t.key.equals("worldedit")) {
+                Component tip = tr("palettes.chromastudio.tool.worldedit.tip");
+                button.setTooltip(Tooltip.create(labels ? tip : described(label, tip)));
             } else if (!labels) button.setTooltip(Tooltip.create(label));
             x += w + GAP;
         }
         return inGrid ? 2 : 1;
+    }
+
+    private static Component described(Component label, Component tip) {
+        return Component.empty().append(label).append("\n").append(tip.copy().withColor(Theme.TIP_DIM));
+    }
+
+    private void openWorldEdit(Palette p) {
+        if (!Minecraft.getInstance().hasShiftDown()) {
+            open(new WorldEditDialog(p));
+            return;
+        }
+        Clipboard.copy(WorldEditPattern.of(p))
+                .ifPresentOrElse(
+                        why -> say(why, BAD), () -> say(tr("palettes.chromastudio.worldedit.pattern.copied"), GOOD));
     }
 
     private void capture() {

@@ -46,6 +46,6 @@ class ClipboardSizeTest {
     void aLargePalettesShareStringAndPatternGoPastTheLimit() {
         assertTrue(ClipboardSize.fits(ShareString.encode(big(10))));
         assertFalse(ClipboardSize.fits(ShareString.encode(big(1000))));
-        assertFalse(ClipboardSize.fits(WorldEditPattern.command("set", big(1000), "")));
+        assertFalse(ClipboardSize.fits(WorldEditPattern.text(WorldEditPattern.pieces("//set", big(1000), ""))));
     }
 }
