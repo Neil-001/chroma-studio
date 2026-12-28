@@ -20,7 +20,8 @@
 - Only commit a preview the player has seen. `PaletteDialogs.Generate` keeps the seed used for the drawn preview. Image matching discards stale reads and matches again on the client thread when the candidate pool changes. Both dialogs must select an entry allowed by the current filters, even when an excluded state of the same block is closer.
 - `PaletteDialogs.Hotbar` waits for the rebuilt dialog to draw before accepting Fill. A queued click could confirm an unseen change. `PaletteDialogs.Confirm` focuses Cancel so Enter can't delete or overwrite by accident.
 - `SavedGradients` captures the gradient when replace confirmation opens, since another tab can change it. Keep the typed name on cancellation and rename the loaded gradient only after a successful write.
-- Axiom's Import Schematic reads `.litematic` and rejects `.nbt`. `PaletteDialogs.WorldEdit` strips one slash because chat consumes the command slash and WorldEdit uses two.
+- Axiom's Import Schematic reads `.litematic` and rejects `.nbt`. `WorldEditDialog` strips one slash because chat consumes the command slash. Region commands keep a second slash, but brush commands such as `/br` have only one.
+- Every WorldEdit command has exactly one pattern, generated from the open palette. Storing finished commands or text without a pattern is out of scope. `WorldEditDialog` shows the Replace field only for the preset equal to `WorldEditPreset.REPLACE`, so built-in commands can't be renamed.
 - `DioramaPanel` and the exporter share filtered entries, arrangement and seed so the default export matches the preview. Reroll in the export dialog changes only the export.
 
 ## Drawing
