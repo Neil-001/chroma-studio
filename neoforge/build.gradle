@@ -93,9 +93,6 @@ neoForge {
 		}
 	}
 	runs {
-		configureEach {
-			systemProperty 'renderpearl.vulkan.allowcpudevice', 'true'
-		}
 		client {
 			client()
 			gameDirectory = rootProject.file('run/neoforge')
