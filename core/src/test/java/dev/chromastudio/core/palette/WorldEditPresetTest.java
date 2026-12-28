@@ -48,6 +48,14 @@ class WorldEditPresetTest {
     }
 
     @Test
+    void savingReplacesAPresetOrAddsOneThatWasDeleted() {
+        WorldEditPreset ball = new WorldEditPreset("Ball", "//sphere", "5");
+        assertEquals(List.of(ball, WorldEditPreset.REPLACE), ball.in(List.of(SPHERE, WorldEditPreset.REPLACE), SPHERE));
+        assertEquals(List.of(WorldEditPreset.REPLACE, ball), ball.in(List.of(WorldEditPreset.REPLACE), SPHERE));
+        assertEquals(List.of(SPHERE, ball), ball.in(List.of(SPHERE), null));
+    }
+
+    @Test
     void presetsKeepTheirOrderInTheFile() {
         List<WorldEditPreset> all =
                 List.of(SPHERE, WorldEditPreset.REPLACE, new WorldEditPreset("Cylinder", "/br c", "3 8"));

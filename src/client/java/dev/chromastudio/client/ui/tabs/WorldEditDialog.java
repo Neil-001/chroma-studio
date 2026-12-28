@@ -156,9 +156,6 @@ final class WorldEditDialog extends Dialog {
     }
 
     void store(@Nullable WorldEditPreset old, WorldEditPreset made, boolean select) {
-        List<WorldEditPreset> all = new ArrayList<>(presetList());
-        if (old == null) all.add(made);
-        else all.set(all.indexOf(old), made);
         if (select) {
             if (chosen == null) {
                 customBefore = "//";
@@ -167,7 +164,7 @@ final class WorldEditDialog extends Dialog {
             choose(made);
             reveal = true;
         } else if (old != null && old.equals(chosen)) chosen = made;
-        keep(all, tr("palettes.chromastudio.worldedit.preset.saved", made.name()));
+        keep(made.in(presetList(), old), tr("palettes.chromastudio.worldedit.preset.saved", made.name()));
     }
 
     private void remove(WorldEditPreset preset) {
@@ -305,7 +302,6 @@ final class WorldEditDialog extends Dialog {
     }
 
     private void select(@Nullable WorldEditPreset preset) {
-        if (Objects.equals(preset, chosen)) return;
         choose(preset);
         refresh();
         if (preset != null && !replacing()) return;

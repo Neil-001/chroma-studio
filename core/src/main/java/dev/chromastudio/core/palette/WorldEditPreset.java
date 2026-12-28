@@ -1,8 +1,10 @@
 package dev.chromastudio.core.palette;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 
 public record WorldEditPreset(String name, String before, String after) {
     public static final WorldEditPreset REPLACE = builtIn("//replace");
@@ -45,6 +47,14 @@ public record WorldEditPreset(String name, String before, String after) {
         String words = BRUSH.matcher((made.before + " " + made.after).strip().replaceFirst("^/+", ""))
                 .replaceFirst("brush");
         return words.isEmpty() ? "" : words.substring(0, 1).toUpperCase(Locale.ROOT) + words.substring(1);
+    }
+
+    public List<WorldEditPreset> in(List<WorldEditPreset> presets, @Nullable WorldEditPreset replaced) {
+        List<WorldEditPreset> all = new ArrayList<>(presets);
+        int at = all.indexOf(replaced);
+        if (at < 0) all.add(this);
+        else all.set(at, this);
+        return all;
     }
 
     public boolean nameTaken(List<WorldEditPreset> others) {
