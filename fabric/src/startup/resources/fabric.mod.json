@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "chromastudio-startup",
+  "version": "1",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.chromastudio.startup.fabric.FabricStartupTest"]
+  },
+  "depends": {
+    "chromastudio": "*"
+  }
+}

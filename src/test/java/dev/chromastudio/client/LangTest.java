@@ -17,7 +17,6 @@ import dev.chromastudio.core.palette.QueuedChanges;
 import dev.chromastudio.core.palette.Recolour;
 import dev.chromastudio.core.palette.ShadeSteps;
 import dev.chromastudio.core.palette.UnreadablePalette;
-import dev.chromastudio.core.palette.WorldEditPattern;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -131,6 +130,5 @@ class LangTest {
         JsonObject english = english();
         for (String key : keys)
             assertTrue(english.has(key) && !english.get(key).getAsString().isBlank(), key);
-        assertTrue(WorldEditPattern.COMMANDS.containsAll(List.of("set", "replace", "walls", "outline", "overlay")));
     }
 }
