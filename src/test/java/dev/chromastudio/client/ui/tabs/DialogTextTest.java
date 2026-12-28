@@ -224,6 +224,7 @@ class DialogTextTest {
                         1);
                 gradientActions();
                 generateDialog();
+                worldEditDialog();
             }
         assertTrue(failures.isEmpty(), String.join("\n", failures));
     }
@@ -416,5 +417,26 @@ class DialogTextTest {
                 PaletteDialogs.Generate.HEIGHT,
                 new Window().content(427, 240).h() - 8);
         fits("the Generate dialog's hex instruction", tr("colour.chromastudio.hex.bad"), w - 8, 2);
+    }
+
+    private static int row(String... labels) {
+        int used = (labels.length - 1) * PanelTab.GAP;
+        for (String key : labels) used += button(tr(key));
+        return used;
+    }
+
+    private static void worldEditDialog() {
+        String at = "palettes.chromastudio.worldedit.";
+        int w = inner(WorldEditDialog.WIDTH);
+        within("the WorldEdit dialog's footer", row(at + "pattern.copy", at + "copy", at + "send"), w);
+        within("the WorldEdit presets' footer", row(at + "builtin", at + "reset", "gui.done"), w);
+        within("the preset buttons", row(at + "preset.save", at + "preset.update"), w);
+        int noteW = w - row(at + "preset.save") - PanelTab.GAP;
+        for (String note : List.of("copied", "pattern.copied", "sent", "reset.done"))
+            fits("the WorldEdit dialog's note", tr(at + note), noteW, 1);
+        int chip = (w + PanelTab.GAP) / WorldEditDialog.COLUMNS - PanelTab.GAP;
+        within("the Custom button", width(tr(at + "custom")), chip - 6);
+        int pattern = width(tr(at + "pattern")) + 8, after = (w - pattern - 2 * PanelTab.GAP) * 2 / 5;
+        within("the options hint", width(tr(at + "after")), after - 8);
     }
 }

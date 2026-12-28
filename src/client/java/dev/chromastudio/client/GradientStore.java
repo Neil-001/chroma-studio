@@ -2,11 +2,7 @@ package dev.chromastudio.client;
 
 import dev.chromastudio.core.palette.GradientCodec;
 import dev.chromastudio.core.palette.StoredGradient;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -24,26 +20,19 @@ public final class GradientStore {
         return instance;
     }
 
-    private final Path file;
+    private final SavedFile file;
     private final List<StoredGradient> all = new ArrayList<>();
     private boolean loaded;
-    private boolean unreadable;
 
     public GradientStore(Path file) {
-        this.file = file;
+        this.file = new SavedFile(file);
     }
 
     private void load() {
         if (loaded) return;
         loaded = true;
         all.clear();
-        if (!Files.exists(file)) return;
-        try {
-            all.addAll(GradientCodec.fromJson(Files.readString(file)));
-        } catch (IOException | RuntimeException e) {
-            unreadable = true;
-            ChromaStudioClient.LOGGER.warn("Couldn't read the saved gradients in {}", file, e);
-        }
+        all.addAll(file.read(GradientCodec::fromJson, List.of()));
         all.sort(BY_NAME);
     }
 
@@ -77,28 +66,6 @@ public final class GradientStore {
     }
 
     private boolean save() {
-        try {
-            Files.createDirectories(file.getParent());
-            if (unreadable) {
-                Path aside = file.resolveSibling(file.getFileName() + ".unreadable");
-                for (int n = 2; Files.exists(aside); n++)
-                    aside = file.resolveSibling(file.getFileName() + ".unreadable-" + n);
-                Files.move(file, aside);
-                ChromaStudioClient.LOGGER.warn(
-                        "Kept the saved gradients that couldn't be read as {}", aside.getFileName());
-                unreadable = false;
-            }
-            Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
-            Files.writeString(tmp, GradientCodec.toJson(all), StandardCharsets.UTF_8);
-            try {
-                Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (IOException _) {
-                Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
-            }
-            return true;
-        } catch (IOException e) {
-            ChromaStudioClient.LOGGER.warn("Couldn't save the gradients to {}", file, e);
-            return false;
-        }
+        return file.write(GradientCodec.toJson(all));
     }
 }
