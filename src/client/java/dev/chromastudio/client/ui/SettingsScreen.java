@@ -10,6 +10,7 @@ import dev.chromastudio.client.index.BlockIndex;
 import dev.chromastudio.client.input.CharacterEvent;
 import dev.chromastudio.client.input.KeyEvent;
 import dev.chromastudio.client.input.MouseButtonEvent;
+import dev.chromastudio.client.ui.tabs.WorldEditPresetsScreen;
 import dev.chromastudio.core.color.Color;
 import dev.chromastudio.core.ui.SettingsFilter;
 import java.util.ArrayList;
@@ -47,7 +48,7 @@ public final class SettingsScreen extends Screen {
             GAP = 2,
             FADE = 6,
             COUNT_H = 14;
-    private static final String MOD_KEYS = "modKeys";
+    private static final String MOD_KEYS = "modKeys", WORLD_EDIT = "worldEditPresets";
 
     private final Screen parent;
     private final Map<String, Object> atOpen = ModSettings.snapshot();
@@ -163,6 +164,10 @@ public final class SettingsScreen extends Screen {
                 "window",
                 (ignored, names) ->
                         Stream.concat(Stream.of(MOD_KEYS), names.stream()).toList());
+        rows.computeIfPresent(
+                "integrations",
+                (ignored, names) ->
+                        Stream.concat(Stream.of(WORLD_EDIT), names.stream()).toList());
         Map<String, List<String>> shown = SettingsFilter.filter(rows, search, SettingsScreen::text);
         noRows = shown.isEmpty();
         shownRows = shown.values().stream().mapToInt(List::size).sum();
@@ -424,7 +429,7 @@ public final class SettingsScreen extends Screen {
             }
             if (isHovered() && enabled) g.fill(x, y, x + width, y + height, Theme.HOVER);
             else if (stripe) g.fill(x, y, x + width, y + height, Theme.veil(0x08));
-            boolean changed = !setting.equals(MOD_KEYS) && !ModSettings.isDefault(setting);
+            boolean changed = !opensScreen(setting) && !ModSettings.isDefault(setting);
             if (changed) g.fill(x, y + 2, x + 2, y + height - 2, Theme.HIGHLIGHT);
             List<Component> tags = !changed
                     ? note == null ? List.of() : List.of(note)
@@ -463,11 +468,21 @@ public final class SettingsScreen extends Screen {
         protected void updateWidgetNarration(NarrationElementOutput builder) {}
     }
 
+    private static boolean opensScreen(String name) {
+        return name.equals(MOD_KEYS) || name.equals(WORLD_EDIT);
+    }
+
     private AbstractWidget control(String name, int x, int y, Component tip) {
-        if (name.equals(MOD_KEYS)) {
-            Button keys = list.button(x, y, CONTROL_W, tr("keys"), this::openKeys);
-            keys.setTooltip(Tooltip.create(tip));
-            return keys;
+        if (opensScreen(name)) {
+            boolean keys = name.equals(MOD_KEYS);
+            Button open = list.button(
+                    x,
+                    y,
+                    CONTROL_W,
+                    tr(keys ? "keys" : "worldEditPresets.edit"),
+                    keys ? this::openKeys : () -> minecraft.setScreen(new WorldEditPresetsScreen(this)));
+            open.setTooltip(Tooltip.create(tip));
+            return open;
         }
         AbstractWidget made = control(name, x, y, tip, ModSettings.type(name));
         if (!(made instanceof CycleButton) && made.active)
@@ -480,7 +495,8 @@ public final class SettingsScreen extends Screen {
     }
 
     private static Component note(String name) {
-        Class<?> type = name.equals(MOD_KEYS) ? String.class : ModSettings.type(name);
+        if (opensScreen(name)) return null;
+        Class<?> type = ModSettings.type(name);
         if (type != int.class && type != double.class) return null;
         boolean whole = type == int.class;
         return Component.translatable(

@@ -9,6 +9,14 @@ public final class Reorder {
         return Math.clamp(Math.round(x / pitch), 0, count);
     }
 
+    public static int row(double y, int rowHeight, int columns, int count) {
+        return Math.clamp((int) Math.floor(y / rowHeight), 0, Math.max(0, (count - 1) / columns));
+    }
+
+    public static int gap(double x, double y, int pitch, int rowHeight, int columns, int count) {
+        return Math.min(count, row(y, rowHeight, columns, count) * columns + gap(x, pitch, columns));
+    }
+
     public static int target(int from, int gap) {
         return gap > from ? gap - 1 : gap;
     }
