@@ -2,15 +2,18 @@ package dev.chromastudio.core.palette;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public final class WorldEditPattern {
-    public static final List<String> COMMANDS = List.of("set", "replace", "walls", "outline", "overlay");
+    private static final String SEPARATORS = " ,";
+    private static final Pattern WORD = Pattern.compile("[ ,]|[^ ,]+");
 
     private WorldEditPattern() {}
 
     public enum Kind {
         COMMAND,
-        FROM,
+        ARGUMENT,
         SHARE,
         BLOCK,
         SEPARATOR
@@ -19,35 +22,35 @@ public final class WorldEditPattern {
     public record Piece(Kind kind, String text) {}
 
     public static String of(Palette p) {
+        return text(pattern(p));
+    }
+
+    public static String text(List<Piece> pieces) {
         StringBuilder out = new StringBuilder();
-        for (Piece piece : pattern(p)) out.append(piece.text());
+        for (Piece piece : pieces) out.append(piece.text());
         return out.toString();
     }
 
-    public static String command(String which, Palette p, String replaceFrom) {
-        StringBuilder out = new StringBuilder();
-        for (Piece piece : pieces(which, p, replaceFrom)) out.append(piece.text());
-        return out.toString();
-    }
-
-    public static List<Piece> pieces(String which, Palette p, String replaceFrom) {
-        if (which == null || !COMMANDS.contains(which))
-            throw new IllegalArgumentException("Unknown WorldEdit command: " + which);
+    public static List<Piece> pieces(String before, Palette p, String after) {
+        if (!WorldEditPreset.isCommand(before)) throw new IllegalArgumentException("Not a command: " + before);
         if (p.entries.isEmpty()) throw new IllegalArgumentException("The palette is empty");
-        List<Piece> out = new ArrayList<>();
-        out.add(new Piece(Kind.COMMAND, "//" + which));
+        List<Piece> out = typed(before, Kind.COMMAND);
         out.add(new Piece(Kind.SEPARATOR, " "));
-        if (which.equals("replace")) {
-            if (replaceFrom == null || replaceFrom.isBlank())
-                throw new IllegalArgumentException("Replace needs the blocks to replace");
-            String[] blocks = replaceFrom.strip().split(",", -1);
-            for (int i = 0; i < blocks.length; i++) {
-                if (i > 0) out.add(new Piece(Kind.SEPARATOR, ","));
-                if (!blocks[i].isEmpty()) out.add(new Piece(Kind.FROM, blocks[i]));
-            }
-            out.add(new Piece(Kind.SEPARATOR, " "));
-        }
         out.addAll(pattern(p));
+        if (!after.isBlank()) {
+            out.add(new Piece(Kind.SEPARATOR, " "));
+            out.addAll(typed(after, Kind.ARGUMENT));
+        }
+        return out;
+    }
+
+    private static List<Piece> typed(String text, Kind first) {
+        List<Piece> out = new ArrayList<>();
+        Matcher m = WORD.matcher(text.strip());
+        while (m.find()) {
+            boolean separator = SEPARATORS.indexOf(m.group().charAt(0)) >= 0;
+            out.add(new Piece(separator ? Kind.SEPARATOR : out.isEmpty() ? first : Kind.ARGUMENT, m.group()));
+        }
         return out;
     }
 
