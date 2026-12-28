@@ -16,6 +16,7 @@ import dev.chromastudio.core.palette.WorldEditPreset;
 import dev.chromastudio.core.ui.Reorder;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -57,11 +58,14 @@ final class WorldEditDialog extends Dialog {
     private int noteColour;
 
     WorldEditDialog(Palette palette) {
-        this(tr("palettes.chromastudio.worldedit.title"), palette, false);
+        this(palette, false);
     }
 
-    private WorldEditDialog(Component title, Palette palette, boolean example) {
-        super(title, WIDTH, height(palette));
+    private WorldEditDialog(Palette palette, boolean example) {
+        super(
+                tr(example ? "settings.chromastudio.worldEditPresets" : "palettes.chromastudio.worldedit.title"),
+                WIDTH,
+                height(palette));
         this.palette = palette;
         this.example = example;
     }
@@ -70,7 +74,7 @@ final class WorldEditDialog extends Dialog {
         Palette palette = new Palette("");
         palette.entries.add(new PaletteEntry("minecraft:stone", "", 7));
         palette.entries.add(new PaletteEntry("minecraft:andesite", "", 3));
-        return new WorldEditDialog(tr("settings.chromastudio.worldEditPresets"), palette, true);
+        return new WorldEditDialog(palette, true);
     }
 
     private static int height(Palette palette) {
@@ -89,6 +93,10 @@ final class WorldEditDialog extends Dialog {
 
     private static List<WorldEditPreset> presetList() {
         return WorldEditPresetStore.get().all();
+    }
+
+    private static int columns() {
+        return Math.min(COLUMNS, presetList().size() + 1);
     }
 
     private static int rows() {
@@ -114,15 +122,13 @@ final class WorldEditDialog extends Dialog {
         return null;
     }
 
-    private @Nullable List<WorldEditPattern.Piece> pieces() {
-        if (problem() != null) return null;
+    private List<WorldEditPattern.Piece> pieces() {
         WorldEditPreset draft = draft("");
         return WorldEditPattern.pieces(draft.before(), palette, draft.after());
     }
 
-    private @Nullable String command() {
-        List<WorldEditPattern.Piece> pieces = pieces();
-        return pieces == null ? null : WorldEditPattern.text(pieces);
+    private String command() {
+        return WorldEditPattern.text(pieces());
     }
 
     private void note(Component text, int colour) {
@@ -137,10 +143,15 @@ final class WorldEditDialog extends Dialog {
         note = null;
     }
 
+    private void leaveRemoved() {
+        if (chosen != null && !presetList().contains(chosen)) choose(null);
+    }
+
     private void keep(List<WorldEditPreset> presets, @Nullable Component done) {
+        boolean saved = WorldEditPresetStore.get().set(presets);
+        leaveRemoved();
         note = null;
-        if (!WorldEditPresetStore.get().set(presets))
-            note(tr("palettes.chromastudio.worldedit.preset.failed"), Theme.BAD);
+        if (!saved) note(tr("palettes.chromastudio.worldedit.preset.failed"), Theme.BAD);
         else if (done != null) note(done, Theme.GOOD);
     }
 
@@ -162,7 +173,6 @@ final class WorldEditDialog extends Dialog {
     private void remove(WorldEditPreset preset) {
         List<WorldEditPreset> all = new ArrayList<>(presetList());
         all.remove(preset);
-        if (preset.equals(chosen)) choose(null);
         keep(
                 all,
                 tr(
@@ -193,7 +203,7 @@ final class WorldEditDialog extends Dialog {
 
     @Override
     protected void build(Bounds in) {
-        if (chosen != null && !presetList().contains(chosen)) choose(null);
+        leaveRemoved();
         int y = in.y() + buildStrip(in);
         int buttonY = in.bottom() - Widgets.H;
         buildPresetButtons(in, buttonY - PanelTab.ROW);
@@ -240,7 +250,7 @@ final class WorldEditDialog extends Dialog {
 
     private int buildStrip(Bounds in) {
         List<WorldEditPreset> presets = presetList();
-        int rows = rows(), columns = Math.min(COLUMNS, presets.size() + 1);
+        int rows = rows(), columns = columns();
         boolean scrolls = rows > VISIBLE_ROWS;
         int w = in.w() - (scrolls ? Widgets.BAR_W + 3 : 0);
         pitch = (w + PanelTab.GAP) / columns;
@@ -258,7 +268,7 @@ final class WorldEditDialog extends Dialog {
                     x,
                     in.y() + i / columns * PanelTab.ROW,
                     Component.literal(shown),
-                    () -> preset == null ? chosen == null : preset.equals(chosen),
+                    () -> Objects.equals(preset, chosen),
                     () -> select(preset)));
             chip.setWidth(right - x);
             if (preset == null) continue;
@@ -295,7 +305,7 @@ final class WorldEditDialog extends Dialog {
     }
 
     private void select(@Nullable WorldEditPreset preset) {
-        if (preset == null ? chosen == null : preset.equals(chosen)) return;
+        if (Objects.equals(preset, chosen)) return;
         choose(preset);
         refresh();
         if (preset != null && !replacing()) return;
@@ -374,26 +384,20 @@ final class WorldEditDialog extends Dialog {
         Component problem = problem();
         WorldEditPreset draft = draft("");
         boolean known = presetList().stream().anyMatch(draft::sameCommand);
-        able(save, problem != null ? problem : known ? tr("palettes.chromastudio.worldedit.preset.known") : null);
+        able(save, problem, known ? tr("palettes.chromastudio.worldedit.preset.known") : null);
         if (update != null)
             able(
                     update,
-                    problem != null
-                            ? problem
-                            : draft.sameCommand(chosen)
-                                    ? tr("palettes.chromastudio.worldedit.preset.unchanged")
-                                    : null);
+                    problem,
+                    draft.sameCommand(chosen) ? tr("palettes.chromastudio.worldedit.preset.unchanged") : null);
         if (example) return;
-        able(copy, problem);
-        able(
-                send,
-                problem != null
-                        ? problem
-                        : Minecraft.getInstance().player == null ? tr("palettes.chromastudio.no_world") : null);
+        able(copy, problem, null);
+        able(send, problem, Minecraft.getInstance().player == null ? tr("palettes.chromastudio.no_world") : null);
         if (send.active) send.setTooltip(Tooltip.create(tr("palettes.chromastudio.worldedit.send.tip")));
     }
 
-    private static void able(Button button, @Nullable Component why) {
+    private static void able(Button button, @Nullable Component problem, @Nullable Component otherwise) {
+        Component why = problem != null ? problem : otherwise;
         button.active = why == null;
         button.setTooltip(why == null ? null : Tooltip.create(why));
     }
@@ -428,10 +432,10 @@ final class WorldEditDialog extends Dialog {
     private void drawPreview(GuiGraphicsExtractor g, Bounds area, int mouseX, int mouseY) {
         g.fill(area.x(), area.y(), area.right(), area.bottom(), Theme.WELL);
         int fit = Math.max(1, (area.h() - 4) / LINE);
-        List<WorldEditPattern.Piece> pieces = pieces();
         scrolled = List.of();
-        if (pieces == null) {
-            List<FormattedCharSequence> lines = PanelTab.font().split(problem(), area.w() - 6);
+        Component problem = problem();
+        if (problem != null) {
+            List<FormattedCharSequence> lines = PanelTab.font().split(problem, area.w() - 6);
             for (int i = 0; i < Math.min(fit, lines.size()); i++)
                 g.text(PanelTab.font(), lines.get(i), area.x() + 3, area.y() + 3 + i * LINE, Theme.FAIR, false);
             g.outline(
@@ -442,11 +446,12 @@ final class WorldEditDialog extends Dialog {
                     Theme.FIELD_BAD);
             return;
         }
+        List<WorldEditPattern.Piece> pieces = pieces();
         List<List<WorldEditPattern.Piece>> lines = wrap(pieces, area.w() - 6);
         PaletteDialogs.Fitted full = lines.size() > fit
                 ? PaletteDialogs.fit(
                         PanelTab.font().getSplitter(),
-                        Component.literal(command()),
+                        Component.literal(WorldEditPattern.text(pieces)),
                         g.guiWidth() - 16,
                         (g.guiHeight() - 12) / LINE)
                 : null;
@@ -472,10 +477,6 @@ final class WorldEditDialog extends Dialog {
                             .toList(),
                     mouseX,
                     mouseY);
-    }
-
-    private int columns() {
-        return Math.min(COLUMNS, chips.size() + 1);
     }
 
     private int dropGap() {
@@ -597,15 +598,15 @@ final class WorldEditDialog extends Dialog {
     @Override
     boolean mouseReleased(MouseButtonEvent e) {
         if (pressed >= 0 && e.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-            int from = pressed;
+            int index = pressed;
             boolean moved = dragging;
             pressed = -1;
             dragging = false;
             List<WorldEditPreset> all = new ArrayList<>(presetList());
             if (!moved) {
-                chips.get(from).playDownSound(Minecraft.getInstance().getSoundManager());
-                select(all.get(from));
-            } else if (Reorder.move(all, from, dropGap()) != from) {
+                chips.get(index).playDownSound(Minecraft.getInstance().getSoundManager());
+                select(all.get(index));
+            } else if (Reorder.move(all, index, dropGap()) != index) {
                 keep(all, null);
                 refresh();
             }

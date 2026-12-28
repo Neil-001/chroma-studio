@@ -48,7 +48,7 @@ public final class WorldEditPattern {
         List<Piece> out = new ArrayList<>();
         Matcher m = WORD.matcher(text.strip());
         while (m.find()) {
-            boolean separator = SEPARATORS.indexOf(m.group().charAt(0)) >= 0;
+            boolean separator = SEPARATORS.contains(m.group());
             out.add(new Piece(separator ? Kind.SEPARATOR : out.isEmpty() ? first : Kind.ARGUMENT, m.group()));
         }
         return out;
