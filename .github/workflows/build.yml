@@ -65,7 +65,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        loader: [fabric, neoforge]
+        include:
+          - loader: fabric
+          - loader: neoforge
+          - loader: neoforge
+            neoforge: 21.0.167
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -87,13 +91,14 @@ jobs:
       - name: Start the game with the built jar
         run: |
           ./gradlew :${{ matrix.loader }}:jar
+          version="${{ matrix.neoforge }}"
           latest=$(sed -n 's/^latest_neoforge_version=//p' gradle.properties)
-          xvfb-run -a ./gradlew :${{ matrix.loader }}:startupTest -Pneoforge_version="$latest" -x :neoforge:jar
+          xvfb-run -a ./gradlew :${{ matrix.loader }}:startupTest -Pneoforge_version="${version:-$latest}" -x :neoforge:jar
 
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: startup-${{ matrix.loader }}
+          name: startup-${{ matrix.loader }}${{ matrix.neoforge && '-1.21' || '' }}
           path: |
             ${{ matrix.loader }}/build/startup/screenshots/
             ${{ matrix.loader }}/build/startup/logs/
