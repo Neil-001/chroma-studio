@@ -1,3 +1,11 @@
+# 1.5.1
+
+This patch adds support for an earlier game version. If 1.5.0 already works for you, you can keep it.
+
+## Features
+
+- Use the same NeoForge download for Minecraft 1.21 and 1.21.1. On Minecraft 1.21, install NeoForge 21.0.167 (#192)
+
 # 1.5.0
 
 Save a WorldEdit brush command once and use it with any palette. If you already have a command, you can copy just the palette’s block pattern into it.
