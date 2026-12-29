@@ -38,7 +38,7 @@ Use JDK 21.0.8 or newer and run `./gradlew build` after every change. The code c
 
 ## Minecraft 1.21.1
 
-- Both jars build against 1.21.1. The Fabric jar runs on 1.21 and 1.21.1, and the NeoForge jar on 1.21.1, the only version NeoForge 21.1 supports.
+- Both jars build against 1.21.1 and run on 1.21 and 1.21.1. CI also runs the built NeoForge jar on Minecraft 1.21 with `./gradlew :neoforge:startupTest -Pneoforge_version=21.0.167 -x :neoforge:jar`.
 - 1.21.1 is obfuscated. Fabric uses `fabric-loom-remap` 1.17 with `loom.officialMojangMappings()`, compiles against mods with `modCompileOnly` and remaps the jar to intermediary names. Loom 1.18 and later need Java 25 to run Gradle. NeoForge runs on Mojang's names as they are.
 - Loom 1.17 runs `ClientProductionRunTask` on the configured Minecraft version and remaps both the Fabric jar and the separate startup mod to intermediary names. `remapJar` lists the compiled client classes in the manifest with the configuration cache enabled.
 - `NeoForgeStartupTest` starts on the first client tick because NeoForge 21.1 has no `ClientStartedEvent`. `StartupTest` uses normal world generation because 1.21.1 lacks the test world preset.
