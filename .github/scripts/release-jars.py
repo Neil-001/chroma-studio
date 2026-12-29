@@ -64,11 +64,24 @@ def collect(version, line, java, root=Path(".")):
         raise ValueError("The jars disagree on the mod's name")
     if dual_loader and {item["loader"] for item in jars} != {"fabric", "neoforge"}:
         raise ValueError("The build must produce both Fabric and NeoForge jars")
+    # A loader-only patch applies to one version on the branch being released.
+    overrides = root / ".github/release-loaders.json"
+    if overrides.exists():
+        loaders = json.loads(overrides.read_text())
+        if version in loaders:
+            selected = loaders[version]
+            jars = [item for item in jars if item["loader"] == selected]
+            if not jars:
+                raise ValueError(f"No jars for release loader {selected!r}")
     # Validate everything before copying, so a partial collection cannot be published.
     dist = root / "dist"
     dist.mkdir(exist_ok=True)
-    for name, source in sources.items():
-        shutil.copyfile(source, dist / name)
+    files = {item["file"] for item in jars}
+    if any(path.name not in files for path in dist.glob("*.jar")):
+        raise ValueError("Unexpected jar in dist. Start with an empty release directory.")
+    for item in jars:
+        name = item["file"]
+        shutil.copyfile(sources[name], dist / name)
     return jars
 
 
