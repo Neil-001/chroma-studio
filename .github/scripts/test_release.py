@@ -72,6 +72,29 @@ versionRange = "{minecraft or '[26.1,26.1.2]'}"
         self.assertEqual([jar["name"] for jar in jars], ["Example Mod", "Example Mod"])
         self.assertEqual(len(list((self.root / "dist").glob("*.jar"))), 2)
 
+    def test_loader_override_limits_both_the_matrix_and_github_files(self):
+        self.dual()
+        overrides = self.root / ".github/release-loaders.json"
+        overrides.parent.mkdir()
+        overrides.write_text('{"1.0.0": "neoforge"}')
+        jars = self.collect()
+        self.assertEqual([jar["version"] for jar in jars], ["1.0.0+mc26.1-neoforge"])
+        self.assertEqual(list((self.root / "dist").glob("*.jar")), [self.root / "dist" / jars[0]["file"]])
+        overrides.write_text('{"0.9.9": "neoforge"}')
+        self.assertEqual(len(self.collect()), 2)
+        overrides.write_text('{"1.0.0": "fabric"}')
+        with self.assertRaisesRegex(ValueError, "Unexpected jar"):
+            self.collect()
+
+    def test_missing_release_loader_fails_before_copying(self):
+        self.dual()
+        overrides = self.root / ".github/release-loaders.json"
+        overrides.parent.mkdir()
+        overrides.write_text('{"1.0.0": "forge"}')
+        with self.assertRaisesRegex(ValueError, "No jars for release loader"):
+            self.collect()
+        self.assertFalse((self.root / "dist").exists())
+
     def test_the_name_comes_from_the_jars_and_they_must_agree(self):
         self.dual()
         self.jar("neoforge/build/libs/examplemod-neoforge-1.0.0.jar", "neoforge", name="Other Mod")
