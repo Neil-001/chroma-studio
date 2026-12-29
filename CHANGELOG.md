@@ -8,6 +8,10 @@ Save a WorldEdit brush command once and use it with any palette. If you already 
 - Save commands as presets, drag them into order and manage them in Settings (#181)
 - Click Copy pattern or Shift-click WorldEdit in the Palettes tab to copy the blocks and their weights (#181)
 
+## Fixes
+
+- On NeoForge, the Minecraft 1.21.1 download is no longer listed for Minecraft 1.21. Fabric supports both versions (#187)
+
 # 1.4.0
 
 Scroll the block in your hand through lighter and darker ones, mix two blocks to reach a colour that no single block has, and share a palette as a picture that others can import. Gradients step more evenly. The Match tab's filters now decide which blocks the whole mod picks from. They start on full blocks and leave out blocks that fall, change by themselves, or react to being used, powered or touched. This release is for Minecraft 26.2 on Fabric and NeoForge.
